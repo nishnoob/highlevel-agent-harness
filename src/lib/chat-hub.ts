@@ -1,9 +1,40 @@
-export type ChatHubEvent = {
-  role: "user" | "agent";
-  messageId: string;
-  body: string;
-  dateAdded: string;
-};
+import type { LLMProviderId } from "@/lib/llm/catalog";
+import type { AgentErrorCode } from "@/lib/llm/errors";
+
+export type ChatHubErrorCode = AgentErrorCode | "highlevel_send_failed";
+
+export type ChatHubEvent =
+  | {
+      type: "user.message";
+      messageId: string;
+      body: string;
+      dateAdded: string;
+    }
+  | {
+      type: "agent.start";
+      streamId: string;
+      provider: LLMProviderId;
+      model: string;
+    }
+  | {
+      type: "agent.delta";
+      streamId: string;
+      delta: string;
+    }
+  | {
+      type: "agent.done";
+      streamId: string;
+      messageId: string;
+      body: string;
+      dateAdded: string;
+    }
+  | {
+      type: "agent.error";
+      streamId: string;
+      code: ChatHubErrorCode;
+      message: string;
+      isRetryable: boolean;
+    };
 
 type Listener = (event: ChatHubEvent) => void;
 

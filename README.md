@@ -1,19 +1,30 @@
-# HighLevel Convo Agent — custom chat UI (iteration 1)
+# HighLevel Convo Agent — Multi-Provider LLM Streaming (iteration 2)
 
-Custom **Live Chat** UI at `/chat` sends inbound messages through the Conversations API, HighLevel echoes them as
-**InboundMessage** webhooks, and the existing handler sends a **static reply** and streams both sides to the browser over **SSE**.
-No database; `contactId` is stored in `localStorage` for convenience only.
+Custom **Live Chat** UI at `/chat` sends inbound messages through the HighLevel Conversations API, receives them back via
+**InboundMessage** webhooks, streams tokens live over **SSE** from the active OpenRouter model configured in `/config`, and
+persists completed agent replies back to HighLevel.
 
 ## Setup
 
 ```bash
 npm install
 cp .env.example .env.local
-# Fill HIGHLEVEL_CLIENT_ID, HIGHLEVEL_CLIENT_SECRET, HIGHLEVEL_LOCATION_ID, HIGHLEVEL_REDIRECT_URI
+# Fill HIGHLEVEL_* variables and OPENROUTER_API_KEY (get a key at https://openrouter.ai)
 npm run dev
 ```
 
 Expose the app publicly so HighLevel can reach the webhook (ngrok, Cloudflare Tunnel, etc.).
+
+## Agent Harness Config Dashboard (`/config`)
+
+Open [http://localhost:3000/config](http://localhost:3000/config) to select:
+
+- **OpenRouter gateway:** A single `OPENROUTER_API_KEY` in `.env.local` routes all model families. The dashboard shows whether
+  the key is set (never the secret value).
+- **Model family & OpenRouter slug:** Choose OpenAI, Anthropic, or Google Gemini presets (e.g. `openai/gpt-4.1-mini`,
+  `anthropic/claude-sonnet-4.5`, `google/gemini-2.5-flash`).
+- **System instructions & temperature:** Applied on the next `InboundMessage` webhook turn. If OpenRouter errors out, a
+  structured alert streams to `/chat` while keeping the HighLevel CRM transcript clean.
 
 ## HighLevel Marketplace setup
 
@@ -61,6 +72,7 @@ HighLevel signs each delivery with `X-GHL-Signature`; see [Webhook signatures](#
 | `HIGHLEVEL_CLIENT_ID` / `HIGHLEVEL_CLIENT_SECRET` | From the Auth section above |
 | `HIGHLEVEL_REDIRECT_URI` | Same string as the registered redirect URL |
 | `HIGHLEVEL_LOCATION_ID` | Your sub-account id. It appears as `locationId` in webhook payloads. |
+| `OPENROUTER_API_KEY` | API key from [openrouter.ai](https://openrouter.ai) |
 
 ### 5. Install / authorize the app
 
@@ -71,31 +83,33 @@ HighLevel signs each delivery with `X-GHL-Signature`; see [Webhook signatures](#
 4. On the first API call with an agency token, the terminal also prints
    `[oauth] obtained location token for <locationId> from agency token ...`.
 
-> **Tokens are in memory.** Restarting `npm run dev` (including when Next.js restarts after editing `next.config.ts` or
-> `.env.local`) wipes them. If `/chat` returns
+> **Tokens and harness config are in memory.** Restarting `npm run dev` (including when Next.js restarts after editing
+> `next.config.ts` or `.env.local`) resets them. If `/chat` returns
 > `no valid OAuth token for location ... install the app first`, run the Install Link again.
 
 ### 6. Do not load the chat widget
 
 This flow does not use the HighLevel embedded Live Chat widget. Do not add `widgets.leadconnectorhq.com` to pages you test with.
 
-## Try the echo loop
+## Try the live streaming loop
 
-1. Open [http://localhost:3000/chat](http://localhost:3000/chat).
-2. Submit name + email (upserts a contact).
-3. Send a message. The terminal should show the **InboundMessage** payload, `echo fields …`, then `[reply] result: {"status":201,...}`.
-4. The static agent reply should appear in the UI via SSE (no polling).
-5. Refresh the page — history loads from HighLevel via `GET /api/chat/messages`.
+1. Configure your preferred OpenRouter model at [http://localhost:3000/config](http://localhost:3000/config).
+2. Open [http://localhost:3000/chat](http://localhost:3000/chat) and submit name + email (upserts a contact).
+3. Send a message. HighLevel fires `InboundMessage`, the webhook immediately returns `200 OK`, and Next.js `after()` streams
+   `agent.delta` chunks to `/chat` over SSE before writing the completed reply via `POST /conversations/messages`.
+4. Refresh `/chat` — persisted history reloads from HighLevel via `GET /api/chat/messages`.
 
 ## API routes
 
 | Route | Purpose |
 | --- | --- |
+| `GET /api/agent/config` | Read active model config and OpenRouter key status |
+| `PUT /api/agent/config` | Update model family, OpenRouter slug, system prompt, and temperature |
 | `POST /api/chat/session` | Upsert contact → `{ contactId }` |
 | `POST /api/chat/messages` | Add inbound Live_Chat message |
 | `GET /api/chat/messages?contactId=` | History from HighLevel |
-| `GET /api/chat/stream?contactId=` | SSE for echo + reply events |
-| `POST /api/webhooks/highlevel` | InboundMessage → static reply + hub publish |
+| `GET /api/chat/stream?contactId=` | SSE for user echo, live LLM deltas, completion, and error events |
+| `POST /api/webhooks/highlevel` | InboundMessage → dedupe + `after()` LLM stream + HighLevel reply |
 
 ## Webhook signatures
 
@@ -104,14 +118,14 @@ For local-only curl tests, `SKIP_WEBHOOK_VERIFY=true` (do not use with real High
 
 ## Limitations (this iteration)
 
-- No DB, sessions, or OTP; identity is `localStorage` only.
-- No token refresh; reinstall after restart.
-- Agent reply is a fixed string; streaming tokens from an LLM comes later.
-- No `webhookId` deduplication yet.
+- No DB yet; OAuth tokens, webhook dedupe keys, and `/config` settings live in server memory.
+- Context assembly fetches the last 20 HighLevel messages per turn; warm sliding-window caching, tool traces, and rolling
+  compaction follow in upcoming iterations (see [`builders-log/2026-11-28-02.md`](builders-log/2026-11-28-02.md)).
 
 ## Stack
 
-TypeScript, Next.js 15, Tailwind CSS v4, shadcn/ui, Zod + react-hook-form (see `.cursor/rules/stack.mdc`).
+TypeScript, Next.js 15, Vercel AI SDK Core (`ai`), `@openrouter/ai-sdk-provider`, Tailwind CSS v4, shadcn/ui, Zod +
+react-hook-form (see `.cursor/rules/stack.mdc`).
 
 ## Builders log
 

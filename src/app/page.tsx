@@ -8,13 +8,18 @@ export default function HomePage() {
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">HighLevel Convo Agent</h1>
         <p className="text-muted-foreground">
-          Custom chat UI that sends Live Chat inbound messages through the Conversations API and streams the static agent
-          reply over SSE when the InboundMessage webhook echoes.
+          Custom Live Chat UI backed by HighLevel Conversations API webhooks, OpenRouter LLM streaming, and an agent
+          harness configuration dashboard.
         </p>
       </div>
-      <Button asChild>
-        <Link href="/chat">Open chat</Link>
-      </Button>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Button asChild>
+          <Link href="/chat">Open Chat</Link>
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/config">Agent Config</Link>
+        </Button>
+      </div>
     </main>
   );
 }
