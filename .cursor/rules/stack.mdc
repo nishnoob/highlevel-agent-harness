@@ -1,0 +1,10 @@
+---
+description: Project stack preferences
+alwaysApply: true
+---
+
+- TypeScript for all application code.
+- Tailwind CSS v4 for styling (`src/app/globals.css`, PostCSS).
+- shadcn/ui components live under `src/components/ui`; add new primitives via the shadcn CLI.
+- Forms use `src/components/ui/form.tsx` with Zod schemas.
+- Import alias: `@/` maps to `src/`.

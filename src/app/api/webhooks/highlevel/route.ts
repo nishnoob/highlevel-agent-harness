@@ -1,3 +1,4 @@
+import { publish } from "@/lib/chat-hub";
 import { sendConversationMessage, type ConversationMessageType } from "@/lib/highlevel";
 import { verifyWebhookSignature } from "@/lib/verify";
 
@@ -70,12 +71,39 @@ export async function POST(req: Request) {
   }
 
   console.log(
+    `[webhook] echo fields messageType=${messageType ?? "n/a"} chatWidgetId=${String(payload.chatWidgetId ?? "n/a")} messageId=${messageId ?? "n/a"}`,
+  );
+  console.log(
     `[webhook] inbound ${replyType} from contact ${contactId} in conversation ${conversationId ?? "n/a"} @ location ${locationId} (messageId=${messageId ?? "n/a"}): ${body ?? ""}`,
   );
+
+  if (messageId && body) {
+    publish(contactId, {
+      role: "user",
+      messageId,
+      body,
+      dateAdded: typeof payload.dateAdded === "string" ? payload.dateAdded : new Date().toISOString(),
+    });
+  }
 
   try {
     const result = await sendConversationMessage(locationId, contactId, replyType, STATIC_REPLY);
     console.log("[reply] result:", JSON.stringify(result));
+
+    if ("skipped" in result) return Response.json({ success: true });
+
+    const replyBody = result.body as Record<string, unknown> | string | undefined;
+    const replyMessageId =
+      replyBody && typeof replyBody === "object" && "messageId" in replyBody
+        ? String(replyBody.messageId)
+        : `agent-${messageId ?? Date.now()}`;
+
+    publish(contactId, {
+      role: "agent",
+      messageId: replyMessageId,
+      body: STATIC_REPLY,
+      dateAdded: new Date().toISOString(),
+    });
   } catch (e) {
     console.error("[reply] request failed:", e);
   }

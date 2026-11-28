@@ -1,84 +1,119 @@
-# HighLevel Marketplace webhook → static Live Chat reply
+# HighLevel Convo Agent — custom chat UI (iteration 1)
 
-Live Chat widget message → `POST /api/webhooks/highlevel` → logged in the terminal → static reply sent through the
-HighLevel Conversations API (`POST /conversations/messages`, `type: "Live_Chat"`) using the Marketplace OAuth access token.
+Custom **Live Chat** UI at `/chat` sends inbound messages through the Conversations API, HighLevel echoes them as
+**InboundMessage** webhooks, and the existing handler sends a **static reply** and streams both sides to the browser over **SSE**.
+No database; `contactId` is stored in `localStorage` for convenience only.
 
 ## Setup
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in HIGHLEVEL_CLIENT_ID / HIGHLEVEL_CLIENT_SECRET
+cp .env.example .env.local
+# Fill HIGHLEVEL_CLIENT_ID, HIGHLEVEL_CLIENT_SECRET, HIGHLEVEL_LOCATION_ID, HIGHLEVEL_REDIRECT_URI
 npm run dev
 ```
 
-In a second terminal, expose the app publicly (HighLevel must be able to reach the webhook):
+Expose the app publicly so HighLevel can reach the webhook (ngrok, Cloudflare Tunnel, etc.).
 
-```bash
-ngrok http 3000
-# or: cloudflared tunnel --url http://localhost:3000
-```
+## HighLevel Marketplace setup
 
-## Live Chat widget (test sub-account)
+Everything here is configured at [marketplace.gohighlevel.com](https://marketplace.gohighlevel.com) → **My Apps** → your app.
 
-1. In the sub-account: **Sites → Chat Widget → + New**.
-2. Choose **Live chat** as the chat type (this routes website messages into Conversations).
-3. Save the widget and use **Preview** or embed the script on a page to send test messages.
+### 1. Create the app
 
-## URLs to configure in the Marketplace app (https://marketplace.gohighlevel.com → My Apps → your app)
+1. Create a Marketplace app (a private/draft app is fine for development).
+2. Set the target user to **Sub-account** (the code requests a Location token).
 
-| What | URL | Where |
-| --- | --- | --- |
-| OAuth redirect URL | `http://localhost:3000/api/oauth/callback` | Advanced Settings → **Auth** → Redirect URL → *Add* |
-| Webhook URL | `https://YOUR-TUNNEL-DOMAIN/api/webhooks/highlevel` | Advanced Settings → **Webhooks** → URL box, then toggle **InboundMessage** on |
+### 2. Auth (Advanced Settings → Auth)
 
-Also in **Auth**:
+**Redirect URL.** Add the OAuth callback and keep it identical to `HIGHLEVEL_REDIRECT_URI` in `.env.local` (exact match):
 
-- Add scope `conversations/message.write` (required to send replies).
-- Add scope `conversations/message.readonly` (required to subscribe to **InboundMessage** webhooks).
-- Add scope `oauth.write`. Installing from an agency login returns an agency (Company) token, and this scope lets
-  the app exchange it for a sub-account token via `POST /oauth/locationToken`.
-- Create a Client Key and copy the Client ID / Secret into `.env.local` (the secret is shown only once).
-- Target user should be **Sub-account** (the code requests a Location token).
+| Environment | Value |
+| --- | --- |
+| Tunnel (what this repo uses) | `https://YOUR-TUNNEL/api/oauth/callback` |
+| Localhost, if HighLevel accepts it | `http://localhost:3000/api/oauth/callback` |
 
-If the redirect URL is not accepted for `localhost`, put the tunnel URL there instead
-(`https://YOUR-TUNNEL-DOMAIN/api/oauth/callback`) and set `HIGHLEVEL_REDIRECT_URI` to the same value.
-It must match exactly.
+**Scopes.** Add all of these:
 
-## Authorize the app (once per server start)
+| Scope | Why |
+| --- | --- |
+| `conversations/message.write` | Add inbound messages and send agent replies |
+| `conversations/message.readonly` | Subscribe to the InboundMessage webhook |
+| `conversations.readonly` | Look up the conversation and load history in the UI |
+| `contacts.readonly`, `contacts.write` | Start form → contact upsert |
+| `oauth.write` | Agency installs return an agency (Company) token; this exchanges it for a sub-account token via `POST /oauth/locationToken` |
 
-1. Copy the **Install Link** from Advanced Settings → Auth (click *Show*).
-2. Open it in your browser, choose the sub-account. HighLevel redirects to `/api/oauth/callback?code=...`.
-3. The terminal prints `[oauth] authorization SUCCEEDED for location <id>`.
-4. Send a message from the Live Chat widget. The terminal prints the full webhook payload, `[webhook] message: ...`, then
-   `[reply] result: {"status":200,...}`.
+**Client keys.** Create a Client Key and copy the Client ID and Client Secret into `.env.local` as `HIGHLEVEL_CLIENT_ID` and `HIGHLEVEL_CLIENT_SECRET`. The secret is shown only once.
 
-## Webhook signature verification
+Whenever you change scopes you must **reinstall** the app (step 5) for them to take effect.
 
-HighLevel signs the raw body with an Ed25519 key and sends it in the `X-GHL-Signature` header
-(see the [Webhook Integration Guide](https://marketplace.gohighlevel.com/docs/webhook/WebhookIntegrationGuide/index.html)).
-Verification uses HighLevel's **public** key, which is hard-coded in `src/lib/verify.ts`, so there is no webhook
-secret. The legacy `X-WH-Signature` (RSA) header was deprecated on 2026-09-01 and is not supported.
+### 3. Webhook (Advanced Settings → Webhooks)
 
-For local curl tests only, `SKIP_WEBHOOK_VERIFY=true` skips verification (a warning is logged on each request).
-Do **not** set this when testing against real HighLevel traffic.
+1. Set the webhook URL to `https://YOUR-TUNNEL/api/webhooks/highlevel`.
+2. Toggle **InboundMessage** on.
 
-## After the first Live Chat webhook
+HighLevel signs each delivery with `X-GHL-Signature`; see [Webhook signatures](#webhook-signatures).
 
-The handler logs the full JSON payload. Check `messageType` and `messageTypeString` in that log; you can tighten
-`isLiveChatInbound` in `src/app/api/webhooks/highlevel/route.ts` to match the exact value HighLevel sends.
+### 4. Environment variables
 
-If `POST /conversations/messages` returns 4xx, try changing the `Version` header in `src/lib/highlevel.ts` from
-`v3` to `2021-04-15` (some integrations document that value for the same endpoint).
+| Variable | Value |
+| --- | --- |
+| `HIGHLEVEL_CLIENT_ID` / `HIGHLEVEL_CLIENT_SECRET` | From the Auth section above |
+| `HIGHLEVEL_REDIRECT_URI` | Same string as the registered redirect URL |
+| `HIGHLEVEL_LOCATION_ID` | Your sub-account id. It appears as `locationId` in webhook payloads. |
 
-## Limitations (intentional for this version)
+### 5. Install / authorize the app
 
-- **Tokens are in memory.** Restarting the server (or editing env vars) loses them and you must reinstall the app
-  (steps above) to get new ones.
-- **Access tokens expire** (~24 h). A refresh token is stored but **not used**; a persistent deployment needs
-  refresh-token handling plus a real store.
-- Inbound messages on Live Chat, SMS, Email, WhatsApp, FB and IG get a static reply sent on the same channel via
-  `POST /conversations/messages` (HighLevel adds it to the contact's existing conversation). Other channels return
-  HTTP 200 with `ignored`. Contact updates (Contacts API) are not implemented yet.
-- **Live Chat vs Web Chat naming** and **widget delivery** of API-sent `Live_Chat` replies are not fully documented by
-  HighLevel; confirm the reply appears in the widget after your first test.
-- No duplicate-webhook (`webhookId`) protection.
+1. In Advanced Settings → Auth, click **Show** next to the **Install Link** and copy it.
+2. Open it in your browser and choose the sub-account.
+3. HighLevel redirects to `/api/oauth/callback?code=...`. The terminal prints
+   `[oauth] authorization SUCCEEDED for agency (company) ...` (or `location ...`).
+4. On the first API call with an agency token, the terminal also prints
+   `[oauth] obtained location token for <locationId> from agency token ...`.
+
+> **Tokens are in memory.** Restarting `npm run dev` (including when Next.js restarts after editing `next.config.ts` or
+> `.env.local`) wipes them. If `/chat` returns
+> `no valid OAuth token for location ... install the app first`, run the Install Link again.
+
+### 6. Do not load the chat widget
+
+This flow does not use the HighLevel embedded Live Chat widget. Do not add `widgets.leadconnectorhq.com` to pages you test with.
+
+## Try the echo loop
+
+1. Open [http://localhost:3000/chat](http://localhost:3000/chat).
+2. Submit name + email (upserts a contact).
+3. Send a message. The terminal should show the **InboundMessage** payload, `echo fields …`, then `[reply] result: {"status":201,...}`.
+4. The static agent reply should appear in the UI via SSE (no polling).
+5. Refresh the page — history loads from HighLevel via `GET /api/chat/messages`.
+
+## API routes
+
+| Route | Purpose |
+| --- | --- |
+| `POST /api/chat/session` | Upsert contact → `{ contactId }` |
+| `POST /api/chat/messages` | Add inbound Live_Chat message |
+| `GET /api/chat/messages?contactId=` | History from HighLevel |
+| `GET /api/chat/stream?contactId=` | SSE for echo + reply events |
+| `POST /api/webhooks/highlevel` | InboundMessage → static reply + hub publish |
+
+## Webhook signatures
+
+Verified with Ed25519 (`X-GHL-Signature`) using the public key in `src/lib/verify.ts`.
+For local-only curl tests, `SKIP_WEBHOOK_VERIFY=true` (do not use with real HighLevel traffic).
+
+## Limitations (this iteration)
+
+- No DB, sessions, or OTP; identity is `localStorage` only.
+- No token refresh; reinstall after restart.
+- Agent reply is a fixed string; streaming tokens from an LLM comes later.
+- No `webhookId` deduplication yet.
+
+## Stack
+
+TypeScript, Next.js 15, Tailwind CSS v4, shadcn/ui, Zod + react-hook-form (see `.cursor/rules/stack.mdc`).
+
+## Builders log
+
+Each build iteration is recorded in [`builders-log/`](builders-log), one file per iteration named
+`YYYY-MM-DD-NN.md` (`NN` is the nth entry for that date).
