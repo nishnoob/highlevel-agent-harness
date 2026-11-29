@@ -6,8 +6,8 @@ todos:
     content: "Phase 1: Remove custom /chat UI & SSE plumbing, set up local Postgres + pgvector with Drizzle (oauth_tokens, webhook_events, agent_config), migrate OAuth (with lazy refresh) and config persistence, and build fictional business storefront on / with embedded HighLevel chat widget"
     status: completed
   - id: phase-2-harness-and-traces
-    content: "Phase 2: Refactor multi-provider LLM abstraction with tool loop & token usage, build assembleTurnContext (window from latest turn trace, HighLevel fetch only when no trace exists), per-conversation turn serialization, standalone runAgentTurn harness + TraceBuilder, persist turn_traces in finally, and build /traces Inspector UI with dedicated skeleton loader"
-    status: pending
+    content: "Phase 2: Refactor OpenRouter LLM abstraction with tool loop & token usage, build assembleTurnContext (window from latest turn trace, HighLevel fetch only when no trace exists), no-wait abort-and-supersede with pending turn_traces row before LLM, standalone runAgentTurn harness + TraceBuilder, finalize turn_traces in finally, and build /traces Inspector UI with dedicated skeleton loader"
+    status: completed
   - id: phase-3-kb-selective-rag
     content: "Phase 3: Author 15 KB Markdown docs, build chunker + OpenRouter embeddings + idempotent pgvector ingestion script (npm run kb:ingest), and wire selective search_knowledge_base tool with grounding & abstention rules"
     status: pending
@@ -78,7 +78,7 @@ Rules that keep the window correct:
 
 - **Trace always written.** The write happens in `finally`, so aborted or failed turns still record the customer's trigger. A customer message is never dropped from the window.
 - **Only delivered replies carry forward.** The reply is stored only after HighLevel accepts the send. If the send fails, `reply` is `null`, so the model never believes it said something the customer did not receive.
-- **Turns are serialized per conversation.** A new inbound waits for the previous turn to finish writing its trace before reading the window. A superseded turn is still aborted early (abort-and-supersede stays), so the wait is short. Without this, a double-text could read a stale window.
+- **No wait on the previous turn; pending row carries the trigger.** A new inbound does not wait for the previous turn's `finally`. Abort-and-supersede cancels the in-flight LLM call. A `pending` `turn_traces` row with the trigger is inserted before the LLM call so the superseded customer's message is visible when the next turn rolls the window forward.
 - **Window stays bounded.** Each roll-forward trims to 50 entries, so the trace does not grow unbounded per conversation.
 - **Self-healing.** If traces are missing or the DB read fails, the turn falls back to the HighLevel fetch, so the agent still answers.
 - **Idempotency.** Duplicate webhook deliveries are rejected by `webhook_events` before a turn starts, so a duplicate never creates a second reply or trace.
@@ -145,7 +145,7 @@ Decouple the agent loop from the HTTP layer, normalize multi-provider tool/token
 
 - **Multi-provider abstraction (`src/lib/llm/`):**
   - Introduce `LLMProvider` interface in `src/lib/llm/provider.ts` and `ProviderRegistry` in [src/lib/llm/registry.ts](src/lib/llm/registry.ts), so adding a 4th provider is registering one adapter.
-  - Refactor [src/lib/llm/runner.ts](src/lib/llm/runner.ts) to support multi-step tool execution (`stopWhen: stepCountIs(5)`), streaming text collection, normalized `usage` (`inputTokens`, `outputTokens`, `totalTokens`), per-step latency, and unified error classification ([src/lib/llm/errors.ts](src/lib/llm/errors.ts)) across Claude, OpenAI, and Gemini.
+  - Refactor [src/lib/llm/runner.ts](src/lib/llm/runner.ts) to support multi-step tool execution (`stopWhen: stepCountIs(5)`), streaming text collection, normalized `usage` (`inputTokens`, `outputTokens`, `totalTokens`), per-step latency, and unified error classification ([src/lib/llm/errors.ts](src/lib/llm/errors.ts)) for all model families routed through OpenRouter (`openai/*`, `anthropic/*`, `google/*`).
   - Keep an explicit output token cap (`maxOutputTokens`, 1024 today in `runner.ts`) in the provider layer, so no request is sent without a limit.
 - **Context assembly (`src/lib/memory/assembler.ts`):**
   - `assembleTurnContext({ locationId, conversationId, trigger })`: reads the latest trace, rolls the window forward, and falls back to one HighLevel `GET /conversations/{id}/messages?limit=50` only when no trace exists. Returns `{ systemBlocks, messages, source: "trace" | "highlevel", timings }`.
@@ -153,9 +153,9 @@ Decouple the agent loop from the HTTP layer, normalize multi-provider tool/token
   - The assembler does not write. The assembled window and source go into `turn_traces.window_messages` and `assembled_prompt` through the harness.
   - Delete [src/lib/agent/conversation-cache.ts](src/lib/agent/conversation-cache.ts) and its calls in the webhook route once `assembleTurnContext` replaces it. Phase 1 kept it as the window source.
 - **Standalone Harness Orchestrator (`src/lib/harness/`):**
-  - Per-conversation turn lock: `runAgentTurn` waits for the previous turn on the same `conversation_id` to finish before assembling context. Abort-and-supersede (`beginContactTurn`) still cancels the in-flight LLM call, so the wait is short.
+  - Per-conversation turn lock: no wait on the previous turn. Abort-and-supersede (`beginContactTurn`) cancels the in-flight LLM call; the new turn assembles context immediately. Insert a `pending` `turn_traces` row with the trigger before the LLM call so a superseded customer message still appears in the next turn's window.
   - `src/lib/harness/trace.ts` (`TraceBuilder`) captures assembled prompt, window and its source, provider/model, RAG decision + chunks + scores, skill invocations, CRM HTTP calls, token usage, and latency breakdown: `contextMs`, `promptMs`, `llmMs`, `ragMs`, `skillsMs`, `crmSendMs`, `totalMs`.
-  - Trace persistence runs in `finally`: `status`, `trigger`, and `reply` (only if the HighLevel send was accepted) are written even for aborted or failed turns.
+  - Trace persistence: insert `pending` with `trigger` and assembled `window_messages` before the LLM call; finalize in `finally` with `status`, and `reply` (only if the HighLevel send was accepted), including aborted or failed turns.
   - `src/lib/harness/run-turn.ts` (`runAgentTurn`) accepts injected dependencies (`crm`, `db`, `llm`, `skills`, `kb`) so webhooks and future tooling share identical logic.
   - Thin out [src/app/api/webhooks/highlevel/route.ts](src/app/api/webhooks/highlevel/route.ts) to signature verification, then Postgres dedupe, then `after(() => runAgentTurn(...))`.
 - **`turn_traces` migration (Drizzle):** add the table to `src/lib/db/schema.ts`, run `npm run db:generate`, review the generated SQL, then run `npm run db:migrate`. Add a `traces` repository under `src/lib/db/`.
@@ -163,7 +163,7 @@ Decouple the agent loop from the HTTP layer, normalize multi-provider tool/token
   - `GET /api/traces` (paginated, filters: provider, status, `ragTriggered`, skill name, conversation) and `GET /api/traces/[id]` (full detail).
   - Build `src/app/traces/page.tsx` (`"use client"` only in `page.tsx`), presentational components under `src/components/traces/`, and a dedicated skeleton in `src/components/traces/traces-skeleton.tsx` using `src/components/ui/skeleton.tsx`. Replace the Phase 1 placeholder page.
   - Display: latency waterfall, provider/model badge, token usage, the window and its source (`trace` or `highlevel`), the assembled prompt, RAG badge with chunks and scores, and skill and CRM call log.
-- **Verification:** Switch between OpenAI, Anthropic, and Gemini in `/config`, send a multi-turn conversation through the embedded widget, and confirm: the first turn shows `source=highlevel`, later turns show `source=trace` with no HighLevel message read, and each turn's trace explains why the agent replied as it did in under 60 seconds. Also send a double-text and confirm the superseded turn's trigger still appears in the next turn's window.
+- **Verification:** Switch between OpenRouter slugs for OpenAI, Anthropic, and Google families in `/config`, send a multi-turn conversation through the embedded widget, and confirm: the first turn shows `source=highlevel`, later turns show `source=trace` with no HighLevel message read, and each turn's trace explains why the agent replied as it did in under 60 seconds. Also send a double-text and confirm the superseded turn's trigger still appears in the next turn's window.
 
 ---
 

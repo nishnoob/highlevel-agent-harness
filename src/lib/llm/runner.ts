@@ -1,21 +1,28 @@
-import { streamText, type ModelMessage } from "ai";
+import { isStepCount, streamText, type ModelMessage } from "ai";
 
 import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
 import { classifyLlmError, createMissingApiKeyError, type ClassifiedAgentError } from "@/lib/llm/errors";
+import type { LlmTurnResult } from "@/lib/llm/provider";
 import { isOpenRouterConfigured, resolveLanguageModel } from "@/lib/llm/registry";
+import type { NormalizedTokenUsage } from "@/lib/trace-types";
 
-export type StreamTurnResult =
-  | {
-      ok: true;
-      text: string;
-      durationMs: number;
-    }
-  | {
-      ok: false;
-      error: ClassifiedAgentError;
-      partialText: string;
-      durationMs: number;
-    };
+export const MAX_OUTPUT_TOKENS = 1024;
+export const MAX_TOOL_STEPS = 5;
+
+function normalizeUsage(usage: {
+  inputTokens?: number;
+  outputTokens?: number;
+  totalTokens?: number;
+} | undefined): NormalizedTokenUsage | null {
+  if (!usage) return null;
+  const inputTokens = usage.inputTokens ?? 0;
+  const outputTokens = usage.outputTokens ?? 0;
+  const totalTokens = usage.totalTokens ?? inputTokens + outputTokens;
+  if (inputTokens === 0 && outputTokens === 0 && totalTokens === 0) return null;
+  return { inputTokens, outputTokens, totalTokens };
+}
+
+export type StreamTurnResult = LlmTurnResult;
 
 export async function streamAgentTurn(params: {
   config: AgentHarnessConfig;
@@ -34,6 +41,8 @@ export async function streamAgentTurn(params: {
       error: createMissingApiKeyError(),
       partialText: "",
       durationMs: Date.now() - startedAt,
+      usage: null,
+      steps: 0,
     };
   }
 
@@ -49,6 +58,7 @@ export async function streamAgentTurn(params: {
     : timeoutController.signal;
 
   let fullText = "";
+  let steps = 0;
 
   try {
     onStart?.();
@@ -58,9 +68,10 @@ export async function streamAgentTurn(params: {
       instructions: config.systemPrompt,
       messages,
       temperature: config.temperature,
-      maxOutputTokens: 1024,
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
       maxRetries: 1,
       abortSignal: combinedSignal,
+      stopWhen: isStepCount(MAX_TOOL_STEPS),
     });
 
     for await (const part of result.stream) {
@@ -69,6 +80,8 @@ export async function streamAgentTurn(params: {
           fullText += part.text;
           onDelta?.(part.text);
         }
+      } else if (part.type === "finish-step") {
+        steps += 1;
       } else if (part.type === "error") {
         const classified = classifyLlmError(part.error, {
           provider: config.provider,
@@ -76,11 +89,14 @@ export async function streamAgentTurn(params: {
           timedOut,
           callerAborted: Boolean(abortSignal?.aborted && !timedOut),
         });
+        const usage = normalizeUsage(await result.usage);
         return {
           ok: false,
           error: classified,
           partialText: fullText,
           durationMs: Date.now() - startedAt,
+          usage,
+          steps,
         };
       } else if (part.type === "abort") {
         const classified = classifyLlmError(new DOMException("Aborted", timedOut ? "TimeoutError" : "AbortError"), {
@@ -89,14 +105,20 @@ export async function streamAgentTurn(params: {
           timedOut,
           callerAborted: Boolean(abortSignal?.aborted && !timedOut),
         });
+        const usage = normalizeUsage(await result.usage);
         return {
           ok: false,
           error: classified,
           partialText: fullText,
           durationMs: Date.now() - startedAt,
+          usage,
+          steps,
         };
       }
     }
+
+    const usage = normalizeUsage(await result.usage);
+    const stepCount = steps > 0 ? steps : 1;
 
     if (fullText.trim().length === 0) {
       return {
@@ -109,6 +131,8 @@ export async function streamAgentTurn(params: {
         },
         partialText: "",
         durationMs: Date.now() - startedAt,
+        usage,
+        steps: stepCount,
       };
     }
 
@@ -116,6 +140,8 @@ export async function streamAgentTurn(params: {
       ok: true,
       text: fullText,
       durationMs: Date.now() - startedAt,
+      usage,
+      steps: stepCount,
     };
   } catch (err) {
     const classified = classifyLlmError(err, {
@@ -129,8 +155,12 @@ export async function streamAgentTurn(params: {
       error: classified,
       partialText: fullText,
       durationMs: Date.now() - startedAt,
+      usage: null,
+      steps,
     };
   } finally {
     clearTimeout(timer);
   }
 }
+
+export type { ClassifiedAgentError };

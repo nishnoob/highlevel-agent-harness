@@ -1,8 +1,4 @@
-import type { ModelMessage } from "ai";
-
-import { getCachedWindow } from "@/lib/agent/conversation-cache";
 import { tryClaimWebhookEvent } from "@/lib/db/webhooks";
-import { findConversationId, type ChatHistoryMessage } from "@/lib/highlevel";
 
 type ActiveTurnState = {
   streamId: string;
@@ -41,84 +37,4 @@ export function beginContactTurn(contactId: string, triggerMessageId: string) {
       }
     },
   };
-}
-
-function normalizeHistoryToModelMessages(
-  history: ChatHistoryMessage[],
-  trigger: { messageId: string; body: string; dateAdded: string },
-): ModelMessage[] {
-  const withTrigger = history.some((m) => m.id === trigger.messageId)
-    ? history
-    : [
-        ...history,
-        {
-          id: trigger.messageId,
-          role: "user" as const,
-          body: trigger.body,
-          dateAdded: trigger.dateAdded,
-        },
-      ];
-
-  const coalesced: Array<{ role: "user" | "assistant"; content: string }> = [];
-
-  for (const item of withTrigger) {
-    const text = item.body.trim();
-    if (!text) continue;
-    const mappedRole = item.role === "user" ? "user" : "assistant";
-    const prev = coalesced[coalesced.length - 1];
-    if (prev && prev.role === mappedRole) {
-      prev.content = `${prev.content}\n\n${text}`;
-    } else {
-      coalesced.push({ role: mappedRole, content: text });
-    }
-  }
-
-  // Strict chat APIs (Anthropic, Gemini) require the conversation to begin with a user turn.
-  while (coalesced.length > 0 && coalesced[0]?.role !== "user") {
-    coalesced.shift();
-  }
-
-  if (coalesced.length === 0) {
-    return [{ role: "user", content: trigger.body }];
-  }
-
-  return coalesced;
-}
-
-export async function assembleTurnMessages(params: {
-  locationId: string;
-  contactId: string;
-  conversationId?: string;
-  trigger: { messageId: string; body: string; dateAdded: string };
-}): Promise<ModelMessage[]> {
-  const { locationId, contactId, trigger } = params;
-  let conversationId = params.conversationId;
-  const t0 = performance.now();
-
-  if (!conversationId) {
-    const found = await findConversationId(locationId, contactId);
-    if (!("error" in found) && found.conversationId) {
-      conversationId = found.conversationId;
-    }
-  }
-
-  if (!conversationId) {
-    console.log(`[context] conv=n/a source=single-turn msgs=1 ms=${Math.round(performance.now() - t0)}`);
-    return [{ role: "user", content: trigger.body }];
-  }
-
-  const window = getCachedWindow(conversationId);
-  if (window === null) {
-    console.warn(`[turn-context] falling back to single-turn prompt (no warm window conv=${conversationId})`);
-    console.log(
-      `[context] conv=${conversationId} source=hydrate-failed msgs=1 ms=${Math.round(performance.now() - t0)}`,
-    );
-    return [{ role: "user", content: trigger.body }];
-  }
-
-  const modelMessages = normalizeHistoryToModelMessages(window, trigger);
-  console.log(
-    `[context] conv=${conversationId} source=cache-hit msgs=${modelMessages.length} ms=${Math.round(performance.now() - t0)}`,
-  );
-  return modelMessages;
 }

@@ -1,14 +1,9 @@
 import { after } from "next/server";
 
-import {
-  appendAgentReplyToCache,
-  appendInboundToCache,
-  ensureConversationHydrated,
-} from "@/lib/agent/conversation-cache";
 import { getAgentConfig } from "@/lib/agent/config-store";
-import { assembleTurnMessages, beginContactTurn, claimWebhookEvent } from "@/lib/agent/turn-context";
-import { findConversationId, sendConversationMessage, type ConversationMessageType } from "@/lib/highlevel";
-import { streamAgentTurn } from "@/lib/llm/runner";
+import { beginContactTurn, claimWebhookEvent } from "@/lib/agent/turn-context";
+import { runAgentTurn } from "@/lib/harness/run-turn";
+import { type ConversationMessageType } from "@/lib/highlevel";
 import { verifyWebhookSignature } from "@/lib/verify";
 
 const CHANNEL_MAP: Record<string, ConversationMessageType> = {
@@ -94,96 +89,22 @@ export async function POST(req: Request) {
 
   after(async () => {
     const config = await getAgentConfig();
-    let resolvedConversationId = conversationId;
-
-    if (!resolvedConversationId) {
-      const found = await findConversationId(locationId, contactId);
-      if (!("error" in found) && found.conversationId) {
-        resolvedConversationId = found.conversationId;
-      }
-    }
-
-    if (resolvedConversationId) {
-      await ensureConversationHydrated(locationId, resolvedConversationId);
-      appendInboundToCache(resolvedConversationId, {
-        messageId: resolvedMessageId,
-        body: trimmedBody,
-        dateAdded,
-      });
-    }
-
     const turn = beginContactTurn(contactId, resolvedMessageId);
 
     try {
-      const messages = await assembleTurnMessages({
+      await runAgentTurn({
         locationId,
         contactId,
-        conversationId: resolvedConversationId,
+        conversationId,
         trigger: {
-          messageId: resolvedMessageId,
-          body,
+          id: resolvedMessageId,
+          body: trimmedBody,
           dateAdded,
         },
-      });
-
-      if (turn.signal.aborted) {
-        console.log(`[agent] turn ${turn.streamId} superseded before LLM for contact ${contactId}`);
-        return;
-      }
-
-      const llmResult = await streamAgentTurn({
+        replyType,
         config,
-        messages,
         abortSignal: turn.signal,
       });
-
-      if (!llmResult.ok) {
-        if (llmResult.error.code === "aborted") {
-          console.log(`[agent] turn ${turn.streamId} superseded by newer message for contact ${contactId}`);
-          return;
-        }
-
-        console.error(
-          `[agent] turn failed provider=${config.provider} model=${config.model} code=${llmResult.error.code} status=${llmResult.error.statusCode ?? "n/a"}: ${llmResult.error.rawMessage}`,
-        );
-        return;
-      }
-
-      if (turn.signal.aborted) {
-        console.log(`[agent] turn ${turn.streamId} superseded after LLM for contact ${contactId}`);
-        return;
-      }
-
-      const sendResult = await sendConversationMessage(locationId, contactId, replyType, llmResult.text);
-      console.log(
-        `[reply] provider=${config.provider} model=${config.model} (${llmResult.durationMs}ms) -> HighLevel:`,
-        JSON.stringify(sendResult),
-      );
-
-      if ("skipped" in sendResult) {
-        console.error(`[reply] delivery skipped: ${sendResult.skipped}`);
-        return;
-      }
-
-      if (sendResult.status < 200 || sendResult.status >= 300) {
-        console.error(`[reply] HighLevel rejected outbound reply (HTTP ${sendResult.status})`);
-        return;
-      }
-
-      const replyBody = sendResult.body as Record<string, unknown> | string | undefined;
-      const replyMessageId =
-        replyBody && typeof replyBody === "object" && "messageId" in replyBody
-          ? String(replyBody.messageId)
-          : `agent-${resolvedMessageId}`;
-      const replyDateAdded = new Date().toISOString();
-
-      if (resolvedConversationId) {
-        appendAgentReplyToCache(resolvedConversationId, {
-          id: replyMessageId,
-          body: llmResult.text,
-          dateAdded: replyDateAdded,
-        });
-      }
     } catch (err) {
       console.error("[webhook:after] unexpected turn error:", err);
     } finally {
