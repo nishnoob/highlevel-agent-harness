@@ -1,9 +1,8 @@
 import type { ModelMessage } from "ai";
 
 import { getCachedWindow } from "@/lib/agent/conversation-cache";
+import { tryClaimWebhookEvent } from "@/lib/db/webhooks";
 import { findConversationId, type ChatHistoryMessage } from "@/lib/highlevel";
-
-const MAX_DEDUPE_KEYS = 1000;
 
 type ActiveTurnState = {
   streamId: string;
@@ -11,24 +10,14 @@ type ActiveTurnState = {
 };
 
 const g = globalThis as unknown as {
-  __processedWebhookKeys?: Set<string>;
   __activeTurnsByContact?: Map<string, ActiveTurnState>;
 };
 
-const processedKeys = (g.__processedWebhookKeys ??= new Set<string>());
 const activeTurns = (g.__activeTurnsByContact ??= new Map<string, ActiveTurnState>());
 
 // Returns false if this key has already been processed (duplicate HighLevel retry).
-export function claimWebhookEvent(dedupeKey: string): boolean {
-  if (processedKeys.has(dedupeKey)) {
-    return false;
-  }
-  processedKeys.add(dedupeKey);
-  if (processedKeys.size > MAX_DEDUPE_KEYS) {
-    const oldest = processedKeys.values().next().value;
-    if (oldest) processedKeys.delete(oldest);
-  }
-  return true;
+export async function claimWebhookEvent(dedupeKey: string): Promise<boolean> {
+  return tryClaimWebhookEvent(dedupeKey);
 }
 
 // Aborts any in-flight generation for the same contact so double-texts don't interleave replies.
@@ -54,7 +43,7 @@ export function beginContactTurn(contactId: string, triggerMessageId: string) {
   };
 }
 
-export function normalizeHistoryToModelMessages(
+function normalizeHistoryToModelMessages(
   history: ChatHistoryMessage[],
   trigger: { messageId: string; body: string; dateAdded: string },
 ): ModelMessage[] {

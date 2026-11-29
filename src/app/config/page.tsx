@@ -137,7 +137,7 @@ export default function AgentConfigPage() {
             <Link href="/">Home</Link>
           </Button>
           <Button size="sm" asChild>
-            <Link href="/chat">Open Chat</Link>
+            <Link href="/traces">Traces</Link>
           </Button>
         </div>
       </header>
@@ -146,7 +146,7 @@ export default function AgentConfigPage() {
         <CardHeader>
           <CardTitle>Active Model & Prompt</CardTitle>
           <CardDescription>
-            All model families route through OpenRouter via a single API key. Stored in server memory for this iteration.
+            All model families route through OpenRouter via a single API key. Stored in Postgres.
           </CardDescription>
         </CardHeader>
         <CardContent>

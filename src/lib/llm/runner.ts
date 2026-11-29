@@ -58,6 +58,7 @@ export async function streamAgentTurn(params: {
       instructions: config.systemPrompt,
       messages,
       temperature: config.temperature,
+      maxOutputTokens: 1024,
       maxRetries: 1,
       abortSignal: combinedSignal,
     });

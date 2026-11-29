@@ -1,6 +1,6 @@
 import { getConversationMessages, type ChatHistoryMessage } from "@/lib/highlevel";
 
-export const WINDOW_LIMIT = 20;
+const WINDOW_LIMIT = 20;
 const MAX_CONVERSATIONS = 200;
 
 type CacheEntry = {

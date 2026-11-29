@@ -1,6 +1,6 @@
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 
-import { OPENROUTER_ENV_KEY, type LLMProviderId } from "@/lib/llm/catalog";
+import type { LLMProviderId } from "@/lib/llm/catalog";
 
 const openrouter = createOpenRouter({
   apiKey: process.env.OPENROUTER_API_KEY,
@@ -19,5 +19,3 @@ export function pickInitialProvider(): LLMProviderId {
 export function resolveLanguageModel(modelSlug: string) {
   return openrouter.chat(modelSlug);
 }
-
-export { OPENROUTER_ENV_KEY };

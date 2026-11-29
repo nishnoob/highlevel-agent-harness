@@ -7,12 +7,10 @@ import {
 } from "@/lib/agent/conversation-cache";
 import { getAgentConfig } from "@/lib/agent/config-store";
 import { assembleTurnMessages, beginContactTurn, claimWebhookEvent } from "@/lib/agent/turn-context";
-import { publish } from "@/lib/chat-hub";
 import { findConversationId, sendConversationMessage, type ConversationMessageType } from "@/lib/highlevel";
 import { streamAgentTurn } from "@/lib/llm/runner";
 import { verifyWebhookSignature } from "@/lib/verify";
 
-// Maps HighLevel inbound messageType values (e.g. "TYPE_SMS", "TYPE_LIVE_CHAT") to Conversations API message types.
 const CHANNEL_MAP: Record<string, ConversationMessageType> = {
   LIVECHAT: "Live_Chat",
   WEBCHAT: "Live_Chat",
@@ -25,7 +23,6 @@ const CHANNEL_MAP: Record<string, ConversationMessageType> = {
   INSTAGRAM: "IG",
 };
 
-// Reply on the same channel the customer used. Returns undefined for channels we don't handle.
 function replyTypeFor(payload: Record<string, unknown>): ConversationMessageType | undefined {
   if (typeof payload.chatWidgetId === "string" && payload.chatWidgetId.length > 0) return "Live_Chat";
   if (typeof payload.messageType !== "string" || !payload.messageType) return undefined;
@@ -75,9 +72,15 @@ export async function POST(req: Request) {
     return Response.json({ ignored: true });
   }
 
+  const chatWidgetId =
+    typeof payload.chatWidgetId === "string" && payload.chatWidgetId.length > 0 ? payload.chatWidgetId : "n/a";
+  console.log(
+    `[webhook] spike fields conversationId=${conversationId ?? "n/a"} contactId=${contactId} chatWidgetId=${chatWidgetId} keys=${Object.keys(payload).join(",")}`,
+  );
+
   const resolvedMessageId = messageId ?? webhookId ?? `inbound-${Date.now()}`;
   const dedupeKey = messageId ? `msg:${messageId}` : `wh:${resolvedMessageId}`;
-  if (!claimWebhookEvent(dedupeKey)) {
+  if (!(await claimWebhookEvent(dedupeKey))) {
     console.log(`[webhook] duplicate inbound event skipped (${dedupeKey})`);
     return Response.json({ duplicate: true });
   }
@@ -89,16 +92,8 @@ export async function POST(req: Request) {
     `[webhook] inbound ${replyType} from contact=${contactId} conv=${conversationId ?? "n/a"} msg=${resolvedMessageId}: ${trimmedBody}`,
   );
 
-  publish(contactId, {
-    type: "user.message",
-    messageId: resolvedMessageId,
-    body,
-    dateAdded,
-  });
-
-  // Acknowledge 200 OK immediately so HighLevel does not retry while the LLM streams.
   after(async () => {
-    const config = getAgentConfig();
+    const config = await getAgentConfig();
     let resolvedConversationId = conversationId;
 
     if (!resolvedConversationId) {
@@ -119,12 +114,6 @@ export async function POST(req: Request) {
 
     const turn = beginContactTurn(contactId, resolvedMessageId);
 
-    const publishSupersededIfAborted = () => {
-      if (!turn.signal.aborted) return false;
-      publish(contactId, { type: "agent.superseded", streamId: turn.streamId });
-      return true;
-    };
-
     try {
       const messages = await assembleTurnMessages({
         locationId,
@@ -137,52 +126,33 @@ export async function POST(req: Request) {
         },
       });
 
-      if (publishSupersededIfAborted()) return;
+      if (turn.signal.aborted) {
+        console.log(`[agent] turn ${turn.streamId} superseded before LLM for contact ${contactId}`);
+        return;
+      }
 
       const llmResult = await streamAgentTurn({
         config,
         messages,
         abortSignal: turn.signal,
-        onStart() {
-          publish(contactId, {
-            type: "agent.start",
-            streamId: turn.streamId,
-            provider: config.provider,
-            model: config.model,
-          });
-        },
-        onDelta(delta) {
-          publish(contactId, {
-            type: "agent.delta",
-            streamId: turn.streamId,
-            delta,
-          });
-        },
       });
 
       if (!llmResult.ok) {
         if (llmResult.error.code === "aborted") {
           console.log(`[agent] turn ${turn.streamId} superseded by newer message for contact ${contactId}`);
-          publish(contactId, { type: "agent.superseded", streamId: turn.streamId });
           return;
         }
 
         console.error(
           `[agent] turn failed provider=${config.provider} model=${config.model} code=${llmResult.error.code} status=${llmResult.error.statusCode ?? "n/a"}: ${llmResult.error.rawMessage}`,
         );
-
-        // Keep HighLevel CRM transcript clean: only emit error to the custom UI over SSE.
-        publish(contactId, {
-          type: "agent.error",
-          streamId: turn.streamId,
-          code: llmResult.error.code,
-          message: llmResult.error.userMessage,
-          isRetryable: llmResult.error.isRetryable,
-        });
         return;
       }
 
-      if (publishSupersededIfAborted()) return;
+      if (turn.signal.aborted) {
+        console.log(`[agent] turn ${turn.streamId} superseded after LLM for contact ${contactId}`);
+        return;
+      }
 
       const sendResult = await sendConversationMessage(locationId, contactId, replyType, llmResult.text);
       console.log(
@@ -191,24 +161,12 @@ export async function POST(req: Request) {
       );
 
       if ("skipped" in sendResult) {
-        publish(contactId, {
-          type: "agent.error",
-          streamId: turn.streamId,
-          code: "highlevel_send_failed",
-          message: `Generated reply could not be delivered to HighLevel: ${sendResult.skipped}`,
-          isRetryable: false,
-        });
+        console.error(`[reply] delivery skipped: ${sendResult.skipped}`);
         return;
       }
 
       if (sendResult.status < 200 || sendResult.status >= 300) {
-        publish(contactId, {
-          type: "agent.error",
-          streamId: turn.streamId,
-          code: "highlevel_send_failed",
-          message: `HighLevel rejected the outbound reply (HTTP ${sendResult.status}).`,
-          isRetryable: true,
-        });
+        console.error(`[reply] HighLevel rejected outbound reply (HTTP ${sendResult.status})`);
         return;
       }
 
@@ -226,29 +184,8 @@ export async function POST(req: Request) {
           dateAdded: replyDateAdded,
         });
       }
-
-      if (publishSupersededIfAborted()) return;
-
-      publish(contactId, {
-        type: "agent.done",
-        streamId: turn.streamId,
-        messageId: replyMessageId,
-        body: llmResult.text,
-        dateAdded: replyDateAdded,
-      });
     } catch (err) {
       console.error("[webhook:after] unexpected turn error:", err);
-      if (!turn.signal.aborted) {
-        publish(contactId, {
-          type: "agent.error",
-          streamId: turn.streamId,
-          code: "unknown",
-          message: "An unexpected server error occurred while generating the reply.",
-          isRetryable: true,
-        });
-      } else {
-        publish(contactId, { type: "agent.superseded", streamId: turn.streamId });
-      }
     } finally {
       turn.release();
     }

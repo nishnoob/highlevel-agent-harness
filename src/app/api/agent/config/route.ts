@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   return Response.json({
-    config: getAgentConfig(),
+    config: await getAgentConfig(),
     openRouterConfigured: isOpenRouterConfigured(),
   });
 }
@@ -30,7 +30,7 @@ export async function PUT(req: Request) {
     );
   }
 
-  const saved = setAgentConfig(parsed.data);
+  const saved = await setAgentConfig(parsed.data);
   console.log(`[agent-config] updated active provider=${saved.provider} model=${saved.model} temp=${saved.temperature}`);
 
   return Response.json({

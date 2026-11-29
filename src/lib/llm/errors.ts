@@ -9,7 +9,7 @@ import {
 
 import { OPENROUTER_ENV_KEY, PROVIDER_CATALOG, type LLMProviderId } from "@/lib/llm/catalog";
 
-export type AgentErrorCode =
+type AgentErrorCode =
   | "missing_api_key"
   | "auth_error"
   | "rate_limit"

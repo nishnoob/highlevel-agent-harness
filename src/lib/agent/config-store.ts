@@ -1,36 +1,28 @@
 import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
+import { readAgentConfig, upsertAgentConfig, type StoredAgentConfig } from "@/lib/db/config";
 import { DEFAULT_SYSTEM_PROMPT, PROVIDER_CATALOG } from "@/lib/llm/catalog";
 import { pickInitialProvider } from "@/lib/llm/registry";
 
-type StoredAgentConfig = AgentHarnessConfig & {
-  updatedAt: string;
-};
-
-const g = globalThis as unknown as { __agentHarnessConfig?: StoredAgentConfig };
-
-function buildInitialConfig(): StoredAgentConfig {
+function buildDefaultConfig(): AgentHarnessConfig {
   const provider = pickInitialProvider();
   return {
     provider,
     model: PROVIDER_CATALOG[provider].defaultModel,
     systemPrompt: DEFAULT_SYSTEM_PROMPT,
     temperature: 0.4,
-    updatedAt: new Date().toISOString(),
   };
 }
 
-export function getAgentConfig(): StoredAgentConfig {
-  if (!g.__agentHarnessConfig) {
-    g.__agentHarnessConfig = buildInitialConfig();
+export async function getAgentConfig(): Promise<StoredAgentConfig> {
+  const existing = await readAgentConfig();
+  if (existing) {
+    return existing;
   }
-  return g.__agentHarnessConfig;
+  return upsertAgentConfig(buildDefaultConfig());
 }
 
-export function setAgentConfig(next: AgentHarnessConfig): StoredAgentConfig {
-  const updated: StoredAgentConfig = {
-    ...next,
-    updatedAt: new Date().toISOString(),
-  };
-  g.__agentHarnessConfig = updated;
-  return updated;
+export async function setAgentConfig(next: AgentHarnessConfig): Promise<StoredAgentConfig> {
+  return upsertAgentConfig(next);
 }
+
+export type { StoredAgentConfig };
