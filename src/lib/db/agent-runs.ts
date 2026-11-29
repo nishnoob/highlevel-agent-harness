@@ -16,6 +16,7 @@ export type AgentRunRecord = {
   provider: string | null;
   model: string | null;
   errorCode: string | null;
+  langfuseTraceId: string | null;
   createdAt: string;
   finishedAt: string | null;
 };
@@ -56,6 +57,18 @@ export async function setRunAssembly(
     .where(eq(agentRuns.id, runId));
 }
 
+export async function setLangfuseTraceId(runId: string, traceId: string | null): Promise<void> {
+  if (!traceId) return;
+  try {
+    await getDb()
+      .update(agentRuns)
+      .set({ langfuseTraceId: traceId })
+      .where(eq(agentRuns.id, runId));
+  } catch (err) {
+    console.error("[agent-runs] set langfuse trace id failed:", err);
+  }
+}
+
 export async function setRunReplyMessageId(runId: string, replyMessageId: string): Promise<void> {
   await getDb()
     .update(agentRuns)
@@ -92,6 +105,7 @@ function rowToRecord(row: typeof agentRuns.$inferSelect): AgentRunRecord {
     provider: row.provider,
     model: row.model,
     errorCode: row.errorCode,
+    langfuseTraceId: row.langfuseTraceId,
     createdAt: row.createdAt.toISOString(),
     finishedAt: row.finishedAt?.toISOString() ?? null,
   };
@@ -104,14 +118,4 @@ export async function listRuns(conversationId: string): Promise<AgentRunRecord[]
     .where(eq(agentRuns.conversationId, conversationId))
     .orderBy(desc(agentRuns.createdAt));
   return rows.map(rowToRecord);
-}
-
-export async function getRunByReplyMessageId(replyMessageId: string): Promise<AgentRunRecord | null> {
-  const [row] = await getDb()
-    .select()
-    .from(agentRuns)
-    .where(eq(agentRuns.replyMessageId, replyMessageId))
-    .limit(1);
-  if (!row) return null;
-  return rowToRecord(row);
 }

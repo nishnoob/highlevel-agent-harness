@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 
 import { ConversationList } from "@/components/inbox/conversation-list";
 import { MessageThread, type ThreadMessage } from "@/components/inbox/message-thread";
 import { InboxSkeleton } from "@/components/inbox/inbox-skeleton";
 import { Button } from "@/components/ui/button";
 import type { ConversationListItem } from "@/lib/db/conversations";
+import { observabilityUrl } from "@/lib/observability/links";
 
 type ConversationDetailResponse = {
   conversation: {
@@ -79,6 +81,7 @@ export default function InboxPage() {
     thread?.conversation.contactEmail ||
     thread?.conversation.contactId ||
     "Conversation";
+  const langfuseHref = observabilityUrl();
 
   return (
     <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 p-6 md:p-10">
@@ -87,10 +90,18 @@ export default function InboxPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Inbox</h1>
           <p className="text-sm text-muted-foreground">Conversations and agent runs stored locally.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="secondary" type="button" onClick={() => loadList()}>
             Refresh
           </Button>
+          {langfuseHref ? (
+            <Button variant="outline" asChild>
+              <a href={langfuseHref} target="_blank" rel="noopener noreferrer">
+                Observability
+                <ExternalLink className="size-3.5" aria-hidden />
+              </a>
+            </Button>
+          ) : null}
           <Button variant="outline" asChild>
             <Link href="/">Storefront</Link>
           </Button>
@@ -111,7 +122,11 @@ export default function InboxPage() {
             ) : threadLoading && !thread ? (
               <InboxSkeleton />
             ) : thread ? (
-              <MessageThread contactLabel={contactLabel} messages={thread.messages} />
+              <MessageThread
+                contactLabel={contactLabel}
+                conversationId={thread.conversation.id}
+                messages={thread.messages}
+              />
             ) : (
               <p className="text-sm text-destructive">Could not load conversation.</p>
             )}

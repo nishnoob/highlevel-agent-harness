@@ -72,6 +72,20 @@ export async function streamAgentTurn(params: {
       maxRetries: 1,
       abortSignal: combinedSignal,
       stopWhen: isStepCount(MAX_TOOL_STEPS),
+      runtimeContext: {
+        provider: config.provider,
+        model: config.model,
+      },
+      telemetry: {
+        isEnabled: true,
+        functionId: "llm.generate",
+        recordInputs: true,
+        recordOutputs: true,
+        includeRuntimeContext: {
+          provider: true,
+          model: true,
+        },
+      },
     });
 
     for await (const part of result.stream) {
