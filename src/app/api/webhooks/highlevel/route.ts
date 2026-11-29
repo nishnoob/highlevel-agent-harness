@@ -1,9 +1,14 @@
 import { after } from "next/server";
 
+import {
+  appendAgentReplyToCache,
+  appendInboundToCache,
+  ensureConversationHydrated,
+} from "@/lib/agent/conversation-cache";
 import { getAgentConfig } from "@/lib/agent/config-store";
-import { assembleRecentTurnMessages, beginContactTurn, claimWebhookEvent } from "@/lib/agent/turn-context";
+import { assembleTurnMessages, beginContactTurn, claimWebhookEvent } from "@/lib/agent/turn-context";
 import { publish } from "@/lib/chat-hub";
-import { sendConversationMessage, type ConversationMessageType } from "@/lib/highlevel";
+import { findConversationId, sendConversationMessage, type ConversationMessageType } from "@/lib/highlevel";
 import { streamAgentTurn } from "@/lib/llm/runner";
 import { verifyWebhookSignature } from "@/lib/verify";
 
@@ -93,14 +98,38 @@ export async function POST(req: Request) {
 
   // Acknowledge 200 OK immediately so HighLevel does not retry while the LLM streams.
   after(async () => {
-    const turn = beginContactTurn(contactId, resolvedMessageId);
     const config = getAgentConfig();
+    let resolvedConversationId = conversationId;
+
+    if (!resolvedConversationId) {
+      const found = await findConversationId(locationId, contactId);
+      if (!("error" in found) && found.conversationId) {
+        resolvedConversationId = found.conversationId;
+      }
+    }
+
+    if (resolvedConversationId) {
+      await ensureConversationHydrated(locationId, resolvedConversationId);
+      appendInboundToCache(resolvedConversationId, {
+        messageId: resolvedMessageId,
+        body: trimmedBody,
+        dateAdded,
+      });
+    }
+
+    const turn = beginContactTurn(contactId, resolvedMessageId);
+
+    const publishSupersededIfAborted = () => {
+      if (!turn.signal.aborted) return false;
+      publish(contactId, { type: "agent.superseded", streamId: turn.streamId });
+      return true;
+    };
 
     try {
-      const messages = await assembleRecentTurnMessages({
+      const messages = await assembleTurnMessages({
         locationId,
         contactId,
-        conversationId,
+        conversationId: resolvedConversationId,
         trigger: {
           messageId: resolvedMessageId,
           body,
@@ -108,7 +137,7 @@ export async function POST(req: Request) {
         },
       });
 
-      if (turn.signal.aborted) return;
+      if (publishSupersededIfAborted()) return;
 
       const llmResult = await streamAgentTurn({
         config,
@@ -134,6 +163,7 @@ export async function POST(req: Request) {
       if (!llmResult.ok) {
         if (llmResult.error.code === "aborted") {
           console.log(`[agent] turn ${turn.streamId} superseded by newer message for contact ${contactId}`);
+          publish(contactId, { type: "agent.superseded", streamId: turn.streamId });
           return;
         }
 
@@ -152,7 +182,7 @@ export async function POST(req: Request) {
         return;
       }
 
-      if (turn.signal.aborted) return;
+      if (publishSupersededIfAborted()) return;
 
       const sendResult = await sendConversationMessage(locationId, contactId, replyType, llmResult.text);
       console.log(
@@ -187,23 +217,38 @@ export async function POST(req: Request) {
         replyBody && typeof replyBody === "object" && "messageId" in replyBody
           ? String(replyBody.messageId)
           : `agent-${resolvedMessageId}`;
+      const replyDateAdded = new Date().toISOString();
+
+      if (resolvedConversationId) {
+        appendAgentReplyToCache(resolvedConversationId, {
+          id: replyMessageId,
+          body: llmResult.text,
+          dateAdded: replyDateAdded,
+        });
+      }
+
+      if (publishSupersededIfAborted()) return;
 
       publish(contactId, {
         type: "agent.done",
         streamId: turn.streamId,
         messageId: replyMessageId,
         body: llmResult.text,
-        dateAdded: new Date().toISOString(),
+        dateAdded: replyDateAdded,
       });
     } catch (err) {
       console.error("[webhook:after] unexpected turn error:", err);
-      publish(contactId, {
-        type: "agent.error",
-        streamId: turn.streamId,
-        code: "unknown",
-        message: "An unexpected server error occurred while generating the reply.",
-        isRetryable: true,
-      });
+      if (!turn.signal.aborted) {
+        publish(contactId, {
+          type: "agent.error",
+          streamId: turn.streamId,
+          code: "unknown",
+          message: "An unexpected server error occurred while generating the reply.",
+          isRetryable: true,
+        });
+      } else {
+        publish(contactId, { type: "agent.superseded", streamId: turn.streamId });
+      }
     } finally {
       turn.release();
     }

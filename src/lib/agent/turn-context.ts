@@ -1,9 +1,9 @@
 import type { ModelMessage } from "ai";
 
-import { findConversationId, getConversationMessages, type ChatHistoryMessage } from "@/lib/highlevel";
+import { getCachedWindow } from "@/lib/agent/conversation-cache";
+import { findConversationId, type ChatHistoryMessage } from "@/lib/highlevel";
 
 const MAX_DEDUPE_KEYS = 1000;
-const DEFAULT_HISTORY_LIMIT = 20;
 
 type ActiveTurnState = {
   streamId: string;
@@ -96,7 +96,7 @@ export function normalizeHistoryToModelMessages(
   return coalesced;
 }
 
-export async function assembleRecentTurnMessages(params: {
+export async function assembleTurnMessages(params: {
   locationId: string;
   contactId: string;
   conversationId?: string;
@@ -104,6 +104,7 @@ export async function assembleRecentTurnMessages(params: {
 }): Promise<ModelMessage[]> {
   const { locationId, contactId, trigger } = params;
   let conversationId = params.conversationId;
+  const t0 = performance.now();
 
   if (!conversationId) {
     const found = await findConversationId(locationId, contactId);
@@ -113,14 +114,22 @@ export async function assembleRecentTurnMessages(params: {
   }
 
   if (!conversationId) {
+    console.log(`[context] conv=n/a source=single-turn msgs=1 ms=${Math.round(performance.now() - t0)}`);
     return [{ role: "user", content: trigger.body }];
   }
 
-  const historyResult = await getConversationMessages(locationId, conversationId, DEFAULT_HISTORY_LIMIT);
-  if ("error" in historyResult) {
-    console.warn(`[turn-context] falling back to single-turn prompt (${historyResult.error})`);
+  const window = getCachedWindow(conversationId);
+  if (window === null) {
+    console.warn(`[turn-context] falling back to single-turn prompt (no warm window conv=${conversationId})`);
+    console.log(
+      `[context] conv=${conversationId} source=hydrate-failed msgs=1 ms=${Math.round(performance.now() - t0)}`,
+    );
     return [{ role: "user", content: trigger.body }];
   }
 
-  return normalizeHistoryToModelMessages(historyResult.messages, trigger);
+  const modelMessages = normalizeHistoryToModelMessages(window, trigger);
+  console.log(
+    `[context] conv=${conversationId} source=cache-hit msgs=${modelMessages.length} ms=${Math.round(performance.now() - t0)}`,
+  );
+  return modelMessages;
 }

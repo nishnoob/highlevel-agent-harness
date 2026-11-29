@@ -1,4 +1,4 @@
-# HighLevel Convo Agent — Multi-Provider LLM Streaming (iteration 2)
+# HighLevel Convo Agent — Multi-Provider LLM Streaming (iteration 3)
 
 Custom **Live Chat** UI at `/chat` sends inbound messages through the HighLevel Conversations API, receives them back via
 **InboundMessage** webhooks, streams tokens live over **SSE** from the active OpenRouter model configured in `/config`, and
@@ -118,9 +118,15 @@ For local-only curl tests, `SKIP_WEBHOOK_VERIFY=true` (do not use with real High
 
 ## Limitations (this iteration)
 
-- No DB yet; OAuth tokens, webhook dedupe keys, and `/config` settings live in server memory.
-- Context assembly fetches the last 20 HighLevel messages per turn; warm sliding-window caching, tool traces, and rolling
-  compaction follow in upcoming iterations (see [`builders-log/2026-11-28-02.md`](builders-log/2026-11-28-02.md)).
+- No DB yet; OAuth tokens, webhook dedupe keys, conversation window cache (K=20), and `/config` settings live in server memory
+  (lost on restart or multi-instance deploy).
+- Tool traces and rolling summary compaction are not implemented yet (see [`builders-log/2026-11-29-01.md`](builders-log/2026-11-29-01.md)).
+
+## Context cache probe
+
+With `SKIP_WEBHOOK_VERIFY=true` and a running dev server, sequential webhooks can be fired via
+`node scripts/context-probe.mjs --location $HIGHLEVEL_LOCATION_ID --contact CONTACT --conversation CONV`. Count
+`[highlevel] GET /conversations/` in the server log: one cold fetch per conversation, then `[context] source=cache-hit` only.
 
 ## Stack
 

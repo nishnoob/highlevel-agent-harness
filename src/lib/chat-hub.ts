@@ -34,6 +34,10 @@ export type ChatHubEvent =
       code: ChatHubErrorCode;
       message: string;
       isRetryable: boolean;
+    }
+  | {
+      type: "agent.superseded";
+      streamId: string;
     };
 
 type Listener = (event: ChatHubEvent) => void;

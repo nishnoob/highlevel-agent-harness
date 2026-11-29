@@ -225,6 +225,13 @@ export default function ChatPage() {
           return;
         }
 
+        if (payload.type === "agent.superseded") {
+          clearEchoWatchdog();
+          setTyping(false);
+          setMessages((prev) => prev.filter((m) => m.id !== payload.streamId));
+          return;
+        }
+
         if (payload.type === "agent.error") {
           clearEchoWatchdog();
           setTyping(false);

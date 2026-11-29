@@ -220,6 +220,8 @@ export async function getConversationMessages(locationId: string, conversationId
   const url = new URL(`${API_BASE}/conversations/${conversationId}/messages`);
   url.searchParams.set("limit", String(Math.min(Math.max(limit, 1), 100)));
 
+  console.log(`[highlevel] GET /conversations/${conversationId}/messages limit=${limit}`);
+
   const res = await fetch(url, {
     headers: {
       Authorization: `Bearer ${t.token}`,
