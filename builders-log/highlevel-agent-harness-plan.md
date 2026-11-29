@@ -1,6 +1,6 @@
 ---
 name: HighLevel Agent Harness Plan
-overview: Pivot from the custom /chat UI to the HighLevel embedded chat widget and build a multi-provider Conversation AI Agent Harness where the agent is the only sender, the conversation window is carried forward in turn traces (HighLevel fetched once per conversation), with selective RAG, extensible CRM/Calendar skills, and a trace inspector in 4 phases plus a final improvements phase.
+overview: Pivot from the custom /chat UI to the HighLevel embedded chat widget and build a multi-provider Conversation AI Agent Harness where the agent is the only sender, conversations and messages are stored locally (HighLevel fetched once per conversation), with a conversations inbox, Langfuse observability, selective RAG, and extensible CRM/Calendar skills, in 6 phases plus a final improvements phase.
 todos:
   - id: phase-1-widget-and-db
     content: "Phase 1: Remove custom /chat UI & SSE plumbing, set up local Postgres + pgvector with Drizzle (oauth_tokens, webhook_events, agent_config), migrate OAuth (with lazy refresh) and config persistence, and build fictional business storefront on / with embedded HighLevel chat widget"
@@ -8,14 +8,20 @@ todos:
   - id: phase-2-harness-and-traces
     content: "Phase 2: Refactor OpenRouter LLM abstraction with tool loop & token usage, build assembleTurnContext (window from latest turn trace, HighLevel fetch only when no trace exists), no-wait abort-and-supersede with pending turn_traces row before LLM, standalone runAgentTurn harness + TraceBuilder, finalize turn_traces in finally, and build /traces Inspector UI with dedicated skeleton loader"
     status: completed
-  - id: phase-3-kb-selective-rag
-    content: "Phase 3: Author 15 KB Markdown docs, build chunker + OpenRouter embeddings + idempotent pgvector ingestion script (npm run kb:ingest), and wire selective search_knowledge_base tool with grounding & abstention rules"
+  - id: phase-3-conversations-inbox
+    content: "Phase 3: Conversations inbox: own conversations, messages, and agent_runs tables (HighLevel IDs as idempotency keys), inbound, reply, and backfill ingestion, query-based context window, drop turn_traces, and an inbox page that replaces /traces"
     status: pending
-  - id: phase-4-skills-and-crm
-    content: "Phase 4: Expand HighLevel CRM & Calendars client with trace auditing, build extensible SkillRegistry, implement update_contact_field and appointment_booking (relative dates, no-availability, slot-taken races), and update /config"
+  - id: phase-4-observability-langfuse
+    content: "Phase 4: Local Langfuse observability: self-hosted Langfuse via docker compose, one OpenTelemetry trace per agent run with child spans for context, LLM generation, and HighLevel calls, conversation sessions, and inbox links to each run's Langfuse trace"
     status: pending
-  - id: phase-5-improvements
-    content: "Phase 5: Improvements deferred from Phase 1: startup sweep for interrupted turns, token refresh hardening (single-flight and 401 retry), webhook_events retention, context-probe decision, and cross-process turn lock if we ever run more than one instance"
+  - id: phase-5-kb-selective-rag
+    content: "Phase 5: Author 15 KB Markdown docs, build chunker + OpenRouter embeddings + idempotent pgvector ingestion script (npm run kb:ingest), and wire selective search_knowledge_base tool with grounding & abstention rules"
+    status: pending
+  - id: phase-6-skills-and-crm
+    content: "Phase 6: Expand HighLevel CRM & Calendars client with CRM call spans in Langfuse, build extensible SkillRegistry, implement update_contact_field and appointment_booking (relative dates, no-availability, slot-taken races), and update /config"
+    status: pending
+  - id: phase-7-improvements
+    content: "Phase 7: Improvements deferred from Phase 1: startup sweep for interrupted turns, token refresh hardening (single-flight and 401 retry), webhook_events retention, context-probe decision, and cross-process turn lock if we ever run more than one instance"
     status: pending
 isProject: false
 ---
@@ -24,7 +30,9 @@ isProject: false
 
 ## Architecture Overview
 
-We are retiring the custom `/chat` UI and SSE plumbing in favor of the real **HighLevel embedded chat widget** hosted on a fictional business storefront page (`/`). The Next.js 15 app serves three roles: fictional business storefront with embedded widget (`/`), webhook + agent harness runtime (`/api/webhooks/highlevel`), and the harness control plane and trace inspector (`/config`, `/traces`). Postgres + `pgvector` holds OAuth tokens, webhook dedupe, KB vectors, and `turn_traces`. The traces also serve as the conversation window store (see Trace-Backed Memory).
+We are retiring the custom `/chat` UI and SSE plumbing in favor of the real **HighLevel embedded chat widget** hosted on a fictional business storefront page (`/`). The Next.js 15 app serves three roles: fictional business storefront with embedded widget (`/`), webhook + agent harness runtime (`/api/webhooks/highlevel`), and the harness control plane and trace inspector (`/config`, `/traces`). Postgres + `pgvector` holds OAuth tokens, webhook dedupe, conversations, messages, agent runs (Phase 3), and KB vectors (Phase 5). Observability data (spans, prompts, token usage) lives in a local Langfuse instance (Phase 4), not in our database.
+
+> **Direction change:** Phase 2 stored the conversation window in `turn_traces`. Phase 3 replaces that with our own `conversations`, `messages`, and `agent_runs` tables, and Phase 4 moves observability to Langfuse. The diagram and the Trace-Backed Memory Design section below describe the Phase 2 state and are superseded by Phases 3 and 4.
 
 ```mermaid
 flowchart TD
@@ -47,8 +55,10 @@ flowchart TD
 
 ### Target Module Boundaries
 
-- `src/lib/db/`: Drizzle schema (`schema.ts`), the Postgres pool and client (`client.ts`), and typed repositories (`oauth`, `webhooks`, `config`, and later `traces` and `kb`). Migrations are generated into `drizzle/` by drizzle-kit.
-- `src/lib/memory/`: `assembleTurnContext()` and the window roll-forward logic. Reads `turn_traces` first, HighLevel only when no trace exists. Writes nothing itself.
+- `src/lib/db/`: Drizzle schema (`schema.ts`), the Postgres pool and client (`client.ts`), and typed repositories (`oauth`, `webhooks`, `config`, `conversations`, `messages`, `agent_runs` from Phase 3, and later `kb`). Migrations are generated into `drizzle/` by drizzle-kit.
+- `src/lib/memory/`: `assembleTurnContext()` and the window logic. Phase 2 reads `turn_traces` first, with HighLevel only when no trace exists. Phase 3 reads `messages` only, so it writes nothing and never depends on traces.
+- `src/lib/conversations/` (Phase 3): ingestion for inbound customer messages, agent replies, and HighLevel backfill. Idempotent on HighLevel message IDs.
+- `src/lib/observability/` (Phase 4): Langfuse client, span helpers, and the flush and error-isolation wrapper around each agent run.
 - `src/lib/crm/`: Modular HighLevel API client split into `auth.ts` (OAuth + token refresh), `conversations.ts`, `contacts.ts` (fields, custom fields), and `calendars.ts` (free slots, appointment creation).
 - `src/lib/llm/`: Provider-agnostic `LLMProvider` interface, `ProviderRegistry`, OpenRouter multi-family adapter (`openai/*`, `anthropic/*`, `google/*`), normalized multi-step tool loop, token usage, and error classification.
 - `src/lib/kb/`: Chunking, OpenRouter embeddings (`openai/text-embedding-3-small`), `pgvector` cosine search with threshold gating, and 15 fictional business docs in `kb/*.md`.
@@ -56,6 +66,8 @@ flowchart TD
 - `src/lib/harness/`: `runAgentTurn()` orchestrator, per-conversation turn lock, and `TraceBuilder`, decoupled from Next.js route handlers.
 
 ### Trace-Backed Memory Design
+
+*Superseded in Phase 3 by the local `conversations` and `messages` tables. Kept as the record of the Phase 2 design.*
 
 Assumption (confirmed): these conversations are handled only by the agent. No staff replies are typed in the HighLevel UI, and the contact has no handover path.
 
@@ -104,8 +116,8 @@ Replace the custom `/chat` stack with the embedded HighLevel widget and move per
 
 - Schema is managed by **Drizzle** (`src/lib/db/schema.ts` as the source of truth, migrations generated into `drizzle/` by drizzle-kit), not a hand-written `schema.sql` and `scripts/migrate.ts`. The baseline migration creates `oauth_tokens`, `webhook_events`, and `agent_config`, and enables `vector`. `turn_traces` and the `kb_*` tables arrive in the Phase 2 and Phase 3 migrations.
 - `agent_config` is a single Postgres row, not an in-memory singleton.
-- Webhook dedupe is claim-first (an insert into `webhook_events`, no status column). The startup sweep for interrupted turns moved to Phase 5.
-- Token refresh is lazy, with no single-flight. Hardening moved to Phase 5.
+- Webhook dedupe is claim-first (an insert into `webhook_events`, no status column). The startup sweep for interrupted turns moved to Phase 7.
+- Token refresh is lazy, with no single-flight. Hardening moved to Phase 7.
 - `npm run dev` starts Postgres (`docker compose up -d --wait`), applies migrations, then starts Next.js.
 - The system prompt is the full car-rental persona from the start. Output tokens are capped at 1024 in `runner.ts`.
 - The default provider and model are `openai/gpt-4.1-mini`.
@@ -124,9 +136,9 @@ Replace the custom `/chat` stack with the embedded HighLevel widget and move per
     - `oauth_tokens`: Location and Company tokens (`access_token`, `refresh_token`, `expires_at`). Must persist, or the app would need reinstalling after every restart.
     - `webhook_events`: `dedupe_key` primary key (`INSERT ... ON CONFLICT DO NOTHING`) for idempotency across restarts. Key = `messageId`, else `webhookId` (never a timestamp, since a redelivery would not match). Only inbound customer messages claim a key; outbound echoes of the agent's own replies are dropped first.
     - `agent_config`: single row (`id = 1`), seeded with defaults on first read.
-  - Phase 2 adds `turn_traces` (`id`, `conversation_id`, `location_id`, `contact_id`, `status`, `created_at`, plus JSONB `window_messages`, `trigger`, `reply`, `assembled_prompt`, `rag`, `skills`, `crm_calls`, `usage`, and `timings`, indexed on `(conversation_id, created_at DESC)`) through its own migration.
-  - Phase 3 adds `kb_documents` and `kb_chunks` (`embedding vector(1536)` + cosine HNSW index) through its own migration.
-  - Adjust `DEFAULT_SYSTEM_PROMPT` in [src/lib/llm/catalog.ts](src/lib/llm/catalog.ts) for the car rental business: persona and tone, what the agent can help with (rates, vehicle classes, policies, pickup booking), when to use `search_knowledge_base`, and a rule to decline out-of-scope requests. Revisit it in Phase 3 (grounding and abstention rules) and Phase 4 (contact capture and booking behavior).
+  - Phase 2 adds `turn_traces` (`id`, `conversation_id`, `location_id`, `contact_id`, `status`, `created_at`, plus JSONB `window_messages`, `trigger`, `reply`, `assembled_prompt`, `rag`, `skills`, `crm_calls`, `usage`, and `timings`, indexed on `(conversation_id, created_at DESC)`) through its own migration. Phase 3 drops it.
+  - Phase 5 adds `kb_documents` and `kb_chunks` (`embedding vector(1536)` + cosine HNSW index) through its own migration.
+  - Adjust `DEFAULT_SYSTEM_PROMPT` in [src/lib/llm/catalog.ts](src/lib/llm/catalog.ts) for the car rental business: persona and tone, what the agent can help with (rates, vehicle classes, policies, pickup booking), when to use `search_knowledge_base`, and a rule to decline out-of-scope requests. Revisit it in Phase 5 (grounding and abstention rules) and Phase 6 (contact capture and booking behavior).
   - Scripts: `db:up`, `db:down`, `db:generate`, `db:migrate`, and `db:studio` (Drizzle Studio, a browser UI for the data).
 - **Token refresh and persistence:**
   - Update [src/lib/highlevel.ts](src/lib/highlevel.ts) (moved/re-exported under `src/lib/crm/auth.ts`) to read/write tokens in Postgres and refresh expired tokens via `grant_type=refresh_token`.
@@ -159,7 +171,7 @@ Decouple the agent loop from the HTTP layer, normalize multi-provider tool/token
   - `src/lib/harness/run-turn.ts` (`runAgentTurn`) accepts injected dependencies (`crm`, `db`, `llm`, `skills`, `kb`) so webhooks and future tooling share identical logic.
   - Thin out [src/app/api/webhooks/highlevel/route.ts](src/app/api/webhooks/highlevel/route.ts) to signature verification, then Postgres dedupe, then `after(() => runAgentTurn(...))`.
 - **`turn_traces` migration (Drizzle):** add the table to `src/lib/db/schema.ts`, run `npm run db:generate`, review the generated SQL, then run `npm run db:migrate`. Add a `traces` repository under `src/lib/db/`.
-- **Trace Inspector UI (`/traces`) & APIs:**
+- **Trace Inspector UI (`/traces`) & APIs:** *(retired in Phase 3, replaced by the conversations inbox)*
   - `GET /api/traces` (paginated, filters: provider, status, `ragTriggered`, skill name, conversation) and `GET /api/traces/[id]` (full detail).
   - Build `src/app/traces/page.tsx` (`"use client"` only in `page.tsx`), presentational components under `src/components/traces/`, and a dedicated skeleton in `src/components/traces/traces-skeleton.tsx` using `src/components/ui/skeleton.tsx`. Replace the Phase 1 placeholder page.
   - Display: latency waterfall, provider/model badge, token usage, the window and its source (`trace` or `highlevel`), the assembled prompt, RAG badge with chunks and scores, and skill and CRM call log.
@@ -167,7 +179,83 @@ Decouple the agent loop from the HTTP layer, normalize multi-provider tool/token
 
 ---
 
-## Phase 3: Knowledge Base & Selective RAG (`pgvector`)
+## Phase 3: Conversations Inbox & Own Message Store
+
+Make our database the local record of every conversation, message, and agent run, and replace the trace-backed window and `/traces` with an inbox. HighLevel stays the system of record for CRM actions. The local copy serves our reads and the inbox.
+
+**Decisions:**
+
+- Single process, single writer. There is no multi-instance sync. Idempotency comes from unique HighLevel message IDs, not from a sync framework.
+- Staff replies typed in HighLevel's UI are **not** ingested. The window includes only inbound customer messages and our own delivered replies. Consequence: the agent cannot see a staff answer in its next turn, so it could repeat or contradict what staff said.
+- `turn_traces` is dropped. Its data is dev-only.
+
+- **Schema (`src/lib/db/schema.ts`, Drizzle migration):**
+  - `conversations`: `id` (HighLevel `conversationId`, text primary key), `location_id`, `contact_id`, `last_message_at`, `created_at`, `updated_at`. Index on `(location_id, last_message_at DESC)` for the inbox.
+  - `messages`: `id` (HighLevel `messageId`, text primary key, so `insert ... on conflict do nothing` absorbs webhook replays and overlapping turns), `conversation_id`, `sender` (`customer` | `agent`), `body`, `date_added` (HighLevel timestamp), `created_at`. Index on `(conversation_id, date_added, id)`.
+  - `agent_runs`: `id` (uuid), `conversation_id`, `location_id`, `contact_id`, `trigger_message_id` (FK to `messages`), `reply_message_id` (nullable FK to `messages`, set only when HighLevel accepts the send), `status` (`pending` | `completed` | `failed` | `aborted`), `window_size`, `window_version`, `provider`, `model`, `error_code`, `langfuse_trace_id` (nullable, filled in Phase 4), `created_at`, `finished_at`.
+  - Drop `turn_traces` and its check constraints in the same migration.
+- **Ingestion (`src/lib/conversations/`):**
+  - **Inbound customer message:** after signature verification and the dedupe claim, insert the message row before `after(() => runAgentTurn(...))`. The row is stored even if the turn is superseded, so the next turn's window includes it. This replaces the Phase 2 pending-row trick.
+  - **Agent reply:** insert the row after HighLevel accepts the send, using the `messageId` from the send response, and set `agent_runs.reply_message_id` in the same transaction. Verify that the send response always includes `messageId`. The current fallback (`agent-${trigger.id}`) would break the foreign key, so it has to go.
+  - **Backfill:** when a conversation has no stored messages, call `GET /conversations/{id}/messages?limit=50` once and insert with `on conflict do nothing`. This replaces the per-turn history read on turn 1.
+- **Context window as a query (`src/lib/memory/assembler.ts`):**
+  - The window is the last 50 messages in the conversation, ordered by `(date_added, id)`, with the cutoff at the trigger message's `(date_added, id)`. Cutting off at the trigger keeps later-arriving messages out of an earlier run's window.
+  - Keep `normalizeHistoryToModelMessages()` for dedupe, role coalescing, and leading-assistant trim.
+  - The assembler no longer depends on any trace. Remove the Phase 2 roll-forward logic.
+- **Harness (`src/lib/harness/run-turn.ts`):**
+  - Insert a `pending` `agent_runs` row before the LLM call and finalize it in `finally`. This replaces the `turn_traces` pending row.
+  - Keep abort-and-supersede as it is in Phase 2.
+  - Record `window_version` (start at `1`) so a rebuilt window can be checked against the code that produced it. Log the window message IDs for each run so the rebuild can be verified.
+  - `TraceBuilder` stops writing to Postgres. Its span-like data moves to Langfuse in Phase 4.
+- **Inbox (`src/app/inbox/`):**
+  - Left pane: conversations sorted by `last_message_at`, with contact name, last message preview, and last run status.
+  - Right pane: the message thread. Agent messages show their run status and `error_code`, plus a "View trace" link once Phase 4 lands.
+  - Retire `/traces`, its APIs (`/api/traces`, `/api/traces/[id]`), and `src/components/traces/*`. Add `GET /api/conversations` and `GET /api/conversations/[id]` (messages and runs).
+  - Components live under `src/components/inbox/*`, with a dedicated skeleton in `src/components/inbox/inbox-skeleton.tsx` built on `src/components/ui/skeleton.tsx`. `"use client"` appears only in `page.tsx`.
+  - Replace the storefront's `/traces` link with `/inbox`.
+- **Verification:**
+  - Double-text: the superseded customer message appears in the next turn's window, and its run shows `aborted`.
+  - Rebuild a past run's window from its trigger message ID and confirm it matches the window logged at run time.
+  - Replay the same webhook twice: one inbound `messages` row, one agent reply, one `agent_runs` row.
+  - Restart the app and send a follow-up: the window is read from Postgres with no HighLevel `GET`.
+
+---
+
+## Phase 4: Observability with Local Langfuse
+
+Run Langfuse locally and instrument each agent run with OpenTelemetry spans through the Langfuse SDK. From the inbox, open the Langfuse trace for any run. Langfuse stores only observability data. Our database remains the record of what happened.
+
+**Decisions:**
+
+- Local only, no hosting. Langfuse runs in docker compose beside Postgres. There is no Langfuse Cloud, so customer PII stays on this machine.
+- Observability data is disposable. Losing the Langfuse volumes loses traces, not conversations or runs.
+
+- **Local Langfuse (`docker-compose.langfuse.yml`):**
+  - Add the self-hosted Langfuse stack (web, worker, Postgres, ClickHouse, Redis or a compatible cache, and S3-compatible blob storage) as the current Langfuse self-host docs describe. Use a separate compose file so the app's `db:up` stays light, with a `langfuse:up` script.
+  - Langfuse's web UI defaults to port 3000, the same as Next dev. Move it to a free port (for example 3100) and record that in `.env.example`.
+  - Add `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and `LANGFUSE_BASE_URL` to `.env.example` and `.env.local`.
+  - Check the package names and setup against the current Langfuse docs before implementing. The SDK is built on OpenTelemetry.
+- **Instrumentation (`src/lib/observability/`):**
+  - One trace per agent run, named `agent.turn`. Session ID is `conversation_id`. Metadata: `agent_run_id`, `contact_id`, `location_id`, `trigger_message_id`, `window_version`.
+  - Child spans:
+    - `context.assemble`: window message count, cutoff message ID, and source.
+    - `llm.generate` (Langfuse generation type, so the UI shows prompt and token views): provider, model, input = the assembled prompt including the system prompt, output = reply text, token usage, and `error_code` on failure.
+    - `highlevel.backfill` and `highlevel.send_message`: method, path, status, and duration.
+    - `rag.retrieve` (Phase 5) and `skill.<name>` (Phase 6) are added as those phases land.
+  - Write the Langfuse trace ID to `agent_runs.langfuse_trace_id` so the inbox can link without a lookup. If the SDK lets us set the trace ID from the run UUID, use that and drop the column. Verify before implementing.
+  - Flush at the end of each run so traces appear right away during testing.
+  - Export failures must never fail a turn. A Langfuse outage logs a warning, and the reply still goes out.
+- **Inbox links:**
+  - Each agent message links to its trace. Verify the URL shape against Langfuse's current routes before building the link.
+  - Each conversation header links to a Langfuse session view filtered by `conversation_id`.
+- **Verification:**
+  - Run `npm run langfuse:up`, send a multi-turn conversation through the widget, and confirm each run appears as one trace with the child spans above and with the prompt and token usage visible.
+  - Open a run from the inbox and land on its trace.
+  - Stop Langfuse and send a message. The reply still reaches the widget, and a warning is logged.
+
+---
+
+## Phase 5: Knowledge Base & Selective RAG (`pgvector`)
 
 Ingest a 15-document knowledge base and implement selective, tool-driven retrieval so chit-chat and skill-only turns never hit the vector store.
 
@@ -181,13 +269,13 @@ Ingest a 15-document knowledge base and implement selective, tool-driven retriev
 - **Selective Retrieval & Grounding (`src/lib/kb/search.ts` + tool integration):**
   - Register `search_knowledge_base` as an LLM tool so retrieval is **zero-overhead on non-RAG turns** (greetings, chit-chat, and contact or booking turns never invoke the vector store).
   - Cosine query returning top-k (default 4) chunks above a configurable `ragThreshold` (default ~0.45). Use Drizzle's `cosineDistance()` helper, with similarity = 1 - distance.
-  - Record `ragTriggered`, `ragQuery`, and all candidate chunks with scores and titles in `TraceBuilder`.
+  - Record `ragTriggered`, `ragQuery`, and all candidate chunks with scores and titles as attributes on a `rag.retrieve` span in Langfuse (Phase 4).
   - When no chunk meets the threshold, return an explicit `no_relevant_results` payload. Grounding rules instruct the agent to decline honestly rather than fabricate facts.
-- **Verification:** Run `npm run kb:ingest`; test (1) KB question leads to `ragTriggered=true`, a grounded reply, and chunk scores in `/traces`; (2) "Hi, thanks!" leads to `ragTriggered=false`; (3) out-of-KB question (e.g., "Do you sell used cars?" or "Can you book me a flight?") leads to an honest decline with no hallucination.
+- **Verification:** Run `npm run kb:ingest`; test (1) KB question leads to `ragTriggered=true`, a grounded reply, and chunk scores on the `rag.retrieve` span in Langfuse; (2) "Hi, thanks!" leads to `ragTriggered=false`; (3) out-of-KB question (e.g., "Do you sell used cars?" or "Can you book me a flight?") leads to an honest decline with no hallucination.
 
 ---
 
-## Phase 4: Extensible Skills Framework & HighLevel CRM / Calendar Integrations
+## Phase 6: Extensible Skills Framework & HighLevel CRM / Calendar Integrations
 
 Implement the pluggable skill registry and the two CRM/Calendar skills end-to-end against the HighLevel sandbox.
 
@@ -196,9 +284,9 @@ Implement the pluggable skill registry and the two CRM/Calendar skills end-to-en
 - **CRM & Calendar Client Expansion (`src/lib/crm/`):**
   - `src/lib/crm/contacts.ts`: `getContact`, `updateContact` (`PUT /contacts/{id}`), and `getLocationCustomFields` (cached mapping for `budget` and `preferred_time`).
   - `src/lib/crm/calendars.ts`: `listCalendars`, `getCalendarFreeSlots` (`GET /calendars/{calendarId}/free-slots`), and `createAppointment` (`POST /calendars/events/appointments`) with explicit HTTP 400/409 slot-conflict detection.
-  - Wrap all CRM HTTP requests with a tracer hook so each outbound call (method, path, status, durationMs, sanitized payload) is logged into `turn_traces.crm_calls`.
+  - Wrap all CRM HTTP requests with a tracer hook so each outbound call (method, path, status, durationMs, sanitized payload) is recorded as a child span in Langfuse (Phase 4).
 - **Extensible Skill Registry (`src/lib/skills/`):**
-  - `src/lib/skills/types.ts` and `src/lib/skills/registry.ts`: `SkillDefinition<TInput, TOutput>` + `SkillRegistry.register(...)`. Converts registered skills into normalized LLM tools and logs inputs, outputs, errors, and latency to `TraceBuilder`.
+  - `src/lib/skills/types.ts` and `src/lib/skills/registry.ts`: `SkillDefinition<TInput, TOutput>` + `SkillRegistry.register(...)`. Converts registered skills into normalized LLM tools and emits a `skill.<name>` Langfuse span with inputs, outputs, errors, and latency.
 - **Two Built-in Skills (registered in `src/lib/skills/index.ts`):**
   - `update_contact_field` (`src/lib/skills/update-contact-field.ts`): extracts customer-shared `firstName`, `lastName`, `email`, `phone`, `budget`, `preferredTime`; validates with Zod; updates standard and custom fields via the Contacts API; ignores hypothetical or rhetorical mentions.
   - `appointment_booking` (`src/lib/skills/appointment-booking.ts`): exposes `check_calendar_availability` and `book_appointment`. Injects current ISO datetime and timezone so relative asks ("tomorrow afternoon") resolve correctly. Handles **no availability** (widen the search window, suggest nearest open days) and **slot-taken races** (on 400/409 at create, re-query free slots and offer fresh options).
@@ -209,11 +297,11 @@ Implement the pluggable skill registry and the two CRM/Calendar skills end-to-en
 
 ---
 
-## Phase 5: Improvements (deferred)
+## Phase 7: Improvements (deferred)
 
 Work deferred from earlier phases. Do it once the harness and traces are stable.
 
-- **Startup sweep for interrupted turns:** if the process restarts after the webhook returns 200, the turn is lost, because HighLevel does not retry. Store the full trigger payload on the turn record (Phase 2's `turn_traces` covers most of it). Add a `reply_sent_at` guard, so a turn whose reply was already sent is only marked done and never replayed. Replay only rows younger than about 10 minutes. Extract the turn logic from the webhook route into `runAgentTurn` first, then run the sweep from `src/instrumentation.ts` on startup.
+- **Startup sweep for interrupted turns:** if the process restarts after the webhook returns 200, the turn is lost, because HighLevel does not retry. Store the full trigger payload on the turn record (the Phase 3 `agent_runs` and `messages` rows cover most of it). Add a `reply_sent_at` guard, so a turn whose reply was already sent is only marked done and never replayed. Replay only rows younger than about 10 minutes. Extract the turn logic from the webhook route into `runAgentTurn` first, then run the sweep from `src/instrumentation.ts` on startup.
 - **Token refresh hardening:** add an in-process single-flight promise per `(kind, entityId)`, so concurrent turns share one refresh. Retry once on a 401 with a forced refresh. HighLevel rotates the refresh token on each refresh, so a lost race can force a reinstall.
 - **Webhook dedupe retention:** `webhook_events` grows without bound. Prune keys older than a retention window (for example 30 days) from a scheduled job.
 - **Context probe decision:** decide whether to keep `scripts/context-probe.mjs` once `assembleTurnContext` replaces the conversation cache.
