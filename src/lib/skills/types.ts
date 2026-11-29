@@ -1,12 +1,23 @@
 import { tool, type Tool } from "ai";
 import type { z } from "zod";
 
+import type { HandoverReason } from "@/lib/db/schema";
+
+export type HandoverIntent = {
+  reason: HandoverReason;
+  summary: string;
+  fallbackFinalMessage: string;
+  ownerId: string | null;
+  ownerName: string | null;
+};
+
 export type TurnContext = {
   locationId: string;
   contactId: string;
   conversationId: string;
   runId: string;
   now: Date;
+  onHandover?: (intent: HandoverIntent) => void;
 };
 
 export type ToolExecuteContext = {
@@ -23,6 +34,8 @@ export type ToolDefinition = {
   toModelOutput?: (output: unknown) => unknown;
   /** Tool names that must already have a tool-result in message history for this turn. */
   requires?: string[];
+  /** When true, no further tools are offered after this tool runs successfully in the same turn. */
+  terminal?: boolean;
 };
 
 export type SkillDefinition = {

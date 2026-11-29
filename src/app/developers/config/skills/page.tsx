@@ -21,6 +21,11 @@ type CalendarsApiResponse = {
   error?: string;
 };
 
+type UsersApiResponse = {
+  users?: Array<{ id: string; name: string; email: string | null }>;
+  error?: string;
+};
+
 type PatchSkillApiResponse = {
   skill?: SkillDashboardItem;
   error?: string;
@@ -37,6 +42,8 @@ export default function AgentConfigSkillsPage() {
 
   const [calendars, setCalendars] = useState<Array<{ id: string; name: string }>>([]);
   const [calendarsLoadError, setCalendarsLoadError] = useState<string | null>(null);
+  const [users, setUsers] = useState<Array<{ id: string; name: string; email: string | null }>>([]);
+  const [usersLoadError, setUsersLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,6 +92,27 @@ export default function AgentConfigSkillsPage() {
       .catch((e: unknown) => {
         if (!cancelled) {
           setCalendarsLoadError(e instanceof Error ? e.message : "Could not load calendars");
+        }
+      });
+
+    fetch("/api/crm/users")
+      .then(async (res) => {
+        const data = (await res.json()) as UsersApiResponse;
+        if (!res.ok) {
+          if (!cancelled) {
+            setUsersLoadError(data.error ?? "Could not load users");
+            setUsers([]);
+          }
+          return;
+        }
+        if (!cancelled) {
+          setUsersLoadError(null);
+          setUsers(data.users ?? []);
+        }
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) {
+          setUsersLoadError(e instanceof Error ? e.message : "Could not load users");
         }
       });
 
@@ -229,6 +257,8 @@ export default function AgentConfigSkillsPage() {
                   skill={selectedSkill}
                   calendars={calendars}
                   calendarsLoadError={calendarsLoadError}
+                  users={users}
+                  usersLoadError={usersLoadError}
                   toggling={Boolean(togglingSkillIds[selectedSkill.id])}
                   settingsSaving={Boolean(savingSkillIds[selectedSkill.id])}
                   onEnabledChange={(enabled) => handleSkillEnabledChange(selectedSkill.id, enabled)}

@@ -154,8 +154,31 @@ function filterActiveToolsByRequires(
   });
 }
 
+function collectExecutedToolNames(
+  messages: ModelMessage[],
+  steps: ReadonlyArray<{ response?: { messages?: ModelMessage[] } }>,
+): Set<string> {
+  const executed = collectToolResultNames(messages);
+  for (const step of steps) {
+    const stepMessages = step.response?.messages;
+    if (!stepMessages) continue;
+    for (const name of collectToolResultNames(stepMessages)) {
+      executed.add(name);
+    }
+  }
+  return executed;
+}
+
 function buildPrepareStep(baseActiveTools: string[]): ResolvedSkillForTurn["prepareStep"] {
   return async ({ messages, steps }) => {
+    const executed = collectExecutedToolNames(messages, steps);
+    for (const name of executed) {
+      const def = getTool(name);
+      if (def?.terminal) {
+        return { activeTools: [] };
+      }
+    }
+
     const filtered = filterActiveToolsByRequires(baseActiveTools, messages, steps);
     if (filtered.length === baseActiveTools.length && filtered.every((t, i) => t === baseActiveTools[i])) {
       return {};

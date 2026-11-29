@@ -9,7 +9,7 @@ export type SettingsField = {
   options?: string[];
   min?: number;
   max?: number;
-  ui?: "calendar";
+  ui?: "calendar" | "user";
   description?: string;
   optional?: boolean;
 };

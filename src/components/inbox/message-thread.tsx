@@ -3,8 +3,9 @@ import { Bot, ExternalLink } from "lucide-react";
 import { MessageToolCalls } from "@/components/inbox/tool-calls";
 import { RunStatusBadge, runStatusShouldShow } from "@/components/inbox/run-status-badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { AgentRunStatus } from "@/lib/db/schema";
+import type { AgentRunStatus, HandoverReason } from "@/lib/db/schema";
 import {
   dayKey,
   formatMessageDayLabel,
@@ -36,6 +37,20 @@ export type ThreadMessage = {
 
 type MessageRow = { kind: "divider"; label: string; key: string } | { kind: "message"; message: ThreadMessage };
 
+const HANDOVER_REASON_LABELS: Record<HandoverReason, string> = {
+  explicit_request: "Explicit request",
+  frustration: "Frustration",
+  out_of_scope: "Out of scope",
+};
+
+function handoverReasonLabel(reason: string | null | undefined): string | null {
+  if (!reason) return null;
+  if (reason in HANDOVER_REASON_LABELS) {
+    return HANDOVER_REASON_LABELS[reason as HandoverReason];
+  }
+  return reason;
+}
+
 function buildMessageRows(sorted: ThreadMessage[]): MessageRow[] {
   const rows: MessageRow[] = [];
   let lastDay: string | null = null;
@@ -55,6 +70,11 @@ export function MessageThread(props: {
   contactEmail?: string | null;
   contactPhone?: string | null;
   conversationId?: string;
+  handedOverAt?: string | null;
+  handoverReason?: string | null;
+  handoverSummary?: string | null;
+  handoverOwnerId?: string | null;
+  handoverOwnerName?: string | null;
   messages: ThreadMessage[];
 }) {
   const sessionHref = props.conversationId ? sessionUrl(props.conversationId) : null;
@@ -64,6 +84,9 @@ export function MessageThread(props: {
   const rows = buildMessageRows(sorted);
 
   const contactBits = [props.contactEmail, props.contactPhone].filter(Boolean);
+  const isHandedOver = Boolean(props.handedOverAt);
+  const reasonLabel = handoverReasonLabel(props.handoverReason);
+  const ownerLabel = props.handoverOwnerName?.trim() || props.handoverOwnerId?.trim() || null;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -77,14 +100,24 @@ export function MessageThread(props: {
             <p className="truncate text-xs text-muted-foreground">{contactBits.join(" · ")}</p>
           ) : null}
         </div>
-        {sessionHref ? (
-          <Button variant="outline" size="sm" asChild>
-            <a href={sessionHref} target="_blank" rel="noopener noreferrer">
-              Langfuse session
-              <ExternalLink className="size-3.5 shrink-0" aria-hidden />
-            </a>
-          </Button>
-        ) : null}
+        <div className="flex shrink-0 items-center gap-2">
+          {isHandedOver ? (
+            <Badge
+              variant="outline"
+              className="border-orange-500 bg-orange-500/15 text-orange-700 dark:text-orange-400"
+            >
+              Handed over
+            </Badge>
+          ) : null}
+          {sessionHref ? (
+            <Button variant="outline" size="sm" asChild>
+              <a href={sessionHref} target="_blank" rel="noopener noreferrer">
+                Langfuse session
+                <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+              </a>
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-background p-4">
@@ -168,6 +201,30 @@ export function MessageThread(props: {
           );
         })}
       </div>
+
+      {isHandedOver ? (
+        <div className="shrink-0 border-t bg-muted/50 px-4 py-3 text-sm">
+          <p className="font-medium">Human handover</p>
+          {reasonLabel ? (
+            <p className="mt-1 text-muted-foreground">
+              Reason: <span className="text-foreground">{reasonLabel}</span>
+            </p>
+          ) : null}
+          {props.handoverSummary?.trim() ? (
+            <p className="mt-1 text-muted-foreground">
+              Summary: <span className="text-foreground">{props.handoverSummary.trim()}</span>
+            </p>
+          ) : null}
+          {ownerLabel ? (
+            <p className="mt-1 text-muted-foreground">
+              Owner: <span className="text-foreground">{ownerLabel}</span>
+            </p>
+          ) : null}
+          <p className="mt-2 text-xs text-muted-foreground">
+            The agent no longer listens to new messages in this conversation. Staff can reply from HighLevel.
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }

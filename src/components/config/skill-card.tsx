@@ -5,12 +5,15 @@ import type { SkillDashboardItem } from "@/lib/skills/dashboard-types";
 import {
   SkillSettingsForm,
   type SkillCalendarOption,
+  type SkillUserOption,
 } from "@/components/config/skill-settings-form";
 
 type SkillCardProps = {
   skill: SkillDashboardItem;
   calendars: SkillCalendarOption[];
   calendarsLoadError: string | null;
+  users: SkillUserOption[];
+  usersLoadError: string | null;
   toggling: boolean;
   settingsSaving: boolean;
   onEnabledChange: (enabled: boolean) => void;
@@ -23,6 +26,8 @@ export function SkillCard({
   skill,
   calendars,
   calendarsLoadError,
+  users,
+  usersLoadError,
   toggling,
   settingsSaving,
   onEnabledChange,
@@ -72,6 +77,8 @@ export function SkillCard({
           skill={skill}
           calendars={calendars}
           calendarsLoadError={calendarsLoadError}
+          users={users}
+          usersLoadError={usersLoadError}
           onSave={onSaveSettings}
           disabled={settingsSaving}
         />

@@ -2,7 +2,7 @@ import { desc, eq, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db/client";
 import { agentRuns, conversations, messages } from "@/lib/db/schema";
-import type { AgentRunStatus } from "@/lib/db/schema";
+import type { AgentRunStatus, HandoverReason } from "@/lib/db/schema";
 
 export type ConversationListItem = {
   id: string;
@@ -14,6 +14,9 @@ export type ConversationListItem = {
   lastMessagePreview: string | null;
   latestRunStatus: AgentRunStatus | null;
   latestRunCreatedAt: string | null;
+  handedOverAt: string | null;
+  handoverReason: HandoverReason | null;
+  handoverSummary: string | null;
 };
 
 export async function upsertConversation(input: {
@@ -68,6 +71,37 @@ export async function getConversation(conversationId: string) {
   return row ?? null;
 }
 
+export async function isConversationHandedOver(conversationId: string): Promise<boolean> {
+  const [row] = await getDb()
+    .select({ handedOverAt: conversations.handedOverAt })
+    .from(conversations)
+    .where(eq(conversations.id, conversationId))
+    .limit(1);
+  return row?.handedOverAt != null;
+}
+
+export async function markConversationHandedOver(
+  conversationId: string,
+  input: {
+    reason: HandoverReason;
+    summary: string | null;
+    ownerId: string | null;
+    ownerName: string | null;
+  },
+): Promise<void> {
+  await getDb()
+    .update(conversations)
+    .set({
+      handedOverAt: new Date(),
+      handoverReason: input.reason,
+      handoverSummary: input.summary,
+      handoverOwnerId: input.ownerId,
+      handoverOwnerName: input.ownerName,
+      updatedAt: new Date(),
+    })
+    .where(eq(conversations.id, conversationId));
+}
+
 export async function bumpLastMessageAt(conversationId: string, at: Date) {
   await getDb()
     .update(conversations)
@@ -112,6 +146,9 @@ export async function listConversations(limit = 50): Promise<ConversationListIte
       lastMessagePreview: lastMsg?.body?.slice(0, 120) ?? null,
       latestRunStatus: (lastRun?.status as AgentRunStatus | undefined) ?? null,
       latestRunCreatedAt: lastRun?.createdAt?.toISOString() ?? null,
+      handedOverAt: conv.handedOverAt?.toISOString() ?? null,
+      handoverReason: (conv.handoverReason as HandoverReason | null) ?? null,
+      handoverSummary: conv.handoverSummary ?? null,
     });
   }
   return items;

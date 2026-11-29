@@ -23,6 +23,7 @@ export type UpdateContactPatch = {
   lastName?: string;
   email?: string;
   phone?: string;
+  assignedTo?: string;
   customFields?: Array<{ id: string; field_value: string }>;
 };
 
@@ -99,6 +100,56 @@ export async function updateContact(
     };
   }
   return { ok: true };
+}
+
+export async function addContactTags(
+  locationId: string,
+  contactId: string,
+  tags: string[],
+): Promise<{ ok: true; tags: string[] } | { error: string }> {
+  if (tags.length === 0) {
+    return { ok: true, tags: [] };
+  }
+
+  const t = await getLocationAccessToken(locationId);
+  if ("error" in t) return { error: t.error ?? "no access token" };
+
+  const result = await withSpan(
+    "highlevel.contacts.add_tags",
+    { method: "POST", path: `/contacts/${contactId}/tags` },
+    async () => {
+      const res = await fetch(`${API_BASE}/contacts/${contactId}/tags`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${t.token}`,
+          Version: CONTACTS_API_VERSION,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ tags }),
+      });
+      const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      return { ok: res.ok, status: res.status, body };
+    },
+    (_result, _durationMs) => ({
+      http_status: _result.status,
+    }),
+  );
+
+  if (!result.ok) {
+    const msg = result.body.message ?? result.body.error;
+    return {
+      error:
+        typeof msg === "string"
+          ? msg
+          : `add contact tags failed (HTTP ${result.status})`,
+    };
+  }
+
+  const outTags = Array.isArray(result.body.tags)
+    ? result.body.tags.filter((x): x is string => typeof x === "string")
+    : tags;
+  return { ok: true, tags: outTags };
 }
 
 export async function getLocationCustomFields(

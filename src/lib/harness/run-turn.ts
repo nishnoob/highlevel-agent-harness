@@ -2,6 +2,7 @@ import type { ModelMessage } from "ai";
 
 import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
 import { finalizeRun, insertPendingRun, setLangfuseTraceId, setRunAssembly } from "@/lib/db/agent-runs";
+import { isConversationHandedOver, markConversationHandedOver } from "@/lib/db/conversations";
 import {
   ensureBackfilled,
   ensureContact,
@@ -15,6 +16,7 @@ import {
 } from "@/lib/highlevel";
 import { streamAgentTurn } from "@/lib/llm/runner";
 import { ensureSkillsRegistered, resolveForTurn } from "@/lib/skills";
+import type { HandoverIntent } from "@/lib/skills/types";
 import { assembleTurnContext } from "@/lib/memory/assembler";
 import { withAgentTurnTrace } from "@/lib/observability";
 import { log } from "@/lib/logger";
@@ -101,9 +103,17 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
           }
         };
 
+        const handoverRef: { current: HandoverIntent | null } = { current: null };
+
         try {
           if (abortSignal?.aborted) {
             status = "aborted";
+            return;
+          }
+
+          if (await isConversationHandedOver(conversationId)) {
+            status = "aborted";
+            errorCode = "handed_over";
             return;
           }
 
@@ -154,6 +164,9 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
               conversationId,
               runId: activeRunId,
               now: turnNow,
+              onHandover: (intent) => {
+                handoverRef.current = intent;
+              },
             });
             skillInstructions = resolved.instructions;
             businessTimezone = resolved.timezone ?? "UTC";
@@ -187,17 +200,33 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
           });
           tokenUsage = llmResult.usage;
 
-          if (!llmResult.ok) {
+          let replyText: string | null = null;
+          let replyResponseMessages: ModelMessage[] | undefined;
+
+          if (llmResult.ok) {
+            replyText = llmResult.text;
+            if (llmResult.responseMessages && messageHasToolParts(llmResult.responseMessages)) {
+              replyResponseMessages = llmResult.responseMessages;
+            }
+          } else {
             errorCode = llmResult.error.code;
             status = llmResult.error.code === "aborted" ? "aborted" : "failed";
-            if (status !== "aborted") {
+            if (status === "aborted") {
+              return;
+            }
+            if (handoverRef.current) {
+              replyText = handoverRef.current.fallbackFinalMessage;
+              log.warn("harness", "using handover fallback after llm failure", {
+                code: llmResult.error.code,
+              });
+            } else {
               log.error("harness", "llm failed", {
                 provider: config.provider,
                 model: config.model,
                 code: llmResult.error.code,
               });
+              return;
             }
-            return;
           }
 
           if (abortSignal?.aborted) {
@@ -205,10 +234,20 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
             return;
           }
 
+          if (!replyText?.trim()) {
+            if (handoverRef.current) {
+              replyText = handoverRef.current.fallbackFinalMessage;
+            } else {
+              errorCode = "empty_response";
+              status = "failed";
+              return;
+            }
+          }
+
           const sendResult = await withSpan(
             "highlevel.send_message",
             { method: "POST", path: "/conversations/messages" },
-            () => sendConversationMessage(locationId, contactId, replyType, llmResult.text),
+            () => sendConversationMessage(locationId, contactId, replyType, replyText),
             (result, durationMs) => {
               if ("skipped" in result) {
                 return { http_status: 0, skipped: result.skipped, duration_ms: durationMs };
@@ -236,28 +275,32 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
               ? parseSendMessageResponse(sendResult.status, sendResult.body as Record<string, unknown>)
               : parseSendMessageResponse(sendResult.status, undefined);
 
-          const replyParts =
-            llmResult.responseMessages && messageHasToolParts(llmResult.responseMessages)
-              ? llmResult.responseMessages
-              : undefined;
-
           const { replyIdMissing } = await recordAgentReply({
             runId: activeRunId,
             conversationId,
             triggerMessageId: trigger.id,
-            replyBody: llmResult.text,
+            replyBody: replyText,
             channel: replyType,
             messageId: parsed.messageId,
             dateAdded: parsed.dateAdded,
-            ...(replyParts ? { parts: replyParts } : {}),
+            ...(replyResponseMessages ? { parts: replyResponseMessages } : {}),
           });
 
           if (replyIdMissing) {
             errorCode = "reply_id_missing";
           }
 
+          if (handoverRef.current) {
+            await markConversationHandedOver(conversationId, {
+              reason: handoverRef.current.reason,
+              summary: handoverRef.current.summary,
+              ownerId: handoverRef.current.ownerId,
+              ownerName: handoverRef.current.ownerName,
+            });
+          }
+
           status = "completed";
-          trace.setOutput(llmResult.text);
+          trace.setOutput(replyText);
           const totalMs = Date.now() - startedAt;
           log.info("run", "turn completed", {
             id: runId,

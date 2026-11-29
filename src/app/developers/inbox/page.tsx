@@ -19,6 +19,11 @@ type ConversationDetailResponse = {
     contactName: string | null;
     contactEmail: string | null;
     contactPhone: string | null;
+    handedOverAt: string | null;
+    handoverReason: string | null;
+    handoverSummary: string | null;
+    handoverOwnerId: string | null;
+    handoverOwnerName: string | null;
   };
   messages: ThreadMessage[];
 };
@@ -132,6 +137,11 @@ export default function InboxPage() {
                 contactEmail={thread.conversation.contactEmail}
                 contactPhone={thread.conversation.contactPhone}
                 conversationId={thread.conversation.id}
+                handedOverAt={thread.conversation.handedOverAt}
+                handoverReason={thread.conversation.handoverReason}
+                handoverSummary={thread.conversation.handoverSummary}
+                handoverOwnerId={thread.conversation.handoverOwnerId}
+                handoverOwnerName={thread.conversation.handoverOwnerName}
                 messages={thread.messages}
               />
             ) : (

@@ -2,6 +2,7 @@ import { after } from "next/server";
 
 import { getAgentConfig } from "@/lib/agent/config-store";
 import { beginContactTurn, claimWebhookEvent } from "@/lib/agent/turn-context";
+import { isConversationHandedOver } from "@/lib/db/conversations";
 import { recordInboundMessage } from "@/lib/conversations/ingest";
 import { resolveConversationId, runAgentTurn } from "@/lib/harness/run-turn";
 import { type ConversationMessageType } from "@/lib/highlevel";
@@ -93,6 +94,11 @@ export async function POST(req: Request) {
   if (!resolvedConvId) {
     log.error("webhook", "no conversationId; skipping turn", { contactId });
     return Response.json({ ignored: true, reason: "no_conversation_id" });
+  }
+
+  if (await isConversationHandedOver(resolvedConvId)) {
+    log.info("webhook", "conversation handed over; ignoring inbound", { conv: resolvedConvId });
+    return Response.json({ ignored: true, reason: "handed_over" });
   }
 
   try {

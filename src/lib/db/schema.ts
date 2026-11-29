@@ -54,6 +54,9 @@ export type AgentRunStatus = (typeof AGENT_RUN_STATUSES)[number];
 export const MESSAGE_SENDERS = ["customer", "agent"] as const;
 export type MessageSender = (typeof MESSAGE_SENDERS)[number];
 
+export const HANDOVER_REASONS = ["explicit_request", "frustration", "out_of_scope"] as const;
+export type HandoverReason = (typeof HANDOVER_REASONS)[number];
+
 export const conversations = pgTable(
   "conversations",
   {
@@ -64,11 +67,22 @@ export const conversations = pgTable(
     contactEmail: text("contact_email"),
     contactPhone: text("contact_phone"),
     backfilledAt: timestamp("backfilled_at", { withTimezone: true }),
+    handedOverAt: timestamp("handed_over_at", { withTimezone: true }),
+    handoverReason: text("handover_reason"),
+    handoverSummary: text("handover_summary"),
+    handoverOwnerId: text("handover_owner_id"),
+    handoverOwnerName: text("handover_owner_name"),
     lastMessageAt: timestamp("last_message_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("conversations_location_last_message_idx").on(t.locationId, t.lastMessageAt)],
+  (t) => [
+    index("conversations_location_last_message_idx").on(t.locationId, t.lastMessageAt),
+    check(
+      "conversations_handover_reason_check",
+      sql`${t.handoverReason} IS NULL OR ${t.handoverReason} IN ('explicit_request', 'frustration', 'out_of_scope')`,
+    ),
+  ],
 );
 
 export const messages = pgTable(

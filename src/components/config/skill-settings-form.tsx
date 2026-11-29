@@ -29,11 +29,16 @@ import {
 } from "@/lib/skills/dashboard-types";
 
 export type SkillCalendarOption = { id: string; name: string };
+export type SkillUserOption = { id: string; name: string; email: string | null };
+
+const UNASSIGNED_USER_VALUE = "__unassigned__";
 
 type SkillSettingsFormProps = {
   skill: SkillDashboardItem;
   calendars: SkillCalendarOption[];
   calendarsLoadError: string | null;
+  users: SkillUserOption[];
+  usersLoadError: string | null;
   onSave: (
     settings: Record<string, unknown>,
   ) => Promise<{ ok: boolean; fieldErrors?: Record<string, string[]> }>;
@@ -57,11 +62,17 @@ function defaultValuesFromSkill(skill: SkillDashboardItem): Record<string, unkno
   return out;
 }
 
+function formatUserLabel(user: SkillUserOption): string {
+  return user.email ? `${user.name} (${user.email})` : user.name;
+}
+
 function SettingsFieldControl({
   field,
   formField,
   calendars,
   calendarsLoadError,
+  users,
+  usersLoadError,
 }: {
   field: SettingsField;
   formField: {
@@ -70,6 +81,8 @@ function SettingsFieldControl({
   };
   calendars: SkillCalendarOption[];
   calendarsLoadError: string | null;
+  users: SkillUserOption[];
+  usersLoadError: string | null;
 }) {
   if (field.type === "boolean") {
     return (
@@ -123,6 +136,52 @@ function SettingsFieldControl({
     );
   }
 
+  if (field.ui === "user" && usersLoadError) {
+    return (
+      <div className="space-y-2">
+        <p className="text-xs text-destructive">
+          Could not load users: {usersLoadError}. Add the users.readonly scope and reinstall, or paste a User ID
+          below.
+        </p>
+        <FormControl>
+          <Input
+            placeholder="User ID"
+            value={typeof formField.value === "string" ? formField.value : ""}
+            onChange={(e) => formField.onChange(e.target.value)}
+          />
+        </FormControl>
+      </div>
+    );
+  }
+
+  if (field.ui === "user") {
+    const raw = typeof formField.value === "string" ? formField.value : "";
+    const selectValue = raw.trim() === "" ? UNASSIGNED_USER_VALUE : raw;
+    return (
+      <Select
+        value={selectValue}
+        onValueChange={(val) => {
+          formField.onChange(val === UNASSIGNED_USER_VALUE ? "" : val);
+        }}
+        disabled={users.length === 0}
+      >
+        <FormControl>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Select a team member" />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem value={UNASSIGNED_USER_VALUE}>Unassigned (keep current owner)</SelectItem>
+          {users.map((user) => (
+            <SelectItem key={user.id} value={user.id}>
+              {formatUserLabel(user)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  }
+
   if (field.type === "enum" && field.options?.length) {
     return (
       <Select
@@ -173,6 +232,8 @@ function SkillSettingsFormFields({
   skill,
   calendars,
   calendarsLoadError,
+  users,
+  usersLoadError,
   onSave,
   disabled,
 }: SkillSettingsFormProps) {
@@ -215,6 +276,8 @@ function SkillSettingsFormFields({
                     formField={formField}
                     calendars={calendars}
                     calendarsLoadError={calendarsLoadError}
+                    users={users}
+                    usersLoadError={usersLoadError}
                   />
                 </FormControl>
                 {field.description ? <FormDescription>{field.description}</FormDescription> : null}

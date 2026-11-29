@@ -61,7 +61,8 @@ export function settingsFieldsFromZodSchema(schema: z.ZodType): SettingsField[] 
     if (!fieldType) continue;
 
     const uiRaw = prop.ui;
-    const ui = uiRaw === "calendar" ? ("calendar" as const) : undefined;
+    const ui =
+      uiRaw === "calendar" ? ("calendar" as const) : uiRaw === "user" ? ("user" as const) : undefined;
 
     const field: SettingsField = {
       key,
