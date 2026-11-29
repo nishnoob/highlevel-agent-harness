@@ -1,5 +1,7 @@
 import type { LangfuseSpanProcessor } from "@langfuse/otel";
 
+import { log } from "@/lib/logger";
+
 // instrumentation.ts and route handlers can be bundled as separate module
 // instances, so the processor is shared through globalThis.
 const globalForLangfuse = globalThis as unknown as {
@@ -13,12 +15,12 @@ export function setLangfuseSpanProcessor(processor: LangfuseSpanProcessor): void
 export async function flushLangfuseSpans(): Promise<void> {
   const spanProcessor = globalForLangfuse.langfuseSpanProcessor;
   if (!spanProcessor) {
-    console.warn("[observability] no span processor registered; nothing to flush");
+    log.warn("observability", "no span processor registered; nothing to flush");
     return;
   }
   try {
     await spanProcessor.forceFlush();
   } catch (err) {
-    console.warn("[observability] Langfuse flush failed:", err);
+    log.warn("observability", "Langfuse flush failed", { err });
   }
 }

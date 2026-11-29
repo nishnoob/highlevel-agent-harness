@@ -1,3 +1,4 @@
+import { log } from "@/lib/logger";
 import { isLangfuseObservabilityEnabled } from "@/lib/observability/config";
 import { flushLangfuseSpans } from "@/lib/observability/processor-ref";
 
@@ -39,7 +40,7 @@ export async function withAgentTurnTrace<T>(
     ({ propagateAttributes, startActiveObservation } = await import("@langfuse/tracing"));
     ({ context, ROOT_CONTEXT } = await import("@opentelemetry/api"));
   } catch (err) {
-    console.warn("[observability] Langfuse tracing unavailable:", err);
+    log.warn("observability", "Langfuse tracing unavailable", { err });
     return fn(noopHandle);
   }
 

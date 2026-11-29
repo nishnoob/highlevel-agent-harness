@@ -6,6 +6,7 @@ import { recordInboundMessage } from "@/lib/conversations/ingest";
 import { resolveConversationId, runAgentTurn } from "@/lib/harness/run-turn";
 import { type ConversationMessageType } from "@/lib/highlevel";
 import { releaseWebhookEvent } from "@/lib/db/webhooks";
+import { log } from "@/lib/logger";
 import { verifyWebhookSignature } from "@/lib/verify";
 
 const CHANNEL_MAP: Record<string, ConversationMessageType> = {
@@ -34,11 +35,11 @@ export async function POST(req: Request) {
   const rawBody = await req.text();
 
   if (process.env.SKIP_WEBHOOK_VERIFY === "true") {
-    console.warn("[webhook] SKIP_WEBHOOK_VERIFY=true - signature NOT verified");
+    log.warn("webhook", "SKIP_WEBHOOK_VERIFY=true - signature NOT verified");
   } else {
     const v = verifyWebhookSignature(rawBody, req.headers);
     if (!v.ok) {
-      console.error(`[webhook] invalid signature: ${v.reason}`);
+      log.error("webhook", "invalid signature", { reason: v.reason });
       return Response.json({ error: "Invalid signature" }, { status: 401 });
     }
   }
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
   try {
     payload = JSON.parse(rawBody);
   } catch {
-    console.error("[webhook] body is not valid JSON");
+    log.error("webhook", "body is not valid JSON");
     return Response.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
@@ -55,30 +56,33 @@ export async function POST(req: Request) {
     payload as Record<string, string | undefined>;
 
   if (type !== "InboundMessage" || direction !== "inbound") {
-    console.log(`[webhook] ignored (type=${type}, direction=${direction})`);
+    log.info("webhook", "ignored", { type, direction });
     return Response.json({ ignored: true });
   }
 
   const replyType = replyTypeFor(payload);
   if (!replyType) {
-    console.log(`[webhook] ignored (unsupported messageType=${messageType ?? "n/a"})`);
+    log.info("webhook", "ignored unsupported messageType", { messageType: messageType ?? "n/a" });
     return Response.json({ ignored: true });
   }
   if (!contactId || !locationId || !body?.trim()) {
-    console.error("[webhook] inbound payload missing contactId, locationId, or body");
+    log.error("webhook", "inbound payload missing contactId, locationId, or body");
     return Response.json({ ignored: true });
   }
 
   const chatWidgetId =
     typeof payload.chatWidgetId === "string" && payload.chatWidgetId.length > 0 ? payload.chatWidgetId : "n/a";
-  console.log(
-    `[webhook] spike fields conversationId=${conversationId ?? "n/a"} contactId=${contactId} chatWidgetId=${chatWidgetId} keys=${Object.keys(payload).join(",")}`,
-  );
+  log.debug("webhook", "spike fields", {
+    conversationId: conversationId ?? "n/a",
+    contactId,
+    chatWidgetId,
+    keys: Object.keys(payload).join(","),
+  });
 
   const resolvedMessageId = messageId ?? webhookId ?? `inbound-${Date.now()}`;
   const dedupeKey = messageId ? `msg:${messageId}` : `wh:${resolvedMessageId}`;
   if (!(await claimWebhookEvent(dedupeKey))) {
-    console.log(`[webhook] duplicate inbound event skipped (${dedupeKey})`);
+    log.info("webhook", "duplicate inbound event skipped", { dedupeKey });
     return Response.json({ duplicate: true });
   }
 
@@ -87,7 +91,7 @@ export async function POST(req: Request) {
 
   const resolvedConvId = await resolveConversationId(locationId, contactId, conversationId);
   if (!resolvedConvId) {
-    console.error(`[webhook] no conversationId for contact=${contactId}; skipping turn`);
+    log.error("webhook", "no conversationId; skipping turn", { contactId });
     return Response.json({ ignored: true, reason: "no_conversation_id" });
   }
 
@@ -102,18 +106,22 @@ export async function POST(req: Request) {
       channel: replyType,
     });
     if (ingest.duplicate) {
-      console.log(`[webhook] duplicate message row skipped msg=${resolvedMessageId}`);
+      log.info("webhook", "duplicate message row skipped", { msg: resolvedMessageId });
       return Response.json({ duplicate: true });
     }
   } catch (err) {
-    console.error("[webhook] ingest failed:", err);
+    log.error("webhook", "ingest failed", { err });
     await releaseWebhookEvent(dedupeKey);
     return Response.json({ error: "ingest_failed" }, { status: 500 });
   }
 
-  console.log(
-    `[webhook] inbound ${replyType} from contact=${contactId} conv=${resolvedConvId} msg=${resolvedMessageId}: ${trimmedBody}`,
-  );
+  log.info("webhook", "inbound message", {
+    channel: replyType,
+    contactId,
+    conv: resolvedConvId,
+    msg: resolvedMessageId,
+    body: trimmedBody,
+  });
 
   after(async () => {
     const config = await getAgentConfig();
@@ -134,7 +142,7 @@ export async function POST(req: Request) {
         abortSignal: turn.signal,
       });
     } catch (err) {
-      console.error("[webhook:after] unexpected turn error:", err);
+      log.error("webhook", "unexpected turn error after response", { err });
     } finally {
       turn.release();
     }

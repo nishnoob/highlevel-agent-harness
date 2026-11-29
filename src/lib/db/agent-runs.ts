@@ -1,6 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 
 import { getDb } from "@/lib/db/client";
+import { log } from "@/lib/logger";
 import { agentRuns, type AgentRunStatus } from "@/lib/db/schema";
 
 export type AgentRunRecord = {
@@ -65,7 +66,7 @@ export async function setLangfuseTraceId(runId: string, traceId: string | null):
       .set({ langfuseTraceId: traceId })
       .where(eq(agentRuns.id, runId));
   } catch (err) {
-    console.error("[agent-runs] set langfuse trace id failed:", err);
+    log.error("agent-runs", "set langfuse trace id failed", { err });
   }
 }
 

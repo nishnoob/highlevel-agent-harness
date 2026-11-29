@@ -1,4 +1,5 @@
 import { getLocationAccessToken, persistOAuthExchange } from "@/lib/crm/auth";
+import { log } from "@/lib/logger";
 
 const API_BASE = "https://services.leadconnectorhq.com";
 
@@ -130,7 +131,7 @@ export function parseSendMessageResponse(
   body: Record<string, unknown> | string | undefined,
 ): ParsedSendMessageResponse {
   if (!body || typeof body !== "object") {
-    console.warn(`[highlevel] send response (HTTP ${status}) non-object body:`, body);
+    log.warn("highlevel", "send response non-object body", { httpStatus: status, body });
     return { messageId: null, dateAdded: null };
   }
   const messageId =
@@ -146,7 +147,11 @@ export function parseSendMessageResponse(
         ? body.createdAt
         : null;
   if (!messageId) {
-    console.warn(`[highlevel] send response (HTTP ${status}) missing messageId keys=${Object.keys(body).join(",")}`, body);
+    log.warn("highlevel", "send response missing messageId", {
+      httpStatus: status,
+      keys: Object.keys(body).join(","),
+      body,
+    });
   }
   return { messageId, dateAdded };
 }
@@ -198,7 +203,7 @@ export async function getConversationMessages(locationId: string, conversationId
   const url = new URL(`${API_BASE}/conversations/${conversationId}/messages`);
   url.searchParams.set("limit", String(Math.min(Math.max(limit, 1), 100)));
 
-  console.log(`[highlevel] GET /conversations/${conversationId}/messages limit=${limit}`);
+  log.info("highlevel", "GET conversation messages", { conversationId, limit });
 
   const res = await fetch(url, {
     headers: {

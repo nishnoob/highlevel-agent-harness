@@ -17,6 +17,7 @@ import {
 import type { ModelMessage } from "ai";
 import { agentRuns, messages } from "@/lib/db/schema";
 import { getContact } from "@/lib/crm/contacts";
+import { log } from "@/lib/logger";
 import {
   getConversationMessages,
   mapMessageTypeToChannel,
@@ -61,7 +62,7 @@ export async function ensureContact(locationId: string, conversationId: string) 
 
   const result = await getContact(locationId, conv.contactId);
   if ("error" in result) {
-    console.warn(`[ingest] getContact failed conv=${conversationId}: ${result.error}`);
+    log.warn("ingest", "getContact failed", { conv: conversationId, error: result.error });
     return;
   }
   await setContactDetails(conversationId, result.contact);
@@ -73,7 +74,7 @@ export async function ensureBackfilled(locationId: string, conversationId: strin
 
   const result = await getConversationMessages(locationId, conversationId, 50);
   if ("error" in result) {
-    console.warn(`[ingest] backfill failed conv=${conversationId}: ${result.error}`);
+    log.warn("ingest", "backfill failed", { conv: conversationId, error: result.error });
     return;
   }
 
@@ -113,7 +114,7 @@ export async function recordAgentReply(input: {
   if (!replyId) {
     replyId = `local-${input.runId}`;
     replyIdMissing = true;
-    console.warn(`[ingest] send response missing messageId; using ${replyId}`);
+    log.warn("ingest", "send response missing messageId", { replyId });
   }
 
   const replyDate = clampReplyDate(

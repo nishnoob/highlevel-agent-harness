@@ -1,3 +1,4 @@
+import { log } from "@/lib/logger";
 import {
   deleteOAuthTokensByKind,
   getFirstCompanyTokens,
@@ -38,7 +39,7 @@ async function refreshStoredToken(kind: OAuthTokenKind, entityId: string, refres
     expiresAt: new Date(Date.now() + expiresIn * 1000),
   };
   await upsertOAuthTokens(kind, entityId, tokens);
-  console.log(`[oauth] refreshed ${kind} token for ${entityId}`);
+  log.info("oauth", "refreshed token", { kind, entityId });
   return { token: tokens.accessToken };
 }
 
@@ -99,7 +100,10 @@ export async function getLocationAccessToken(locationId: string) {
     refreshToken: (typeof data.refresh_token === "string" ? data.refresh_token : companyRow.tokens.refreshToken) as string,
     expiresAt: new Date(Date.now() + expiresIn * 1000),
   });
-  console.log(`[oauth] obtained location token for ${locationId} from agency token (company ${companyRow.companyId})`);
+  log.info("oauth", "obtained location token from agency token", {
+    locationId,
+    companyId: companyRow.companyId,
+  });
   return { token: data.access_token };
 }
 
@@ -119,6 +123,6 @@ export async function persistOAuthExchange(result: {
   // Location tokens exchanged from the previous agency token keep the old scopes until they expire.
   if (result.kind === "Company") {
     await deleteOAuthTokensByKind("Location");
-    console.log("[oauth] cleared cached location tokens after agency install");
+    log.info("oauth", "cleared cached location tokens after agency install");
   }
 }

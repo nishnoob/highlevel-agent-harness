@@ -17,6 +17,7 @@ import { streamAgentTurn } from "@/lib/llm/runner";
 import { ensureSkillsRegistered, resolveForTurn } from "@/lib/skills";
 import { assembleTurnContext } from "@/lib/memory/assembler";
 import { withAgentTurnTrace } from "@/lib/observability";
+import { log } from "@/lib/logger";
 import { withSpan } from "@/lib/observability/with-span";
 import type { NormalizedTokenUsage, TurnTrigger } from "@/lib/memory/types";
 
@@ -163,7 +164,7 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
               skillToolsContext = resolved.toolsContext;
             }
           } catch (err) {
-            console.error("[harness] skill registry resolve failed:", err);
+            log.error("harness", "skill registry resolve failed", { err });
           }
 
           const instructionsSuffix = [buildDateTimeInstructionBlock(turnNow, businessTimezone), skillInstructions]
@@ -190,9 +191,11 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
             errorCode = llmResult.error.code;
             status = llmResult.error.code === "aborted" ? "aborted" : "failed";
             if (status !== "aborted") {
-              console.error(
-                `[harness] llm failed provider=${config.provider} model=${config.model} code=${llmResult.error.code}`,
-              );
+              log.error("harness", "llm failed", {
+                provider: config.provider,
+                model: config.model,
+                code: llmResult.error.code,
+              });
             }
             return;
           }
@@ -217,14 +220,14 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
           if ("skipped" in sendResult) {
             errorCode = "crm_skipped";
             status = "failed";
-            console.error(`[harness] reply skipped: ${sendResult.skipped}`);
+            log.error("harness", "reply skipped", { reason: sendResult.skipped });
             return;
           }
 
           if (sendResult.status < 200 || sendResult.status >= 300) {
             errorCode = "crm_rejected";
             status = "failed";
-            console.error(`[harness] HighLevel rejected reply (HTTP ${sendResult.status})`);
+            log.error("harness", "HighLevel rejected reply", { httpStatus: sendResult.status });
             return;
           }
 
@@ -256,13 +259,18 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
           status = "completed";
           trace.setOutput(llmResult.text);
           const totalMs = Date.now() - startedAt;
-          console.log(
-            `[run] id=${runId} status=${status} provider=${config.provider} model=${config.model} ${totalMs}ms tokens=${tokenUsage ? `${tokenUsage.inputTokens}+${tokenUsage.outputTokens}` : "n/a"}`,
-          );
+          log.info("run", "turn completed", {
+            id: runId,
+            status,
+            provider: config.provider,
+            model: config.model,
+            ms: totalMs,
+            tokens: tokenUsage ? `${tokenUsage.inputTokens}+${tokenUsage.outputTokens}` : "n/a",
+          });
         } catch (err) {
           errorCode = "unexpected";
           status = "failed";
-          console.error("[harness] unexpected turn error:", err);
+          log.error("harness", "unexpected turn error", { err });
         } finally {
           finishTrace();
         }
@@ -271,14 +279,14 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
   } catch (err) {
     errorCode = "unexpected";
     status = "failed";
-    console.error("[harness] unexpected turn error:", err);
+    log.error("harness", "unexpected turn error", { err });
   } finally {
     if (runId) {
       await finalizeRun({
         id: runId,
         status,
         errorCode,
-      }).catch((err) => console.error("[harness] finalize run failed:", err));
+      }).catch((err) => log.error("harness", "finalize run failed", { err }));
     }
   }
 }
@@ -291,7 +299,7 @@ export async function resolveConversationId(
   if (conversationId) return conversationId;
   const found = await findConversationId(locationId, contactId);
   if ("error" in found) {
-    console.warn(`[webhook] findConversationId failed: ${found.error}`);
+    log.warn("webhook", "findConversationId failed", { error: found.error });
     return null;
   }
   return found.conversationId;

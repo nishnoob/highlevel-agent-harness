@@ -1,6 +1,7 @@
 import type { AssistantModelMessage, ModelMessage, UserModelMessage } from "ai";
 
 import { getMessageById, getWindowUpTo } from "@/lib/db/messages";
+import { log } from "@/lib/logger";
 import { WINDOW_LIMIT, type TurnTrigger, type WindowMessage } from "@/lib/memory/types";
 
 export function storedSenderToRole(sender: "customer" | "agent"): WindowMessage["role"] {
@@ -98,9 +99,19 @@ export async function assembleTurnContext(params: {
   const windowMessageIds = windowMessages.map((m) => m.id);
   const contextMs = Math.round(performance.now() - t0);
 
-  console.log(
-    `[context] ${runId ? `run=${runId} ` : ""}conv=${conversationId} window=[${windowMessageIds.join(",")}] msgs=${messages.length} ms=${contextMs}`,
-  );
+  log.info("context", "window assembled", {
+    ...(runId ? { runId } : {}),
+    conv: conversationId,
+    msgs: messages.length,
+    ms: contextMs,
+  });
+  log.debug("context", "window assembled", {
+    ...(runId ? { runId } : {}),
+    conv: conversationId,
+    msgs: messages.length,
+    ms: contextMs,
+    windowIds: windowMessageIds.join(","),
+  });
 
   return {
     messages,

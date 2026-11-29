@@ -1,6 +1,7 @@
 import { streamText, type ModelMessage, type Tool } from "ai";
 
 import { getSkillStates, seedSkillStateIfMissing } from "@/lib/db/skills";
+import { log } from "@/lib/logger";
 import { withSpan } from "@/lib/observability/with-span";
 import { getTool } from "@/lib/skills/tool-registry";
 import type { SkillDefinition, TurnContext } from "@/lib/skills/types";
@@ -67,10 +68,10 @@ function resolveSkillSettings(
   if (parsed.success) {
     return parsed.data as Record<string, unknown>;
   }
-  console.warn(
-    `[skills] invalid settings for skill "${skill.id}", using defaults:`,
-    parsed.error.message,
-  );
+  log.warn("skills", "invalid settings for skill, using defaults", {
+    skillId: skill.id,
+    error: parsed.error.message,
+  });
   return { ...skill.defaultSettings };
 }
 
@@ -84,28 +85,33 @@ function safeInputSummary(input: unknown): Record<string, unknown> {
   return { input_type: typeof input };
 }
 
+function isErrorResult(result: unknown): boolean {
+  return typeof result === "object" && result !== null && "status" in result && (result as { status: string }).status === "error";
+}
+
 function wrapToolExecute(def: NonNullable<ReturnType<typeof getTool>>, turn: TurnContext) {
   return async (input: unknown, options: { context: unknown }) => {
     return withSpan(
       `tool.${def.name}`,
       { tool_name: def.name, ...safeInputSummary(input) },
       async () => {
+        const startedAt = Date.now();
         try {
-          return await def.execute(input, { context: options.context, turn });
+          const result = await def.execute(input, { context: options.context, turn });
+          const ms = Date.now() - startedAt;
+          if (isErrorResult(result)) {
+            log.warn("tool", "called (returned error)", { name: def.name, ms, turn: turn.runId });
+          } else {
+            log.info("tool", "called", { name: def.name, outcome: "ok", ms, turn: turn.runId });
+          }
+          return result;
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);
-          console.error(`[skills] tool ${def.name} failed:`, message);
+          log.error("tool", "called (threw)", { name: def.name, message, ms: Date.now() - startedAt });
           return { status: "error", message };
         }
       },
-      (result) => {
-        const isError =
-          typeof result === "object" &&
-          result !== null &&
-          "status" in result &&
-          (result as { status: string }).status === "error";
-        return { outcome: isError ? "error" : "ok" };
-      },
+      (result) => ({ outcome: isErrorResult(result) ? "error" : "ok" }),
     );
   };
 }
@@ -238,7 +244,7 @@ export async function resolveForTurn(turn: TurnContext): Promise<ResolvedSkillFo
   for (const toolName of activeTools) {
     const def = getTool(toolName);
     if (!def) {
-      console.warn(`[skills] tool "${toolName}" missing at resolve time, skipping`);
+      log.warn("skills", "tool missing at resolve time, skipping", { tool: toolName });
       continue;
     }
     tools[toolName] = buildSdkTool(def, turn);

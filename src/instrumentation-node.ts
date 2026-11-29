@@ -3,6 +3,7 @@ import { LangfuseVercelAiSdkIntegration } from "@langfuse/vercel-ai-sdk";
 import { node, NodeSDK } from "@opentelemetry/sdk-node";
 import { registerTelemetry } from "ai";
 
+import { log } from "@/lib/logger";
 import { isLangfuseObservabilityEnabled } from "@/lib/observability/config";
 import { setLangfuseSpanProcessor } from "@/lib/observability/processor-ref";
 
@@ -29,6 +30,6 @@ export function registerNodeInstrumentation() {
 
     registerTelemetry(new LangfuseVercelAiSdkIntegration());
   } catch (err) {
-    console.warn("[instrumentation] Langfuse bootstrap failed:", err);
+    log.warn("instrumentation", "Langfuse bootstrap failed", { err });
   }
 }

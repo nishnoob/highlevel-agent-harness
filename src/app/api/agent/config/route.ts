@@ -1,6 +1,7 @@
 import { agentConfigSchema } from "@/lib/agent/config-schemas";
 import { getAgentConfig, setAgentConfig } from "@/lib/agent/config-store";
 import { isOpenRouterConfigured } from "@/lib/llm/registry";
+import { log } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,11 @@ export async function PUT(req: Request) {
   }
 
   const saved = await setAgentConfig(parsed.data);
-  console.log(`[agent-config] updated active provider=${saved.provider} model=${saved.model} temp=${saved.temperature}`);
+  log.info("agent-config", "updated active config", {
+    provider: saved.provider,
+    model: saved.model,
+    temp: saved.temperature,
+  });
 
   return Response.json({
     config: saved,

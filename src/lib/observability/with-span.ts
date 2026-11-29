@@ -1,3 +1,4 @@
+import { log } from "@/lib/logger";
 import { isLangfuseObservabilityEnabled } from "@/lib/observability/config";
 
 export async function withSpan<T>(
@@ -14,7 +15,7 @@ export async function withSpan<T>(
   try {
     ({ startActiveObservation } = await import("@langfuse/tracing"));
   } catch (err) {
-    console.warn(`[observability] span ${name} unavailable:`, err);
+    log.warn("observability", "span unavailable", { name, err });
     return fn();
   }
 
