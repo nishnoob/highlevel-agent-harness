@@ -1,4 +1,5 @@
 import {
+  deleteOAuthTokensByKind,
   getFirstCompanyTokens,
   getOAuthTokens,
   upsertOAuthTokens,
@@ -114,4 +115,10 @@ export async function persistOAuthExchange(result: {
     refreshToken: result.refreshToken,
     expiresAt: new Date(Date.now() + result.expiresIn * 1000),
   });
+
+  // Location tokens exchanged from the previous agency token keep the old scopes until they expire.
+  if (result.kind === "Company") {
+    await deleteOAuthTokensByKind("Location");
+    console.log("[oauth] cleared cached location tokens after agency install");
+  }
 }

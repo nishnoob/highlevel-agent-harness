@@ -50,6 +50,10 @@ export async function upsertOAuthTokens(
     });
 }
 
+export async function deleteOAuthTokensByKind(kind: OAuthTokenKind): Promise<void> {
+  await getDb().delete(oauthTokens).where(eq(oauthTokens.kind, kind));
+}
+
 export async function getFirstCompanyTokens(): Promise<{ companyId: string; tokens: StoredOAuthTokens } | null> {
   const [row] = await getDb()
     .select({

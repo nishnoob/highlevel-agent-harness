@@ -1,3 +1,5 @@
+import type { ModelMessage } from "ai";
+
 export const WINDOW_LIMIT = 50;
 
 export type WindowMessage = {
@@ -5,6 +7,7 @@ export type WindowMessage = {
   role: "user" | "agent";
   body: string;
   dateAdded: string;
+  parts?: ModelMessage[] | null;
 };
 
 export type TurnTrigger = {

@@ -1,4 +1,4 @@
-import { isStepCount, streamText, type ModelMessage } from "ai";
+import { isStepCount, streamText, type ModelMessage, type ToolSet } from "ai";
 
 import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
 import { classifyLlmError, createMissingApiKeyError, type ClassifiedAgentError } from "@/lib/llm/errors";
@@ -24,15 +24,34 @@ function normalizeUsage(usage: {
 
 export type StreamTurnResult = LlmTurnResult;
 
-export async function streamAgentTurn(params: {
+type StreamAgentTurnParams = {
   config: AgentHarnessConfig;
   messages: ModelMessage[];
   abortSignal?: AbortSignal;
   timeoutMs?: number;
   onStart?: () => void;
   onDelta?: (delta: string) => void;
-}): Promise<StreamTurnResult> {
-  const { config, messages, abortSignal, timeoutMs = 45_000, onStart, onDelta } = params;
+  tools?: ToolSet;
+  activeTools?: string[];
+  toolsContext?: Record<string, unknown>;
+  instructionsSuffix?: string;
+  prepareStep?: Parameters<typeof streamText>[0]["prepareStep"];
+};
+
+export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<StreamTurnResult> {
+  const {
+    config,
+    messages,
+    abortSignal,
+    timeoutMs = 45_000,
+    onStart,
+    onDelta,
+    tools,
+    activeTools,
+    toolsContext,
+    instructionsSuffix,
+    prepareStep,
+  } = params;
   const startedAt = Date.now();
 
   if (!isOpenRouterConfigured()) {
@@ -57,15 +76,22 @@ export async function streamAgentTurn(params: {
     ? AbortSignal.any([timeoutController.signal, abortSignal])
     : timeoutController.signal;
 
-  let fullText = "";
+  let streamTextForCustomer = "";
+  let currentStepText = "";
+  let finalStepText = "";
   let steps = 0;
+
+  const hasTools = Boolean(tools && Object.keys(tools).length > 0);
+  const instructions = instructionsSuffix
+    ? `${config.systemPrompt}\n\n${instructionsSuffix}`
+    : config.systemPrompt;
 
   try {
     onStart?.();
 
-    const result = streamText({
+    const baseStreamParams = {
       model: resolveLanguageModel(config.model),
-      instructions: config.systemPrompt,
+      instructions,
       messages,
       temperature: config.temperature,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
@@ -86,16 +112,29 @@ export async function streamAgentTurn(params: {
           model: true,
         },
       },
-    });
+    };
+
+    const result = hasTools
+      ? streamText({
+          ...baseStreamParams,
+          tools: tools as ToolSet,
+          activeTools,
+          toolsContext: (toolsContext ?? {}) as never,
+          ...(prepareStep ? { prepareStep } : {}),
+        })
+      : streamText(baseStreamParams);
 
     for await (const part of result.stream) {
       if (part.type === "text-delta") {
         if (part.text.length > 0) {
-          fullText += part.text;
+          streamTextForCustomer += part.text;
+          currentStepText += part.text;
           onDelta?.(part.text);
         }
       } else if (part.type === "finish-step") {
         steps += 1;
+        finalStepText = currentStepText;
+        currentStepText = "";
       } else if (part.type === "error") {
         const classified = classifyLlmError(part.error, {
           provider: config.provider,
@@ -107,7 +146,7 @@ export async function streamAgentTurn(params: {
         return {
           ok: false,
           error: classified,
-          partialText: fullText,
+          partialText: streamTextForCustomer,
           durationMs: Date.now() - startedAt,
           usage,
           steps,
@@ -123,7 +162,7 @@ export async function streamAgentTurn(params: {
         return {
           ok: false,
           error: classified,
-          partialText: fullText,
+          partialText: streamTextForCustomer,
           durationMs: Date.now() - startedAt,
           usage,
           steps,
@@ -131,10 +170,15 @@ export async function streamAgentTurn(params: {
       }
     }
 
+    if (currentStepText.length > 0) {
+      finalStepText = currentStepText;
+    }
+
     const usage = normalizeUsage(await result.usage);
     const stepCount = steps > 0 ? steps : 1;
+    const replyText = finalStepText;
 
-    if (fullText.trim().length === 0) {
+    if (replyText.trim().length === 0) {
       return {
         ok: false,
         error: {
@@ -150,12 +194,15 @@ export async function streamAgentTurn(params: {
       };
     }
 
+    const responseMessages = hasTools ? await result.responseMessages : undefined;
+
     return {
       ok: true,
-      text: fullText,
+      text: replyText,
       durationMs: Date.now() - startedAt,
       usage,
       steps: stepCount,
+      ...(responseMessages && responseMessages.length > 0 ? { responseMessages } : {}),
     };
   } catch (err) {
     const classified = classifyLlmError(err, {
@@ -167,7 +214,7 @@ export async function streamAgentTurn(params: {
     return {
       ok: false,
       error: classified,
-      partialText: fullText,
+      partialText: streamTextForCustomer,
       durationMs: Date.now() - startedAt,
       usage: null,
       steps,

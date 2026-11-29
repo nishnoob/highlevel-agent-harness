@@ -8,7 +8,13 @@ import {
   setContactDetails,
   upsertConversation,
 } from "@/lib/db/conversations";
-import { insertMessage, insertMessages, type MessageRowInput } from "@/lib/db/messages";
+import {
+  insertMessage,
+  insertMessageRow,
+  insertMessages,
+  type MessageRowInput,
+} from "@/lib/db/messages";
+import type { ModelMessage } from "ai";
 import { agentRuns, messages } from "@/lib/db/schema";
 import { getContact } from "@/lib/crm/contacts";
 import {
@@ -96,6 +102,7 @@ export async function recordAgentReply(input: {
   channel: ConversationMessageType;
   messageId: string | null;
   dateAdded: string | null;
+  parts?: ModelMessage[] | null;
 }): Promise<{ replyMessageId: string; replyIdMissing: boolean }> {
   const db = getDb();
   const triggerRow = await db.select().from(messages).where(eq(messages.id, input.triggerMessageId)).limit(1);
@@ -115,13 +122,14 @@ export async function recordAgentReply(input: {
   );
 
   await db.transaction(async (tx) => {
-    await tx.insert(messages).values({
+    await insertMessageRow(tx, {
       id: replyId,
       conversationId: input.conversationId,
       sender: "agent",
       channel: input.channel,
       body: input.replyBody,
       dateAdded: replyDate,
+      parts: input.parts ?? null,
     });
     await tx.update(agentRuns).set({ replyMessageId: replyId }).where(eq(agentRuns.id, input.runId));
   });

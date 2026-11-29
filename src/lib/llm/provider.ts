@@ -11,6 +11,7 @@ export type LlmTurnResult =
       durationMs: number;
       usage: NormalizedTokenUsage | null;
       steps: number;
+      responseMessages?: ModelMessage[];
     }
   | {
       ok: false;

@@ -1,5 +1,18 @@
+import type { ModelMessage } from "ai";
 import { sql } from "drizzle-orm";
-import { check, index, integer, pgTable, primaryKey, real, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  real,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 export const oauthTokens = pgTable(
   "oauth_tokens",
@@ -68,6 +81,7 @@ export const messages = pgTable(
     sender: text("sender").notNull(),
     channel: text("channel").notNull(),
     body: text("body").notNull(),
+    parts: jsonb("parts").$type<ModelMessage[] | null>(),
     dateAdded: timestamp("date_added", { withTimezone: true, precision: 3 }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -76,6 +90,13 @@ export const messages = pgTable(
     check("messages_sender_check", sql`${t.sender} IN ('customer', 'agent')`),
   ],
 );
+
+export const skills = pgTable("skills", {
+  id: text("id").primaryKey(),
+  enabled: boolean("enabled").notNull().default(true),
+  settings: jsonb("settings").$type<Record<string, unknown>>().notNull().default({}),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const agentRuns = pgTable(
   "agent_runs",

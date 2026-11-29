@@ -1,10 +1,14 @@
-import type { ModelMessage } from "ai";
+import type { AssistantModelMessage, ModelMessage, UserModelMessage } from "ai";
 
 import { getMessageById, getWindowUpTo } from "@/lib/db/messages";
 import { WINDOW_LIMIT, type TurnTrigger, type WindowMessage } from "@/lib/memory/types";
 
 export function storedSenderToRole(sender: "customer" | "agent"): WindowMessage["role"] {
   return sender === "customer" ? "user" : "agent";
+}
+
+function isPlainTextModelMessage(msg: ModelMessage): msg is UserModelMessage | AssistantModelMessage {
+  return (msg.role === "user" || msg.role === "assistant") && typeof msg.content === "string";
 }
 
 export function normalizeHistoryToModelMessages(history: WindowMessage[], trigger: TurnTrigger): ModelMessage[] {
@@ -20,21 +24,37 @@ export function normalizeHistoryToModelMessages(history: WindowMessage[], trigge
         },
       ];
 
-  const coalesced: Array<{ role: "user" | "assistant"; content: string }> = [];
+  const flat: ModelMessage[] = [];
 
   for (const item of withTrigger) {
+    if (item.role === "agent" && item.parts && item.parts.length > 0) {
+      flat.push(...item.parts);
+      continue;
+    }
     const text = item.body.trim();
     if (!text) continue;
     const mappedRole = item.role === "user" ? "user" : "assistant";
+    flat.push({ role: mappedRole, content: text });
+  }
+
+  const coalesced: ModelMessage[] = [];
+
+  for (const msg of flat) {
+    if (!isPlainTextModelMessage(msg)) {
+      coalesced.push(msg);
+      continue;
+    }
     const prev = coalesced[coalesced.length - 1];
-    if (prev && prev.role === mappedRole) {
-      prev.content = `${prev.content}\n\n${text}`;
+    if (prev && isPlainTextModelMessage(prev) && prev.role === msg.role) {
+      prev.content = `${prev.content}\n\n${msg.content}`;
+    } else if (msg.role === "user") {
+      coalesced.push({ role: "user", content: msg.content });
     } else {
-      coalesced.push({ role: mappedRole, content: text });
+      coalesced.push({ role: "assistant", content: msg.content });
     }
   }
 
-  while (coalesced.length > 0 && coalesced[0]?.role !== "user") {
+  while (coalesced.length > 0 && coalesced[0]!.role !== "user") {
     coalesced.shift();
   }
 
@@ -71,6 +91,7 @@ export async function assembleTurnContext(params: {
     role: storedSenderToRole(m.sender),
     body: m.body,
     dateAdded: m.dateAdded.toISOString(),
+    parts: m.sender === "agent" ? m.parts : null,
   }));
 
   const messages = normalizeHistoryToModelMessages(windowMessages, trigger);

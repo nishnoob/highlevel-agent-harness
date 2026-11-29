@@ -1,3 +1,5 @@
+import type { ModelMessage } from "ai";
+
 import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
 import { finalizeRun, insertPendingRun, setLangfuseTraceId, setRunAssembly } from "@/lib/db/agent-runs";
 import {
@@ -12,12 +14,39 @@ import {
   type ConversationMessageType,
 } from "@/lib/highlevel";
 import { streamAgentTurn } from "@/lib/llm/runner";
+import { ensureSkillsRegistered, resolveForTurn } from "@/lib/skills";
 import { assembleTurnContext } from "@/lib/memory/assembler";
 import { withAgentTurnTrace } from "@/lib/observability";
 import { withSpan } from "@/lib/observability/with-span";
 import type { NormalizedTokenUsage, TurnTrigger } from "@/lib/memory/types";
 
 const WINDOW_VERSION = 1;
+
+function buildDateTimeInstructionBlock(now: Date, timeZone: string): string {
+  const iso = now.toISOString();
+  const formatted = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  }).format(now);
+  return `Current date and time: ${formatted} (${timeZone}). ISO instant: ${iso}.`;
+}
+
+function messageHasToolParts(messages: ModelMessage[]): boolean {
+  for (const message of messages) {
+    if (message.role === "tool") return true;
+    if (message.role === "assistant" && Array.isArray(message.content)) {
+      if (message.content.some((part) => part.type === "tool-call")) return true;
+    }
+  }
+  return false;
+}
 
 export type RunAgentTurnParams = {
   locationId: string;
@@ -107,10 +136,53 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
             return;
           }
 
+          const turnNow = new Date();
+          ensureSkillsRegistered();
+
+          let skillTools: Awaited<ReturnType<typeof resolveForTurn>>["tools"] | undefined;
+          let skillActiveTools: string[] | undefined;
+          let skillToolsContext: Record<string, unknown> | undefined;
+          let skillPrepareStep: Awaited<ReturnType<typeof resolveForTurn>>["prepareStep"] | undefined;
+          let skillInstructions = "";
+          let businessTimezone = "UTC";
+
+          try {
+            const resolved = await resolveForTurn({
+              locationId,
+              contactId,
+              conversationId,
+              runId: activeRunId,
+              now: turnNow,
+            });
+            skillInstructions = resolved.instructions;
+            businessTimezone = resolved.timezone ?? "UTC";
+            skillPrepareStep = resolved.prepareStep;
+            if (Object.keys(resolved.tools).length > 0) {
+              skillTools = resolved.tools;
+              skillActiveTools = resolved.activeTools;
+              skillToolsContext = resolved.toolsContext;
+            }
+          } catch (err) {
+            console.error("[harness] skill registry resolve failed:", err);
+          }
+
+          const instructionsSuffix = [buildDateTimeInstructionBlock(turnNow, businessTimezone), skillInstructions]
+            .filter((block) => block.trim().length > 0)
+            .join("\n\n");
+
           const llmResult = await streamAgentTurn({
             config,
             messages: context.messages,
             abortSignal,
+            ...(skillTools
+              ? {
+                  tools: skillTools,
+                  activeTools: skillActiveTools,
+                  toolsContext: skillToolsContext,
+                  ...(skillPrepareStep ? { prepareStep: skillPrepareStep } : {}),
+                }
+              : {}),
+            ...(instructionsSuffix ? { instructionsSuffix } : {}),
           });
           tokenUsage = llmResult.usage;
 
@@ -161,6 +233,11 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
               ? parseSendMessageResponse(sendResult.status, sendResult.body as Record<string, unknown>)
               : parseSendMessageResponse(sendResult.status, undefined);
 
+          const replyParts =
+            llmResult.responseMessages && messageHasToolParts(llmResult.responseMessages)
+              ? llmResult.responseMessages
+              : undefined;
+
           const { replyIdMissing } = await recordAgentReply({
             runId: activeRunId,
             conversationId,
@@ -169,6 +246,7 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
             channel: replyType,
             messageId: parsed.messageId,
             dateAdded: parsed.dateAdded,
+            ...(replyParts ? { parts: replyParts } : {}),
           });
 
           if (replyIdMissing) {

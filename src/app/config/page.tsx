@@ -7,6 +7,8 @@ import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { ConfigSkeleton } from "@/components/config/config-skeleton";
+import { SkillCard } from "@/components/config/skill-card";
+import { SkillsSkeleton } from "@/components/config/skills-skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,11 +39,28 @@ import {
   PROVIDER_CATALOG,
   type LLMProviderId,
 } from "@/lib/llm/catalog";
+import type { SkillDashboardItem } from "@/lib/skills/dashboard-types";
 
 type ConfigApiResponse = {
   config?: AgentHarnessConfig & { updatedAt?: string };
   openRouterConfigured?: boolean;
   error?: string;
+};
+
+type SkillsApiResponse = {
+  skills?: SkillDashboardItem[];
+  error?: string;
+};
+
+type CalendarsApiResponse = {
+  calendars?: Array<{ id: string; name: string }>;
+  error?: string;
+};
+
+type PatchSkillApiResponse = {
+  skill?: SkillDashboardItem;
+  error?: string;
+  fieldErrors?: Record<string, string[]>;
 };
 
 export default function AgentConfigPage() {
@@ -50,6 +69,15 @@ export default function AgentConfigPage() {
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+
+  const [skills, setSkills] = useState<SkillDashboardItem[]>([]);
+  const [skillsLoading, setSkillsLoading] = useState(true);
+  const [skillsError, setSkillsError] = useState<string | null>(null);
+  const [togglingSkillIds, setTogglingSkillIds] = useState<Record<string, boolean>>({});
+  const [savingSkillIds, setSavingSkillIds] = useState<Record<string, boolean>>({});
+
+  const [calendars, setCalendars] = useState<Array<{ id: string; name: string }>>([]);
+  const [calendarsLoadError, setCalendarsLoadError] = useState<string | null>(null);
 
   const form = useForm<AgentHarnessConfig>({
     resolver: zodResolver(agentConfigSchema),
@@ -94,6 +122,54 @@ export default function AgentConfigPage() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch("/api/skills")
+      .then(async (res) => {
+        const data = (await res.json()) as SkillsApiResponse;
+        if (!res.ok) {
+          throw new Error(data.error ?? "Failed to load skills");
+        }
+        if (!cancelled) {
+          setSkills(data.skills ?? []);
+        }
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) {
+          setSkillsError(e instanceof Error ? e.message : "Failed to load skills");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setSkillsLoading(false);
+      });
+
+    fetch("/api/crm/calendars")
+      .then(async (res) => {
+        const data = (await res.json()) as CalendarsApiResponse;
+        if (!res.ok) {
+          if (!cancelled) {
+            setCalendarsLoadError(data.error ?? "Could not load calendars");
+            setCalendars([]);
+          }
+          return;
+        }
+        if (!cancelled) {
+          setCalendarsLoadError(null);
+          setCalendars(data.calendars ?? []);
+        }
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) {
+          setCalendarsLoadError(e instanceof Error ? e.message : "Could not load calendars");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const selectedProvider = form.watch("provider");
   const activeCatalog = PROVIDER_CATALOG[selectedProvider];
 
@@ -121,6 +197,73 @@ export default function AgentConfigPage() {
     setOpenRouterConfigured(Boolean(data.openRouterConfigured));
     if (data.config.updatedAt) setUpdatedAt(data.config.updatedAt);
     setSaveNotice(`Saved active OpenRouter model: ${data.config.model}`);
+  }
+
+  function replaceSkill(updated: SkillDashboardItem) {
+    setSkills((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+  }
+
+  async function handleSkillEnabledChange(skillId: string, enabled: boolean) {
+    const previous = skills.find((s) => s.id === skillId);
+    if (!previous) return;
+
+    setSkills((prev) => prev.map((s) => (s.id === skillId ? { ...s, enabled } : s)));
+    setTogglingSkillIds((prev) => ({ ...prev, [skillId]: true }));
+
+    const res = await fetch(`/api/skills/${encodeURIComponent(skillId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled }),
+    });
+    const data = (await res.json()) as PatchSkillApiResponse;
+
+    setTogglingSkillIds((prev) => {
+      const next = { ...prev };
+      delete next[skillId];
+      return next;
+    });
+
+    if (!res.ok || !data.skill) {
+      setSkills((prev) => prev.map((s) => (s.id === skillId ? previous : s)));
+      setSkillsError(data.error ?? "Could not update skill");
+      return;
+    }
+
+    replaceSkill(data.skill);
+    setSkillsError(null);
+  }
+
+  async function handleSkillSettingsSave(
+    skillId: string,
+    settings: Record<string, unknown>,
+  ): Promise<{ ok: boolean; fieldErrors?: Record<string, string[]> }> {
+    setSavingSkillIds((prev) => ({ ...prev, [skillId]: true }));
+
+    const res = await fetch(`/api/skills/${encodeURIComponent(skillId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ settings }),
+    });
+    const data = (await res.json()) as PatchSkillApiResponse;
+
+    setSavingSkillIds((prev) => {
+      const next = { ...prev };
+      delete next[skillId];
+      return next;
+    });
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        fieldErrors: data.fieldErrors,
+      };
+    }
+
+    if (data.skill) {
+      replaceSkill(data.skill);
+    }
+    setSkillsError(null);
+    return { ok: true };
   }
 
   return (
@@ -325,6 +468,53 @@ export default function AgentConfigPage() {
                   </div>
                 </form>
               </Form>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Skills</CardTitle>
+          <CardDescription>
+            Enable agent skills, review their tools, and configure per-skill settings stored in Postgres.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {skillsLoading ? (
+            <SkillsSkeleton />
+          ) : (
+            <div className="space-y-4">
+              {skillsError ? (
+                <Alert variant="destructive">
+                  <AlertCircle className="size-4" />
+                  <AlertTitle>Skills error</AlertTitle>
+                  <AlertDescription>{skillsError}</AlertDescription>
+                </Alert>
+              ) : null}
+
+              {skills.length === 0 ? (
+                <div className="rounded-lg border border-dashed p-6 text-center">
+                  <p className="text-sm font-medium">No skills registered yet</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Built-in skills appear here after they are registered in the skills registry. You can still
+                    configure the model and prompt above.
+                  </p>
+                </div>
+              ) : (
+                skills.map((skill) => (
+                  <SkillCard
+                    key={skill.id}
+                    skill={skill}
+                    calendars={calendars}
+                    calendarsLoadError={calendarsLoadError}
+                    toggling={Boolean(togglingSkillIds[skill.id])}
+                    settingsSaving={Boolean(savingSkillIds[skill.id])}
+                    onEnabledChange={(enabled) => handleSkillEnabledChange(skill.id, enabled)}
+                    onSaveSettings={(settings) => handleSkillSettingsSave(skill.id, settings)}
+                  />
+                ))
+              )}
             </div>
           )}
         </CardContent>

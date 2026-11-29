@@ -59,6 +59,10 @@ Configure at [marketplace.gohighlevel.com](https://marketplace.gohighlevel.com) 
 | `conversations/message.readonly` | InboundMessage webhook + message history |
 | `conversations.readonly` | Conversation search when webhook omits `conversationId` |
 | `contacts.readonly`, `contacts.write` | Widget contact form |
+| `calendars.readonly` | List calendars and read free slots (appointment booking) |
+| `calendars/events.readonly`, `calendars/events.write` | Read and create appointments |
+| `locations/customFields.readonly` | Map budget and preferred time custom fields |
+| `locations.readonly` | Read the location timezone |
 | `oauth.write` | Agency → location token exchange |
 
 ### Webhook
