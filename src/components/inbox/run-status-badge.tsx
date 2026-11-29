@@ -20,7 +20,19 @@ export function displayRunStatus(
   return { label: "failed", variant: "destructive" };
 }
 
+export function runStatusShouldShow(
+  status: AgentRunStatus,
+  createdAt: string,
+  finishedAt: string | null,
+): boolean {
+  return displayRunStatus(status, createdAt, finishedAt).label !== "completed";
+}
+
 export function RunStatusBadge(props: { status: AgentRunStatus; createdAt: string; finishedAt?: string | null }) {
-  const { label, variant } = displayRunStatus(props.status, props.createdAt, props.finishedAt ?? null);
+  const finished = props.finishedAt ?? null;
+  if (!runStatusShouldShow(props.status, props.createdAt, finished)) {
+    return null;
+  }
+  const { label, variant } = displayRunStatus(props.status, props.createdAt, finished);
   return <Badge variant={variant}>{label}</Badge>;
 }

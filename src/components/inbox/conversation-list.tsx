@@ -1,5 +1,7 @@
-import { displayRunStatus, RunStatusBadge } from "@/components/inbox/run-status-badge";
+import { displayRunStatus, RunStatusBadge, runStatusShouldShow } from "@/components/inbox/run-status-badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { ConversationListItem } from "@/lib/db/conversations";
+import { formatConversationTimestamp, initialsFromLabel } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 
 export function ConversationList(props: {
@@ -8,15 +10,15 @@ export function ConversationList(props: {
   onSelect: (id: string) => void;
 }) {
   if (props.items.length === 0) {
-    return <p className="text-sm text-muted-foreground">No conversations yet.</p>;
+    return <p className="px-3 py-6 text-sm text-muted-foreground">No conversations yet.</p>;
   }
 
   return (
-    <ul className="space-y-2">
+    <ul className="divide-y">
       {props.items.map((item) => {
         const name = item.contactName?.trim() || item.contactId;
         const runLabel =
-          item.latestRunStatus && item.latestRunCreatedAt
+          item.latestRunStatus && item.latestRunCreatedAt && runStatusShouldShow(item.latestRunStatus, item.latestRunCreatedAt, null)
             ? displayRunStatus(item.latestRunStatus, item.latestRunCreatedAt, null).label
             : null;
 
@@ -26,24 +28,28 @@ export function ConversationList(props: {
               type="button"
               onClick={() => props.onSelect(item.id)}
               className={cn(
-                "w-full rounded-lg border p-3 text-left transition-colors",
-                props.selectedId === item.id ? "border-primary bg-muted/50" : "border-border hover:bg-muted/30",
+                "flex w-full gap-3 px-3 py-3 text-left transition-colors",
+                props.selectedId === item.id ? "bg-muted/80" : "hover:bg-muted/40",
               )}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-medium truncate">{name}</span>
-                {item.latestRunStatus && item.latestRunCreatedAt ? (
-                  <RunStatusBadge
-                    status={item.latestRunStatus}
-                    createdAt={item.latestRunCreatedAt}
-                  />
-                ) : null}
+              <Avatar className="size-9 shrink-0">
+                <AvatarFallback className="text-xs">{initialsFromLabel(name)}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate font-medium">{name}</span>
+                  {item.latestRunStatus && item.latestRunCreatedAt ? (
+                    <RunStatusBadge status={item.latestRunStatus} createdAt={item.latestRunCreatedAt} />
+                  ) : null}
+                </div>
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                  {item.lastMessagePreview ?? "—"}
+                  {runLabel ? ` · ${runLabel}` : ""}
+                </p>
+                <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  {formatConversationTimestamp(item.lastMessageAt)}
+                </p>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground truncate">
-                {item.lastMessagePreview ?? "—"}
-                {runLabel ? ` · ${runLabel}` : ""}
-              </p>
-              <p className="mt-1 text-[10px] text-muted-foreground">{new Date(item.lastMessageAt).toLocaleString()}</p>
             </button>
           </li>
         );

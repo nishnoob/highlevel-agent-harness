@@ -35,13 +35,24 @@ Default URL: `postgresql://convo_agent:convo_agent@localhost:5432/convo_agent` (
 2. Copy the widget ID into `NEXT_PUBLIC_HIGHLEVEL_WIDGET_ID`.
 3. Open [http://localhost:3000/](http://localhost:3000/) and use the chat bubble.
 
-The custom `/chat` UI and SSE streaming were removed in Phase 1. Use `/config` for model settings and `/inbox` for conversations
-and agent run status (Phase 3).
+The custom `/chat` UI and SSE streaming were removed in Phase 1. Open **Control panel** on the storefront or go to
+[`/developers`](http://localhost:3000/developers) for the inbox and agent configuration (see below).
 
-## Agent Harness Config (`/config`)
+## Control panel (`/developers`)
 
-Open [http://localhost:3000/config](http://localhost:3000/config) to select model family, OpenRouter slug, system prompt, and
-temperature. Values are stored in the `agent_config` Postgres row and survive server restarts.
+Use **Control panel** on the storefront, or open [`/developers`](http://localhost:3000/developers) — that path redirects to
+the inbox. The control panel is **dark mode only**; the storefront stays light.
+
+Sidebar: **Inbox**, then **Agent config** → **Model & Prompt** and **Skills**. **Back to storefront** returns to `/`.
+
+| Route | Purpose |
+| --- | --- |
+| [http://localhost:3000/developers/inbox](http://localhost:3000/developers/inbox) | Conversations, message thread, agent run status, Langfuse links |
+| [http://localhost:3000/developers/config/model](http://localhost:3000/developers/config/model) | Model family, OpenRouter slug, system prompt, temperature (`agent_config` in Postgres) |
+| [http://localhost:3000/developers/config/skills](http://localhost:3000/developers/config/skills) | Enable skills, per-skill tools and settings (`?skill=<id>` preselects a skill) |
+
+`/developers/config` redirects to **Model & Prompt**. On the inbox, agent messages show a collapsed skill/tool summary above
+the bubble; skill names link to that skill on the Skills page.
 
 ## HighLevel Marketplace setup
 
@@ -102,6 +113,11 @@ POSTs; watch logs for cache hydrate vs cache-hit.
 
 ## Project phases
 
-Phase 1 (this): widget pivot, Postgres foundation, OAuth + config persistence, chat UI removal.
+**Done:** Phase 1 — widget pivot, Postgres, OAuth and config persistence; Phase 2 — harness, tool loop, trace-backed context
+(superseded).
 
-Phase 2: harness and trace inspector (superseded in Phase 3 by local messages and `/inbox`). Phase 4+: Langfuse, RAG, CRM skills — see `builders-log/highlevel-agent-harness-plan.md`.
+**Current:** Phase 3 — local conversations/messages, webhook ingestion, control panel inbox at `/developers/inbox`, model and
+skills config.
+
+**Next:** Phases 4–7 — Langfuse observability, selective RAG, expanded CRM/calendar skills, hardening — see
+`builders-log/highlevel-agent-harness-plan.md`.

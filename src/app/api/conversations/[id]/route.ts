@@ -1,6 +1,7 @@
 import { getConversationWithContext } from "@/lib/db/conversations";
 import { listRuns } from "@/lib/db/agent-runs";
 import { listMessages } from "@/lib/db/messages";
+import { extractToolCallsFromParts } from "@/lib/inbox/tool-calls-from-parts";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -33,9 +34,13 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     };
     const run =
       m.sender === "agent" ? runByReplyId.get(m.id) : runWithoutReplyByTriggerId.get(m.id);
-    if (!run) return base;
+    const toolCalls =
+      m.sender === "agent" ? extractToolCallsFromParts(m.parts) : undefined;
+    const withToolCalls =
+      toolCalls && toolCalls.length > 0 ? { ...base, toolCalls } : base;
+    if (!run) return withToolCalls;
     return {
-      ...base,
+      ...withToolCalls,
       run: {
         id: run.id,
         status: run.status,

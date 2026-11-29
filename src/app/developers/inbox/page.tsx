@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, RefreshCw } from "lucide-react";
 
+import { DevelopersShell } from "@/components/developers/developers-shell";
 import { ConversationList } from "@/components/inbox/conversation-list";
 import { MessageThread, type ThreadMessage } from "@/components/inbox/message-thread";
 import { InboxSkeleton } from "@/components/inbox/inbox-skeleton";
+import { InboxThreadSkeleton } from "@/components/inbox/inbox-thread-skeleton";
 import { Button } from "@/components/ui/button";
 import type { ConversationListItem } from "@/lib/db/conversations";
 import { observabilityUrl } from "@/lib/observability/links";
@@ -17,6 +18,7 @@ type ConversationDetailResponse = {
     contactId: string;
     contactName: string | null;
     contactEmail: string | null;
+    contactPhone: string | null;
   };
   messages: ThreadMessage[];
 };
@@ -29,6 +31,8 @@ export default function InboxPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [threadLoading, setThreadLoading] = useState(false);
   const [thread, setThread] = useState<ConversationDetailResponse | null>(null);
+
+  const langfuseHref = observabilityUrl();
 
   async function loadList() {
     try {
@@ -60,6 +64,11 @@ export default function InboxPage() {
     }
   }
 
+  async function refreshAll() {
+    await loadList();
+    if (selectedId) await loadThread(selectedId);
+  }
+
   useEffect(() => {
     loadList();
     const timer = setInterval(loadList, POLL_MS);
@@ -81,58 +90,56 @@ export default function InboxPage() {
     thread?.conversation.contactEmail ||
     thread?.conversation.contactId ||
     "Conversation";
-  const langfuseHref = observabilityUrl();
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 p-6 md:p-10">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <DevelopersShell active="inbox">
+      <header className="mb-6 flex items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Inbox</h1>
           <p className="text-sm text-muted-foreground">Conversations and agent runs stored locally.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" type="button" onClick={() => loadList()}>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button variant="secondary" type="button" className="gap-2" onClick={() => refreshAll()}>
+            <RefreshCw className="size-4" aria-hidden />
             Refresh
           </Button>
           {langfuseHref ? (
-            <Button variant="outline" asChild>
+            <Button variant="outline" className="gap-2" asChild>
               <a href={langfuseHref} target="_blank" rel="noopener noreferrer">
                 Observability
                 <ExternalLink className="size-3.5" aria-hidden />
               </a>
             </Button>
           ) : null}
-          <Button variant="outline" asChild>
-            <Link href="/">Storefront</Link>
-          </Button>
-          <Button variant="outline" asChild>
-            <Link href="/config">Agent config</Link>
-          </Button>
         </div>
       </header>
 
       {listLoading && !items.length ? (
         <InboxSkeleton />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <ConversationList items={items} selectedId={selectedId} onSelect={setSelectedId} />
-          <div>
+        <div className="flex h-[calc(100vh-8rem)] overflow-hidden rounded-lg border">
+          <div className="h-full w-[30%] shrink-0 overflow-y-auto border-r">
+            <ConversationList items={items} selectedId={selectedId} onSelect={setSelectedId} />
+          </div>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {!selectedId ? (
-              <p className="text-sm text-muted-foreground">Select a conversation.</p>
+              <p className="p-6 text-sm text-muted-foreground">Select a conversation.</p>
             ) : threadLoading && !thread ? (
-              <InboxSkeleton />
+              <InboxThreadSkeleton />
             ) : thread ? (
               <MessageThread
                 contactLabel={contactLabel}
+                contactEmail={thread.conversation.contactEmail}
+                contactPhone={thread.conversation.contactPhone}
                 conversationId={thread.conversation.id}
                 messages={thread.messages}
               />
             ) : (
-              <p className="text-sm text-destructive">Could not load conversation.</p>
+              <p className="p-6 text-sm text-destructive">Could not load conversation.</p>
             )}
           </div>
         </div>
       )}
-    </main>
+    </DevelopersShell>
   );
 }

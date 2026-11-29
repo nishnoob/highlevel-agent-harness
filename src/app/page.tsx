@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Script from "next/script";
+import { Code2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -23,12 +24,12 @@ export default function HomePage() {
               <p className="text-xs font-medium uppercase tracking-widest text-amber-400/90">Open Road Car Rentals</p>
               <h1 className="text-lg font-semibold tracking-tight">Drive farther. Worry less.</h1>
             </div>
-            <nav className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" className="border-white/20 bg-white/5" asChild>
-                <Link href="/config">Agent config</Link>
-              </Button>
-              <Button variant="outline" size="sm" className="border-white/20 bg-white/5" asChild>
-                <Link href="/inbox">Inbox</Link>
+            <nav>
+              <Button variant="outline" size="sm" className="border-white/20 bg-white/5 gap-2" asChild>
+                <Link href="/developers">
+                  <Code2 className="size-4" aria-hidden />
+                  Control panel
+                </Link>
               </Button>
             </nav>
           </div>
