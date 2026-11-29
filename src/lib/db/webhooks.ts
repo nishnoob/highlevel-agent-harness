@@ -1,3 +1,5 @@
+import { eq } from "drizzle-orm";
+
 import { getDb } from "@/lib/db/client";
 import { webhookEvents } from "@/lib/db/schema";
 
@@ -9,4 +11,9 @@ export async function tryClaimWebhookEvent(dedupeKey: string): Promise<boolean> 
     .onConflictDoNothing()
     .returning({ dedupeKey: webhookEvents.dedupeKey });
   return claimed.length > 0;
+}
+
+/** Release a claim so HighLevel can retry after a failed ingest. */
+export async function releaseWebhookEvent(dedupeKey: string): Promise<void> {
+  await getDb().delete(webhookEvents).where(eq(webhookEvents.dedupeKey, dedupeKey));
 }

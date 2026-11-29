@@ -1,73 +1,13 @@
 import type { ModelMessage } from "ai";
 
-import { getLatestTraceForConversation } from "@/lib/db/traces";
-import { getConversationMessages, type ChatHistoryMessage } from "@/lib/highlevel";
-import type { TurnTrigger, WindowMessage } from "@/lib/trace-types";
-import { WINDOW_LIMIT } from "@/lib/trace-types";
+import { getMessageById, getWindowUpTo } from "@/lib/db/messages";
+import { WINDOW_LIMIT, type TurnTrigger, type WindowMessage } from "@/lib/memory/types";
 
-export function chatHistoryToWindow(messages: ChatHistoryMessage[]): WindowMessage[] {
-  return messages.map((m) => ({
-    id: m.id,
-    role: m.role,
-    body: m.body,
-    dateAdded: m.dateAdded,
-  }));
+export function storedSenderToRole(sender: "customer" | "agent"): WindowMessage["role"] {
+  return sender === "customer" ? "user" : "agent";
 }
 
-function dedupeWindow(messages: WindowMessage[]): WindowMessage[] {
-  const seen = new Set<string>();
-  const out: WindowMessage[] = [];
-  for (const msg of messages) {
-    if (seen.has(msg.id)) continue;
-    seen.add(msg.id);
-    out.push(msg);
-  }
-  return out;
-}
-
-function trimWindow(messages: WindowMessage[]): WindowMessage[] {
-  if (messages.length <= WINDOW_LIMIT) return messages;
-  return messages.slice(-WINDOW_LIMIT);
-}
-
-function rollForwardFromTrace(
-  base: WindowMessage[],
-  priorTrigger: TurnTrigger,
-  priorReply: { id: string; body: string } | null,
-  currentTrigger: TurnTrigger,
-): WindowMessage[] {
-  const rolled: WindowMessage[] = [
-    ...base,
-    {
-      id: priorTrigger.id,
-      role: "user",
-      body: priorTrigger.body,
-      dateAdded: priorTrigger.dateAdded,
-    },
-  ];
-  if (priorReply) {
-    rolled.push({
-      id: priorReply.id,
-      role: "agent",
-      body: priorReply.body,
-      dateAdded: new Date().toISOString(),
-    });
-  }
-  if (!rolled.some((m) => m.id === currentTrigger.id)) {
-    rolled.push({
-      id: currentTrigger.id,
-      role: "user",
-      body: currentTrigger.body,
-      dateAdded: currentTrigger.dateAdded,
-    });
-  }
-  return trimWindow(dedupeWindow(rolled));
-}
-
-export function normalizeHistoryToModelMessages(
-  history: WindowMessage[],
-  trigger: TurnTrigger,
-): ModelMessage[] {
+export function normalizeHistoryToModelMessages(history: WindowMessage[], trigger: TurnTrigger): ModelMessage[] {
   const withTrigger = history.some((m) => m.id === trigger.id)
     ? history
     : [
@@ -106,80 +46,45 @@ export function normalizeHistoryToModelMessages(
 }
 
 export type AssembleTurnContextResult = {
-  /** Messages before the current trigger (stored on turn_traces.window_messages). */
-  historyWindow: WindowMessage[];
   messages: ModelMessage[];
-  source: "trace" | "highlevel";
+  windowMessageIds: string[];
+  windowSize: number;
   timings: { contextMs: number };
 };
 
-function historyBeforeCurrentTrigger(full: WindowMessage[], trigger: TurnTrigger): WindowMessage[] {
-  const copy = [...full];
-  const last = copy[copy.length - 1];
-  if (last?.id === trigger.id && last.role === "user") {
-    copy.pop();
-  }
-  return copy;
-}
-
 export async function assembleTurnContext(params: {
-  locationId: string;
   conversationId: string;
   trigger: TurnTrigger;
+  runId?: string;
 }): Promise<AssembleTurnContextResult> {
-  const { locationId, conversationId, trigger } = params;
+  const { conversationId, trigger, runId } = params;
   const t0 = performance.now();
 
-  const latest = await getLatestTraceForConversation(conversationId, trigger.id);
-  let windowMessages: WindowMessage[];
-  let source: "trace" | "highlevel";
+  const triggerRow = await getMessageById(trigger.id);
+  const cutoffDate = triggerRow?.dateAdded ?? new Date(trigger.dateAdded);
+  const cutoffId = trigger.id;
 
-  if (latest) {
-    const priorTrigger = latest.trigger;
-    const priorReply = latest.reply;
-    const base = latest.windowMessages as WindowMessage[];
-    windowMessages = rollForwardFromTrace(base, priorTrigger, priorReply, trigger);
-    source = "trace";
-  } else {
-    const result = await getConversationMessages(locationId, conversationId, WINDOW_LIMIT);
-    if ("error" in result) {
-      windowMessages = [
-        {
-          id: trigger.id,
-          role: "user",
-          body: trigger.body,
-          dateAdded: trigger.dateAdded,
-        },
-      ];
-      source = "highlevel";
-    } else {
-      let fromApi = chatHistoryToWindow(result.messages);
-      if (!fromApi.some((m) => m.id === trigger.id)) {
-        fromApi = [
-          ...fromApi,
-          {
-            id: trigger.id,
-            role: "user",
-            body: trigger.body,
-            dateAdded: trigger.dateAdded,
-          },
-        ];
-      }
-      windowMessages = trimWindow(dedupeWindow(fromApi));
-      source = "highlevel";
-    }
-  }
+  const stored = await getWindowUpTo(conversationId, cutoffDate, cutoffId, WINDOW_LIMIT);
+
+  const windowMessages: WindowMessage[] = stored.map((m) => ({
+    id: m.id,
+    role: storedSenderToRole(m.sender),
+    body: m.body,
+    dateAdded: m.dateAdded.toISOString(),
+  }));
 
   const messages = normalizeHistoryToModelMessages(windowMessages, trigger);
+  const windowMessageIds = windowMessages.map((m) => m.id);
   const contextMs = Math.round(performance.now() - t0);
+
   console.log(
-    `[context] conv=${conversationId} source=${source} window=${windowMessages.length} msgs=${messages.length} ms=${contextMs}`,
+    `[context] ${runId ? `run=${runId} ` : ""}conv=${conversationId} window=[${windowMessageIds.join(",")}] msgs=${messages.length} ms=${contextMs}`,
   );
 
   return {
-    historyWindow: historyBeforeCurrentTrigger(windowMessages, trigger),
     messages,
-    source,
+    windowMessageIds,
+    windowSize: windowMessages.length,
     timings: { contextMs },
   };
 }

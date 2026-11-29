@@ -4,7 +4,7 @@ import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
 import { classifyLlmError, createMissingApiKeyError, type ClassifiedAgentError } from "@/lib/llm/errors";
 import type { LlmTurnResult } from "@/lib/llm/provider";
 import { isOpenRouterConfigured, resolveLanguageModel } from "@/lib/llm/registry";
-import type { NormalizedTokenUsage } from "@/lib/trace-types";
+import type { NormalizedTokenUsage } from "@/lib/memory/types";
 
 export const MAX_OUTPUT_TOKENS = 1024;
 export const MAX_TOOL_STEPS = 5;

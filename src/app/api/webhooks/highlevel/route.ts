@@ -2,8 +2,10 @@ import { after } from "next/server";
 
 import { getAgentConfig } from "@/lib/agent/config-store";
 import { beginContactTurn, claimWebhookEvent } from "@/lib/agent/turn-context";
-import { runAgentTurn } from "@/lib/harness/run-turn";
+import { recordInboundMessage } from "@/lib/conversations/ingest";
+import { resolveConversationId, runAgentTurn } from "@/lib/harness/run-turn";
 import { type ConversationMessageType } from "@/lib/highlevel";
+import { releaseWebhookEvent } from "@/lib/db/webhooks";
 import { verifyWebhookSignature } from "@/lib/verify";
 
 const CHANNEL_MAP: Record<string, ConversationMessageType> = {
@@ -83,8 +85,34 @@ export async function POST(req: Request) {
   const dateAdded = typeof payload.dateAdded === "string" ? payload.dateAdded : new Date().toISOString();
   const trimmedBody = body.trim();
 
+  const resolvedConvId = await resolveConversationId(locationId, contactId, conversationId);
+  if (!resolvedConvId) {
+    console.error(`[webhook] no conversationId for contact=${contactId}; skipping turn`);
+    return Response.json({ ignored: true, reason: "no_conversation_id" });
+  }
+
+  try {
+    const ingest = await recordInboundMessage({
+      conversationId: resolvedConvId,
+      locationId,
+      contactId,
+      messageId: resolvedMessageId,
+      body: trimmedBody,
+      dateAdded,
+      channel: replyType,
+    });
+    if (ingest.duplicate) {
+      console.log(`[webhook] duplicate message row skipped msg=${resolvedMessageId}`);
+      return Response.json({ duplicate: true });
+    }
+  } catch (err) {
+    console.error("[webhook] ingest failed:", err);
+    await releaseWebhookEvent(dedupeKey);
+    return Response.json({ error: "ingest_failed" }, { status: 500 });
+  }
+
   console.log(
-    `[webhook] inbound ${replyType} from contact=${contactId} conv=${conversationId ?? "n/a"} msg=${resolvedMessageId}: ${trimmedBody}`,
+    `[webhook] inbound ${replyType} from contact=${contactId} conv=${resolvedConvId} msg=${resolvedMessageId}: ${trimmedBody}`,
   );
 
   after(async () => {
@@ -95,7 +123,7 @@ export async function POST(req: Request) {
       await runAgentTurn({
         locationId,
         contactId,
-        conversationId,
+        conversationId: resolvedConvId,
         trigger: {
           id: resolvedMessageId,
           body: trimmedBody,

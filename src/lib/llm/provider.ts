@@ -2,7 +2,7 @@ import type { ModelMessage } from "ai";
 
 import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
 import type { ClassifiedAgentError } from "@/lib/llm/errors";
-import type { NormalizedTokenUsage } from "@/lib/trace-types";
+import type { NormalizedTokenUsage } from "@/lib/memory/types";
 
 export type LlmTurnResult =
   | {

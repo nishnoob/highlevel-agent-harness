@@ -1,17 +1,26 @@
-import type { ModelMessage } from "ai";
-
 import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
-import { finalizeTrace, insertEarlyPendingTrace, updatePendingTraceAssembly } from "@/lib/db/traces";
-import { assembleTurnContext } from "@/lib/memory/assembler";
-import { findConversationId, sendConversationMessage, type ConversationMessageType } from "@/lib/highlevel";
-import { TraceBuilder } from "@/lib/harness/trace";
+import { finalizeRun, insertPendingRun, setRunAssembly } from "@/lib/db/agent-runs";
+import {
+  ensureBackfilled,
+  ensureContact,
+  recordAgentReply,
+} from "@/lib/conversations/ingest";
+import {
+  findConversationId,
+  parseSendMessageResponse,
+  sendConversationMessage,
+  type ConversationMessageType,
+} from "@/lib/highlevel";
 import { streamAgentTurn } from "@/lib/llm/runner";
-import type { NormalizedTokenUsage, TurnReply, TurnTrigger } from "@/lib/trace-types";
+import { assembleTurnContext } from "@/lib/memory/assembler";
+import type { NormalizedTokenUsage, TurnTrigger } from "@/lib/memory/types";
+
+const WINDOW_VERSION = 1;
 
 export type RunAgentTurnParams = {
   locationId: string;
   contactId: string;
-  conversationId?: string;
+  conversationId: string;
   trigger: TurnTrigger;
   replyType: ConversationMessageType;
   config: AgentHarnessConfig;
@@ -19,47 +28,22 @@ export type RunAgentTurnParams = {
 };
 
 export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
-  const { locationId, contactId, trigger, replyType, config, abortSignal } = params;
+  const { locationId, contactId, conversationId, trigger, replyType, config, abortSignal } = params;
   const startedAt = Date.now();
-  const traceBuilder = new TraceBuilder();
 
-  let conversationId = params.conversationId;
-  if (!conversationId) {
-    const found = await findConversationId(locationId, contactId);
-    if (!("error" in found) && found.conversationId) {
-      conversationId = found.conversationId;
-    }
-  }
-
-  if (!conversationId) {
-    console.warn(`[harness] no conversationId for contact=${contactId}; skipping trace-backed turn`);
-    const messages: ModelMessage[] = [{ role: "user", content: trigger.body }];
-    const llmResult = await streamAgentTurn({ config, messages, abortSignal });
-    if (!llmResult.ok) {
-      if (llmResult.error.code !== "aborted") {
-        console.error(`[harness] llm failed without conversation: ${llmResult.error.rawMessage}`);
-      }
-      return;
-    }
-    if (abortSignal?.aborted) return;
-    await sendConversationMessage(locationId, contactId, replyType, llmResult.text);
-    return;
-  }
-
-  let traceId: string | null = null;
-  let reply: TurnReply | null = null;
+  let runId: string | null = null;
   let status: "completed" | "failed" | "aborted" = "failed";
   let errorCode: string | null = null;
   let tokenUsage: NormalizedTokenUsage | null = null;
 
   try {
-    traceId = await insertEarlyPendingTrace({
+    runId = await insertPendingRun({
       conversationId,
       locationId,
       contactId,
+      triggerMessageId: trigger.id,
       provider: config.provider,
       model: config.model,
-      trigger,
     });
 
     if (abortSignal?.aborted) {
@@ -67,22 +51,17 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
       return;
     }
 
+    await ensureContact(locationId, conversationId);
+    await ensureBackfilled(locationId, conversationId);
+
     const context = await assembleTurnContext({
-      locationId,
       conversationId,
       trigger,
+      runId,
     });
-    traceBuilder.setContextMs(context.timings.contextMs);
-    traceBuilder.setWindowSource(context.source);
-    const assembledPrompt = TraceBuilder.buildAssembledPrompt(
-      config,
-      TraceBuilder.modelMessagesToPromptTrace(context.messages),
-    );
-
-    await updatePendingTraceAssembly(traceId, {
-      windowMessages: context.historyWindow,
-      windowSource: context.source,
-      assembledPrompt,
+    await setRunAssembly(runId, {
+      windowSize: context.windowSize,
+      windowVersion: WINDOW_VERSION,
     });
 
     if (abortSignal?.aborted) {
@@ -95,7 +74,6 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
       messages: context.messages,
       abortSignal,
     });
-    traceBuilder.setLlmMs(llmResult.durationMs);
     tokenUsage = llmResult.usage;
 
     if (!llmResult.ok) {
@@ -114,15 +92,7 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
       return;
     }
 
-    const sendStarted = Date.now();
     const sendResult = await sendConversationMessage(locationId, contactId, replyType, llmResult.text);
-    traceBuilder.addCrmCall({
-      method: "POST",
-      path: "/conversations/messages",
-      status: "skipped" in sendResult ? 0 : sendResult.status,
-      durationMs: Date.now() - sendStarted,
-      payload: "skipped" in sendResult ? { skipped: sendResult.skipped } : { status: sendResult.status },
-    });
 
     if ("skipped" in sendResult) {
       errorCode = "crm_skipped";
@@ -138,32 +108,55 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
       return;
     }
 
-    const replyBody = sendResult.body as Record<string, unknown> | string | undefined;
-    const replyMessageId =
-      replyBody && typeof replyBody === "object" && "messageId" in replyBody
-        ? String(replyBody.messageId)
-        : `agent-${trigger.id}`;
+    const parsed =
+      typeof sendResult.body === "object" && sendResult.body !== null
+        ? parseSendMessageResponse(sendResult.status, sendResult.body as Record<string, unknown>)
+        : parseSendMessageResponse(sendResult.status, undefined);
 
-    reply = { id: replyMessageId, body: llmResult.text };
+    const { replyIdMissing } = await recordAgentReply({
+      runId,
+      conversationId,
+      triggerMessageId: trigger.id,
+      replyBody: llmResult.text,
+      channel: replyType,
+      messageId: parsed.messageId,
+      dateAdded: parsed.dateAdded,
+    });
+
+    if (replyIdMissing) {
+      errorCode = "reply_id_missing";
+    }
+
     status = "completed";
+    const totalMs = Date.now() - startedAt;
     console.log(
-      `[reply] provider=${config.provider} model=${config.model} trace=${traceId} (${llmResult.durationMs}ms) -> HighLevel`,
+      `[run] id=${runId} status=${status} provider=${config.provider} model=${config.model} ${totalMs}ms tokens=${tokenUsage ? `${tokenUsage.inputTokens}+${tokenUsage.outputTokens}` : "n/a"}`,
     );
   } catch (err) {
     errorCode = "unexpected";
     status = "failed";
     console.error("[harness] unexpected turn error:", err);
   } finally {
-    if (traceId) {
-      await finalizeTrace({
-        id: traceId,
+    if (runId) {
+      await finalizeRun({
+        id: runId,
         status,
-        reply,
-        usage: tokenUsage,
-        timings: traceBuilder.buildTimings(startedAt),
-        crmCalls: traceBuilder.getCrmCalls(),
         errorCode,
-      }).catch((err) => console.error("[harness] finalize trace failed:", err));
+      }).catch((err) => console.error("[harness] finalize run failed:", err));
     }
   }
+}
+
+export async function resolveConversationId(
+  locationId: string,
+  contactId: string,
+  conversationId?: string,
+): Promise<string | null> {
+  if (conversationId) return conversationId;
+  const found = await findConversationId(locationId, contactId);
+  if ("error" in found) {
+    console.warn(`[webhook] findConversationId failed: ${found.error}`);
+    return null;
+  }
+  return found.conversationId;
 }

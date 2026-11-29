@@ -28,7 +28,7 @@ export default function HomePage() {
                 <Link href="/config">Agent config</Link>
               </Button>
               <Button variant="outline" size="sm" className="border-white/20 bg-white/5" asChild>
-                <Link href="/traces">Traces</Link>
+                <Link href="/inbox">Inbox</Link>
               </Button>
             </nav>
           </div>

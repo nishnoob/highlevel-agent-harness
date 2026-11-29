@@ -35,8 +35,8 @@ Default URL: `postgresql://convo_agent:convo_agent@localhost:5432/convo_agent` (
 2. Copy the widget ID into `NEXT_PUBLIC_HIGHLEVEL_WIDGET_ID`.
 3. Open [http://localhost:3000/](http://localhost:3000/) and use the chat bubble.
 
-The custom `/chat` UI and SSE streaming were removed in Phase 1. Use `/config` for model settings and `/traces` (Phase 2) for
-turn inspection.
+The custom `/chat` UI and SSE streaming were removed in Phase 1. Use `/config` for model settings and `/inbox` for conversations
+and agent run status (Phase 3).
 
 ## Agent Harness Config (`/config`)
 
@@ -100,4 +100,4 @@ POSTs; watch logs for cache hydrate vs cache-hit.
 
 Phase 1 (this): widget pivot, Postgres foundation, OAuth + config persistence, chat UI removal.
 
-Phase 2+: trace-backed memory, `/traces` inspector, RAG, CRM skills — see `.cursor/plans/`.
+Phase 2: harness and trace inspector (superseded in Phase 3 by local messages and `/inbox`). Phase 4+: Langfuse, RAG, CRM skills — see `builders-log/highlevel-agent-harness-plan.md`.

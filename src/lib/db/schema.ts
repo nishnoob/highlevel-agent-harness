@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { check, index, integer, pgTable, primaryKey, real, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const oauthTokens = pgTable(
   "oauth_tokens",
@@ -35,42 +35,76 @@ export const agentConfig = pgTable(
   (t) => [check("agent_config_singleton", sql`${t.id} = 1`)],
 );
 
-export const TURN_TRACE_STATUSES = ["pending", "completed", "failed", "aborted"] as const;
-export type TurnTraceStatus = (typeof TURN_TRACE_STATUSES)[number];
+export const AGENT_RUN_STATUSES = ["pending", "completed", "failed", "aborted"] as const;
+export type AgentRunStatus = (typeof AGENT_RUN_STATUSES)[number];
 
-export const turnTraces = pgTable(
-  "turn_traces",
+export const MESSAGE_SENDERS = ["customer", "agent"] as const;
+export type MessageSender = (typeof MESSAGE_SENDERS)[number];
+
+export const conversations = pgTable(
+  "conversations",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    conversationId: text("conversation_id").notNull(),
+    id: text("id").primaryKey(),
     locationId: text("location_id").notNull(),
     contactId: text("contact_id").notNull(),
-    status: text("status").notNull(),
-    windowSource: text("window_source"),
-    provider: text("provider"),
-    model: text("model"),
-    windowMessages: jsonb("window_messages").notNull().$type<unknown>(),
-    trigger: jsonb("trigger").notNull().$type<unknown>(),
-    reply: jsonb("reply").$type<unknown>(),
-    assembledPrompt: jsonb("assembled_prompt").$type<unknown>(),
-    rag: jsonb("rag").$type<unknown>(),
-    skills: jsonb("skills").$type<unknown>(),
-    crmCalls: jsonb("crm_calls").$type<unknown>(),
-    usage: jsonb("usage").$type<unknown>(),
-    timings: jsonb("timings").$type<unknown>(),
-    errorCode: text("error_code"),
+    contactName: text("contact_name"),
+    contactEmail: text("contact_email"),
+    contactPhone: text("contact_phone"),
+    backfilledAt: timestamp("backfilled_at", { withTimezone: true }),
+    lastMessageAt: timestamp("last_message_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
+  (t) => [index("conversations_location_last_message_idx").on(t.locationId, t.lastMessageAt)],
+);
+
+export const messages = pgTable(
+  "messages",
+  {
+    id: text("id").primaryKey(),
+    conversationId: text("conversation_id")
+      .notNull()
+      .references(() => conversations.id),
+    sender: text("sender").notNull(),
+    channel: text("channel").notNull(),
+    body: text("body").notNull(),
+    dateAdded: timestamp("date_added", { withTimezone: true, precision: 3 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
   (t) => [
-    index("turn_traces_conversation_created_idx").on(t.conversationId, t.createdAt),
+    index("messages_conversation_date_id_idx").on(t.conversationId, t.dateAdded, t.id),
+    check("messages_sender_check", sql`${t.sender} IN ('customer', 'agent')`),
+  ],
+);
+
+export const agentRuns = pgTable(
+  "agent_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    conversationId: text("conversation_id")
+      .notNull()
+      .references(() => conversations.id),
+    locationId: text("location_id").notNull(),
+    contactId: text("contact_id").notNull(),
+    triggerMessageId: text("trigger_message_id")
+      .notNull()
+      .references(() => messages.id),
+    replyMessageId: text("reply_message_id").references(() => messages.id),
+    status: text("status").notNull(),
+    windowSize: integer("window_size"),
+    windowVersion: integer("window_version"),
+    provider: text("provider"),
+    model: text("model"),
+    errorCode: text("error_code"),
+    langfuseTraceId: text("langfuse_trace_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("agent_runs_conversation_created_idx").on(t.conversationId, t.createdAt),
     check(
-      "turn_traces_status_check",
+      "agent_runs_status_check",
       sql`${t.status} IN ('pending', 'completed', 'failed', 'aborted')`,
-    ),
-    check(
-      "turn_traces_window_source_check",
-      sql`${t.windowSource} IS NULL OR ${t.windowSource} IN ('trace', 'highlevel')`,
     ),
   ],
 );

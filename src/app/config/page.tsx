@@ -137,7 +137,7 @@ export default function AgentConfigPage() {
             <Link href="/">Home</Link>
           </Button>
           <Button size="sm" asChild>
-            <Link href="/traces">Traces</Link>
+            <Link href="/inbox">Inbox</Link>
           </Button>
         </div>
       </header>

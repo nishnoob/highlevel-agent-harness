@@ -146,7 +146,7 @@ Replace the custom `/chat` stack with the embedded HighLevel widget and move per
   - Confirm the InboundMessage payload includes `conversationId`. Confirmed by the widget spike. `findConversationId` remains as a fallback when the payload omits it.
 - **Fictional business landing page + Embedded Chat Widget:**
   - Replace [src/app/page.tsx](src/app/page.tsx) with a storefront page for the fictional business, embedding the HighLevel chat widget script via `NEXT_PUBLIC_HIGHLEVEL_WIDGET_ID` (`widgets.leadconnectorhq.com/loader.js`), with links to `/config` and `/traces`.
-  - **Enable the contact form on the chat widget (HighLevel UI, not code):** the widget currently has no contact form. In HighLevel go to Sites > Chat Widget, open the widget, and turn on the contact form (collect name, email, and phone) before chat starts, then save and republish. This makes sure a Contact exists for every conversation, so webhooks carry a `contactId` and `update_contact_field` has a contact to update. Confirm the form appears when the widget loads on `/`.
+  - **Enable the contact form on the chat widget (HighLevel UI, not code):** done. The form now shows for new visitors (a returning browser session skips it, so test in incognito). It collects name and email. Phone is not collected unless added to the form. The submission arrives as the first inbound message (`Contact Information:\nName: ...\nEmail: ...`) and HighLevel fills `firstName` and `email` on the Contact. The webhook payload itself still carries no name, so contact details come from the Contacts API.
 - **Verification:** Run `npm run db:migrate`, authorize HighLevel once, restart `npm run dev`, send a message through the embedded widget on `/`, confirm the reply renders in the widget and CRM without re-authorizing, and confirm duplicate webhook deliveries are skipped: replay the same webhook payload twice (e.g. with `curl`) and confirm exactly one reply and one trace.
 
 ---
@@ -188,16 +188,21 @@ Make our database the local record of every conversation, message, and agent run
 - Single process, single writer. There is no multi-instance sync. Idempotency comes from unique HighLevel message IDs, not from a sync framework.
 - Staff replies typed in HighLevel's UI are **not** ingested. The window includes only inbound customer messages and our own delivered replies. Consequence: the agent cannot see a staff answer in its next turn, so it could repeat or contradict what staff said.
 - `turn_traces` is dropped. Its data is dev-only.
+- **Observability gap accepted.** Between Phase 3 and Phase 4 there is no record of the assembled prompt, token usage, or latency, only console logs. `agent_runs` carries no usage or timing columns, and `/traces` is retired in this phase.
+- The widget contact form's submission arrives as the first inbound message (`Contact Information: Name: ..., Email: ...`). It is stored and handled as a normal customer message, so the agent's first reply can greet the visitor by name and the name is in the window.
+- Backfilled outbound messages are all classified as `agent`. History from before this phase may include non-agent senders (workflows, staff). Accepted.
+- A message with no `conversationId` in the webhook payload is resolved with `findConversationId`. If that fails, the message is logged and skipped. The "answer without a conversation" branch in `run-turn.ts` is removed.
 
 - **Schema (`src/lib/db/schema.ts`, Drizzle migration):**
-  - `conversations`: `id` (HighLevel `conversationId`, text primary key), `location_id`, `contact_id`, `last_message_at`, `created_at`, `updated_at`. Index on `(location_id, last_message_at DESC)` for the inbox.
-  - `messages`: `id` (HighLevel `messageId`, text primary key, so `insert ... on conflict do nothing` absorbs webhook replays and overlapping turns), `conversation_id`, `sender` (`customer` | `agent`), `body`, `date_added` (HighLevel timestamp), `created_at`. Index on `(conversation_id, date_added, id)`.
+  - `conversations`: `id` (HighLevel `conversationId`, text primary key), `location_id`, `contact_id`, `contact_name`, `contact_email`, `contact_phone` (all nullable, copied from the HighLevel Contact), `backfilled_at` (nullable, set once the history backfill has run), `last_message_at`, `created_at`, `updated_at`. Index on `(location_id, last_message_at DESC)` for the inbox.
+  - `messages`: `id` (HighLevel `messageId`, text primary key, so `insert ... on conflict do nothing` absorbs webhook replays and overlapping turns), `conversation_id`, `sender` (`customer` | `agent`), `channel` (`Live_Chat`, `SMS`, and so on, kept so the Phase 7 sweep can replay a reply on the right channel), `body`, `date_added` (timestamp with millisecond precision), `created_at`. Index on `(conversation_id, date_added, id)`.
   - `agent_runs`: `id` (uuid), `conversation_id`, `location_id`, `contact_id`, `trigger_message_id` (FK to `messages`), `reply_message_id` (nullable FK to `messages`, set only when HighLevel accepts the send), `status` (`pending` | `completed` | `failed` | `aborted`), `window_size`, `window_version`, `provider`, `model`, `error_code`, `langfuse_trace_id` (nullable, filled in Phase 4), `created_at`, `finished_at`.
   - Drop `turn_traces` and its check constraints in the same migration.
 - **Ingestion (`src/lib/conversations/`):**
-  - **Inbound customer message:** after signature verification and the dedupe claim, insert the message row before `after(() => runAgentTurn(...))`. The row is stored even if the turn is superseded, so the next turn's window includes it. This replaces the Phase 2 pending-row trick.
-  - **Agent reply:** insert the row after HighLevel accepts the send, using the `messageId` from the send response, and set `agent_runs.reply_message_id` in the same transaction. Verify that the send response always includes `messageId`. The current fallback (`agent-${trigger.id}`) would break the foreign key, so it has to go.
-  - **Backfill:** when a conversation has no stored messages, call `GET /conversations/{id}/messages?limit=50` once and insert with `on conflict do nothing`. This replaces the per-turn history read on turn 1.
+  - **Inbound customer message:** after signature verification and the dedupe claim, upsert the `conversations` row, then insert the message row, before `after(() => runAgentTurn(...))`. The row is stored even if the turn is superseded, so the next turn's window includes it. This replaces the Phase 2 pending-row trick. `date_added` comes from the payload's `dateAdded`.
+  - **Agent reply:** insert the row after HighLevel accepts the send, using the `messageId` from the send response, and set `agent_runs.reply_message_id` in the same transaction. Verify that the send response always includes `messageId`. The current fallback (`agent-${trigger.id}`) would break the foreign key, so it has to go. If the send response has no `dateAdded`, set the reply's `date_added` to the local clock, clamped to at least the trigger's `date_added` plus 1 ms, so clock skew cannot order a reply before its own trigger.
+  - **Backfill:** inside the turn, when `conversations.backfilled_at` is null, call `GET /conversations/{id}/messages?limit=50` once, insert with `on conflict do nothing`, and set `backfilled_at`. Do not key this on "no stored messages": the webhook inserts the trigger first, so that condition is never true. A failed backfill leaves `backfilled_at` null, so the next turn retries it, and the turn still runs from whatever is stored. This replaces the per-turn history read on turn 1.
+  - **Contact details:** when a conversation is first seen, or when `contact_name` is still null at the start of a run, call `GET /contacts/{contactId}` and store `contact_name` (first and last name), `contact_email`, and `contact_phone`. `contacts.readonly` is already granted. Failures are logged and never fail a turn. Add a minimal `getContact` in `src/lib/crm/contacts.ts`. Phase 6 extends the same file. The form message and the contact update can arrive in either order, which is why a null name triggers a retry on the next run.
 - **Context window as a query (`src/lib/memory/assembler.ts`):**
   - The window is the last 50 messages in the conversation, ordered by `(date_added, id)`, with the cutoff at the trigger message's `(date_added, id)`. Cutting off at the trigger keeps later-arriving messages out of an earlier run's window.
   - Keep `normalizeHistoryToModelMessages()` for dedupe, role coalescing, and leading-assistant trim.
@@ -208,7 +213,8 @@ Make our database the local record of every conversation, message, and agent run
   - Record `window_version` (start at `1`) so a rebuilt window can be checked against the code that produced it. Log the window message IDs for each run so the rebuild can be verified.
   - `TraceBuilder` stops writing to Postgres. Its span-like data moves to Langfuse in Phase 4.
 - **Inbox (`src/app/inbox/`):**
-  - Left pane: conversations sorted by `last_message_at`, with contact name, last message preview, and last run status.
+  - Left pane: conversations sorted by `last_message_at`, with contact name (falling back to the contact ID when the name is null), last message preview, and last run status. A run still `pending` after about 5 minutes shows as "interrupted" (a restart killed it; the Phase 7 sweep fixes it properly).
+  - The inbox refreshes by polling the list and the open thread every few seconds. The SSE plumbing from the old `/chat` UI stays removed.
   - Right pane: the message thread. Agent messages show their run status and `error_code`, plus a "View trace" link once Phase 4 lands.
   - Retire `/traces`, its APIs (`/api/traces`, `/api/traces/[id]`), and `src/components/traces/*`. Add `GET /api/conversations` and `GET /api/conversations/[id]` (messages and runs).
   - Components live under `src/components/inbox/*`, with a dedicated skeleton in `src/components/inbox/inbox-skeleton.tsx` built on `src/components/ui/skeleton.tsx`. `"use client"` appears only in `page.tsx`.
@@ -218,6 +224,9 @@ Make our database the local record of every conversation, message, and agent run
   - Rebuild a past run's window from its trigger message ID and confirm it matches the window logged at run time.
   - Replay the same webhook twice: one inbound `messages` row, one agent reply, one `agent_runs` row.
   - Restart the app and send a follow-up: the window is read from Postgres with no HighLevel `GET`.
+  - New visitor through the contact form: the conversation row has `contact_name` and `contact_email`, the form message is the first `customer` message, and the history backfill runs once. A second message in the same conversation makes no `GET /conversations/{id}/messages` call.
+  - Make the backfill fail (for example, an invalid token) and confirm the reply still goes out from stored messages, `backfilled_at` stays null, and the next turn retries.
+  - Reply ordering: every agent reply sorts after its trigger in the thread.
 
 ---
 

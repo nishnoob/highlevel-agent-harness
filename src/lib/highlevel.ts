@@ -94,21 +94,99 @@ export async function findConversationId(locationId: string, contactId: string) 
 
 export type ChatHistoryMessage = {
   id: string;
-  role: "user" | "agent";
+  sender: "customer" | "agent";
+  channel: string;
   body: string;
   dateAdded: string;
 };
 
-function parseMessageList(data: unknown): Array<{ id: string; body?: string; direction?: string; dateAdded?: string }> {
+export function mapMessageTypeToChannel(messageType: string | undefined): string {
+  if (!messageType) return "Live_Chat";
+  const key = messageType
+    .toUpperCase()
+    .replace(/^TYPE_/, "")
+    .replace(/[_\-\s]/g, "");
+  const map: Record<string, string> = {
+    LIVECHAT: "Live_Chat",
+    WEBCHAT: "Live_Chat",
+    SMS: "SMS",
+    EMAIL: "Email",
+    WHATSAPP: "WhatsApp",
+    FB: "FB",
+    FACEBOOK: "FB",
+    IG: "IG",
+    INSTAGRAM: "IG",
+  };
+  return map[key] ?? "Live_Chat";
+}
+
+export type ParsedSendMessageResponse = {
+  messageId: string | null;
+  dateAdded: string | null;
+};
+
+export function parseSendMessageResponse(
+  status: number,
+  body: Record<string, unknown> | string | undefined,
+): ParsedSendMessageResponse {
+  if (!body || typeof body !== "object") {
+    console.warn(`[highlevel] send response (HTTP ${status}) non-object body:`, body);
+    return { messageId: null, dateAdded: null };
+  }
+  const messageId =
+    typeof body.messageId === "string"
+      ? body.messageId
+      : typeof body.id === "string"
+        ? body.id
+        : null;
+  const dateAdded =
+    typeof body.dateAdded === "string"
+      ? body.dateAdded
+      : typeof body.createdAt === "string"
+        ? body.createdAt
+        : null;
+  if (!messageId) {
+    console.warn(`[highlevel] send response (HTTP ${status}) missing messageId keys=${Object.keys(body).join(",")}`, body);
+  }
+  return { messageId, dateAdded };
+}
+
+function parseMessageList(data: unknown): Array<{
+  id: string;
+  body?: string;
+  direction?: string;
+  dateAdded?: string;
+  messageType?: string;
+}> {
   if (!data || typeof data !== "object") return [];
   const root = data as Record<string, unknown>;
-  if (Array.isArray(root)) return root as Array<{ id: string; body?: string; direction?: string; dateAdded?: string }>;
+  if (Array.isArray(root)) {
+    return root as Array<{
+      id: string;
+      body?: string;
+      direction?: string;
+      dateAdded?: string;
+      messageType?: string;
+    }>;
+  }
   const nested = root.messages as Record<string, unknown> | undefined;
   if (nested && Array.isArray(nested.messages)) {
-    return nested.messages as Array<{ id: string; body?: string; direction?: string; dateAdded?: string }>;
+    return nested.messages as Array<{
+      id: string;
+      body?: string;
+      direction?: string;
+      dateAdded?: string;
+      messageType?: string;
+    }>;
   }
   if (Array.isArray(root.messages)) {
-    return root.messages as Array<{ id: string; body?: string; direction?: string; dateAdded?: string }>;
+    return root.messages as Array<{
+      id: string;
+      body?: string;
+      direction?: string;
+      dateAdded?: string;
+      messageType?: string;
+    }>;
   }
   return [];
 }
@@ -138,10 +216,11 @@ export async function getConversationMessages(locationId: string, conversationId
   const messages: ChatHistoryMessage[] = raw
     .filter((m) => m.id && typeof m.body === "string" && m.body.length > 0)
     .map((m) => {
-      const role: ChatHistoryMessage["role"] = m.direction === "inbound" ? "user" : "agent";
+      const sender: ChatHistoryMessage["sender"] = m.direction === "inbound" ? "customer" : "agent";
       return {
         id: m.id,
-        role,
+        sender,
+        channel: mapMessageTypeToChannel(m.messageType),
         body: m.body as string,
         dateAdded: m.dateAdded ?? new Date().toISOString(),
       };

@@ -1,0 +1,124 @@
+import { desc, eq, sql } from "drizzle-orm";
+
+import { getDb } from "@/lib/db/client";
+import { agentRuns, conversations, messages } from "@/lib/db/schema";
+import type { AgentRunStatus } from "@/lib/db/schema";
+
+export type ConversationListItem = {
+  id: string;
+  locationId: string;
+  contactId: string;
+  contactName: string | null;
+  contactEmail: string | null;
+  lastMessageAt: string;
+  lastMessagePreview: string | null;
+  latestRunStatus: AgentRunStatus | null;
+  latestRunCreatedAt: string | null;
+};
+
+export async function upsertConversation(input: {
+  id: string;
+  locationId: string;
+  contactId: string;
+  lastMessageAt: Date;
+}) {
+  const db = getDb();
+  await db
+    .insert(conversations)
+    .values({
+      id: input.id,
+      locationId: input.locationId,
+      contactId: input.contactId,
+      lastMessageAt: input.lastMessageAt,
+      updatedAt: new Date(),
+    })
+    .onConflictDoUpdate({
+      target: conversations.id,
+      set: {
+        lastMessageAt: sql`greatest(${conversations.lastMessageAt}, excluded.last_message_at)`,
+        updatedAt: new Date(),
+      },
+    });
+}
+
+export async function setContactDetails(
+  conversationId: string,
+  details: { contactName: string | null; contactEmail: string | null; contactPhone: string | null },
+) {
+  await getDb()
+    .update(conversations)
+    .set({
+      contactName: details.contactName,
+      contactEmail: details.contactEmail,
+      contactPhone: details.contactPhone,
+      updatedAt: new Date(),
+    })
+    .where(eq(conversations.id, conversationId));
+}
+
+export async function markBackfilled(conversationId: string) {
+  await getDb()
+    .update(conversations)
+    .set({ backfilledAt: new Date(), updatedAt: new Date() })
+    .where(eq(conversations.id, conversationId));
+}
+
+export async function getConversation(conversationId: string) {
+  const [row] = await getDb().select().from(conversations).where(eq(conversations.id, conversationId)).limit(1);
+  return row ?? null;
+}
+
+export async function bumpLastMessageAt(conversationId: string, at: Date) {
+  await getDb()
+    .update(conversations)
+    .set({
+      lastMessageAt: sql`greatest(${conversations.lastMessageAt}, ${at})`,
+      updatedAt: new Date(),
+    })
+    .where(eq(conversations.id, conversationId));
+}
+
+export async function listConversations(limit = 50): Promise<ConversationListItem[]> {
+  const db = getDb();
+  const rows = await db
+    .select()
+    .from(conversations)
+    .orderBy(desc(conversations.lastMessageAt))
+    .limit(limit);
+
+  const items: ConversationListItem[] = [];
+  for (const conv of rows) {
+    const [lastMsg] = await db
+      .select({ body: messages.body })
+      .from(messages)
+      .where(eq(messages.conversationId, conv.id))
+      .orderBy(desc(messages.dateAdded), desc(messages.id))
+      .limit(1);
+
+    const [lastRun] = await db
+      .select({ status: agentRuns.status, createdAt: agentRuns.createdAt })
+      .from(agentRuns)
+      .where(eq(agentRuns.conversationId, conv.id))
+      .orderBy(desc(agentRuns.createdAt))
+      .limit(1);
+
+    items.push({
+      id: conv.id,
+      locationId: conv.locationId,
+      contactId: conv.contactId,
+      contactName: conv.contactName,
+      contactEmail: conv.contactEmail,
+      lastMessageAt: conv.lastMessageAt.toISOString(),
+      lastMessagePreview: lastMsg?.body?.slice(0, 120) ?? null,
+      latestRunStatus: (lastRun?.status as AgentRunStatus | undefined) ?? null,
+      latestRunCreatedAt: lastRun?.createdAt?.toISOString() ?? null,
+    });
+  }
+  return items;
+}
+
+export async function getConversationWithContext(conversationId: string) {
+  const conv = await getConversation(conversationId);
+  if (!conv) return null;
+  return conv;
+}
