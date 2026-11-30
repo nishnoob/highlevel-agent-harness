@@ -20,7 +20,7 @@ import { streamAgentTurn } from "@/lib/llm/runner";
 import { ensureSkillsRegistered, resolveForTurn } from "@/lib/skills";
 import type { HandoverIntent } from "@/lib/skills/types";
 import { assembleTurnContext } from "@/lib/memory/assembler";
-import { withAgentTurnTrace } from "@/lib/observability";
+import { withAgentTurnTrace, type WebhookInboundTrace } from "@/lib/observability";
 import { log } from "@/lib/logger";
 import { withSpan } from "@/lib/observability/with-span";
 import type { NormalizedTokenUsage, TurnTrigger } from "@/lib/memory/types";
@@ -59,10 +59,12 @@ export type RunAgentTurnParams = {
   replyType: ConversationMessageType;
   config: AgentHarnessConfig;
   abortSignal?: AbortSignal;
+  /** Root `webhook.inbound` trace started by the webhook handler; the turn nests under it. */
+  inbound?: WebhookInboundTrace;
 };
 
 export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
-  const { locationId, contactId, conversationId, trigger, replyType, config, abortSignal } = params;
+  const { locationId, contactId, conversationId, trigger, replyType, config, abortSignal, inbound } = params;
   const startedAt = Date.now();
 
   let runId: string | null = null;
@@ -89,6 +91,7 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
         triggerMessageId: trigger.id,
         windowVersion: WINDOW_VERSION,
         triggerText: trigger.body,
+        inbound,
       },
       async (trace) => {
         const activeRunId = runId as string;

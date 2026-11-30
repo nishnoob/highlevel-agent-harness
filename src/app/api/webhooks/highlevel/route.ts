@@ -8,6 +8,7 @@ import { resolveConversationId, runAgentTurn } from "@/lib/harness/run-turn";
 import { type ConversationMessageType } from "@/lib/highlevel";
 import { releaseWebhookEvent } from "@/lib/db/webhooks";
 import { log } from "@/lib/logger";
+import { startWebhookInboundTrace, type WebhookInboundTrace } from "@/lib/observability";
 import { verifyWebhookSignature } from "@/lib/verify";
 
 const CHANNEL_MAP: Record<string, ConversationMessageType> = {
@@ -32,7 +33,36 @@ function replyTypeFor(payload: Record<string, unknown>): ConversationMessageType
   return CHANNEL_MAP[key];
 }
 
+async function responseBody(res: Response): Promise<unknown> {
+  return res
+    .clone()
+    .json()
+    .catch(() => null);
+}
+
 export async function POST(req: Request) {
+  // Root of the trace: starts at webhook receipt and ends when the turn it schedules finishes
+  // (or immediately, if the request is ignored / deduped / rejected).
+  const inbound = await startWebhookInboundTrace({ receivedAt: Date.now() });
+  try {
+    const response = await handleInboundWebhook(req, inbound);
+    if (!inbound.isScheduled()) {
+      inbound.end({
+        output: await responseBody(response),
+        metadata: { http_status: response.status },
+      });
+    }
+    return response;
+  } catch (err) {
+    inbound.end({
+      level: "ERROR",
+      statusMessage: err instanceof Error ? err.message : String(err),
+    });
+    throw err;
+  }
+}
+
+async function handleInboundWebhook(req: Request, inbound: WebhookInboundTrace): Promise<Response> {
   const rawBody = await req.text();
 
   if (process.env.SKIP_WEBHOOK_VERIFY === "true") {
@@ -129,28 +159,46 @@ export async function POST(req: Request) {
     body: trimmedBody,
   });
 
-  after(async () => {
-    const config = await getAgentConfig();
-    const turn = beginContactTurn(contactId, resolvedMessageId);
+  inbound.update({
+    input: trimmedBody,
+    metadata: {
+      channel: replyType,
+      contact_id: contactId,
+      location_id: locationId,
+      conversation_id: resolvedConvId,
+      message_id: resolvedMessageId,
+    },
+  });
+  inbound.markScheduled();
 
+  after(async () => {
     try {
-      await runAgentTurn({
-        locationId,
-        contactId,
-        conversationId: resolvedConvId,
-        trigger: {
-          id: resolvedMessageId,
-          body: trimmedBody,
-          dateAdded,
-        },
-        replyType,
-        config,
-        abortSignal: turn.signal,
-      });
-    } catch (err) {
-      log.error("webhook", "unexpected turn error after response", { err });
+      const config = await getAgentConfig();
+      const turn = beginContactTurn(contactId, resolvedMessageId);
+
+      try {
+        await runAgentTurn({
+          locationId,
+          contactId,
+          conversationId: resolvedConvId,
+          trigger: {
+            id: resolvedMessageId,
+            body: trimmedBody,
+            dateAdded,
+          },
+          replyType,
+          config,
+          abortSignal: turn.signal,
+          inbound,
+        });
+      } catch (err) {
+        log.error("webhook", "unexpected turn error after response", { err });
+      } finally {
+        turn.release();
+      }
     } finally {
-      turn.release();
+      // No-op if the turn already ended the root; covers failures before the turn started.
+      inbound.end();
     }
   });
 

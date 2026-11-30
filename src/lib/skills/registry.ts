@@ -2,7 +2,6 @@ import { streamText, type ModelMessage, type Tool } from "ai";
 
 import { getAllToolSettings, listSkillsFromDb } from "@/lib/db/skills";
 import { log } from "@/lib/logger";
-import { withSpan } from "@/lib/observability/with-span";
 import { ensureToolsRegistered } from "@/lib/skills";
 import { getSettingsKeyForTool, getTool } from "@/lib/skills/tool-registry";
 import type { TurnContext } from "@/lib/skills/types";
@@ -47,16 +46,6 @@ function resolveSkillToolNames(rawTools: string[]): string[] {
   return out;
 }
 
-function safeInputSummary(input: unknown): Record<string, unknown> {
-  if (input === null || input === undefined) {
-    return { input_type: typeof input };
-  }
-  if (typeof input === "object" && !Array.isArray(input)) {
-    return { input_keys: Object.keys(input as Record<string, unknown>).sort() };
-  }
-  return { input_type: typeof input };
-}
-
 function isErrorResult(result: unknown): boolean {
   return (
     typeof result === "object" &&
@@ -67,29 +56,24 @@ function isErrorResult(result: unknown): boolean {
 }
 
 function wrapToolExecute(def: NonNullable<ReturnType<typeof getTool>>, turn: TurnContext) {
+  // No span here: the AI SDK telemetry integration already emits a `TOOL <name>` observation around
+  // execute(), so wrapping it again would nest a duplicate TOOL span under it in Langfuse.
   return async (input: unknown, options: { context: unknown }) => {
-    return withSpan(
-      `tool.${def.name}`,
-      { tool_name: def.name, ...safeInputSummary(input) },
-      async () => {
-        const startedAt = Date.now();
-        try {
-          const result = await def.execute(input, { context: options.context, turn });
-          const ms = Date.now() - startedAt;
-          if (isErrorResult(result)) {
-            log.warn("tool", "called (returned error)", { name: def.name, ms, turn: turn.runId });
-          } else {
-            log.info("tool", "called", { name: def.name, outcome: "ok", ms, turn: turn.runId });
-          }
-          return result;
-        } catch (err) {
-          const message = err instanceof Error ? err.message : String(err);
-          log.error("tool", "called (threw)", { name: def.name, message, ms: Date.now() - startedAt });
-          return { status: "error", message };
-        }
-      },
-      (result) => ({ outcome: isErrorResult(result) ? "error" : "ok" }),
-    );
+    const startedAt = Date.now();
+    try {
+      const result = await def.execute(input, { context: options.context, turn });
+      const ms = Date.now() - startedAt;
+      if (isErrorResult(result)) {
+        log.warn("tool", "called (returned error)", { name: def.name, ms, turn: turn.runId });
+      } else {
+        log.info("tool", "called", { name: def.name, outcome: "ok", ms, turn: turn.runId });
+      }
+      return result;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      log.error("tool", "called (threw)", { name: def.name, message, ms: Date.now() - startedAt });
+      return { status: "error", message };
+    }
   };
 }
 

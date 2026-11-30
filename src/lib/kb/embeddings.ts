@@ -1,4 +1,5 @@
 import { KB_EMBEDDING_MODEL } from "@/lib/kb/constants";
+import { withSpan } from "@/lib/observability/with-span";
 
 const OPENROUTER_EMBEDDINGS_URL = "https://openrouter.ai/api/v1/embeddings";
 const MAX_BATCH = 48;
@@ -19,9 +20,15 @@ function sleep(ms: number): Promise<void> {
 type EmbeddingResponse = {
   data?: Array<{ embedding: number[]; index: number }>;
   error?: { message?: string };
+  usage?: { prompt_tokens?: number; total_tokens?: number };
 };
 
-async function requestEmbeddingsBatch(input: string[]): Promise<number[][]> {
+type EmbeddingBatchResult = {
+  embeddings: number[][];
+  usage?: { prompt_tokens?: number; total_tokens?: number };
+};
+
+async function requestEmbeddingsBatchDetailed(input: string[]): Promise<EmbeddingBatchResult> {
   const apiKey = requireApiKey();
   let lastError: Error | null = null;
 
@@ -58,10 +65,18 @@ async function requestEmbeddingsBatch(input: string[]): Promise<number[][]> {
     }
 
     const ordered = [...rows].sort((a, b) => a.index - b.index);
-    return ordered.map((row) => row.embedding);
+    return {
+      embeddings: ordered.map((row) => row.embedding),
+      usage: json.usage,
+    };
   }
 
   throw lastError ?? new Error("embeddings request failed after retries");
+}
+
+async function requestEmbeddingsBatch(input: string[]): Promise<number[][]> {
+  const { embeddings } = await requestEmbeddingsBatchDetailed(input);
+  return embeddings;
 }
 
 export async function embedTexts(texts: string[]): Promise<number[][]> {
@@ -77,9 +92,32 @@ export async function embedTexts(texts: string[]): Promise<number[][]> {
 }
 
 export async function embedQuery(text: string): Promise<number[]> {
-  const [vec] = await embedTexts([text]);
-  if (!vec) {
-    throw new Error("embedQuery returned no vector");
-  }
-  return vec;
+  return withSpan(
+    "rag.embed_query",
+    {},
+    async () => {
+      const { embeddings, usage } = await requestEmbeddingsBatchDetailed([text]);
+      const vec = embeddings[0];
+      if (!vec) {
+        throw new Error("embedQuery returned no vector");
+      }
+      return { vec, usage };
+    },
+    ({ vec, usage }) => {
+      const usageDetails: Record<string, number> | undefined = usage
+        ? {
+            input: usage.prompt_tokens ?? usage.total_tokens ?? 0,
+          }
+        : undefined;
+      return {
+        output: { dimensions: vec.length },
+        ...(usageDetails ? { usageDetails } : {}),
+      };
+    },
+    {
+      asType: "embedding",
+      model: KB_EMBEDDING_MODEL,
+      input: text,
+    },
+  ).then(({ vec }) => vec);
 }

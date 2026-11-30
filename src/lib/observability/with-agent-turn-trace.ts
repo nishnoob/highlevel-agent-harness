@@ -1,6 +1,7 @@
 import { log } from "@/lib/logger";
 import { isLangfuseObservabilityEnabled } from "@/lib/observability/config";
 import { flushLangfuseSpans } from "@/lib/observability/processor-ref";
+import type { WebhookInboundTrace } from "@/lib/observability/webhook-inbound-trace";
 
 export type AgentTurnTraceHandle = {
   traceId: string | null;
@@ -16,6 +17,8 @@ export type WithAgentTurnTraceParams = {
   triggerMessageId: string;
   windowVersion: number;
   triggerText: string;
+  /** Root `webhook.inbound` observation. When present, `agent.turn` nests under it and the root ends with the turn. */
+  inbound?: WebhookInboundTrace;
 };
 
 const noopHandle: AgentTurnTraceHandle = {
@@ -28,7 +31,10 @@ export async function withAgentTurnTrace<T>(
   params: WithAgentTurnTraceParams,
   fn: (handle: AgentTurnTraceHandle) => Promise<T>,
 ): Promise<T> {
+  const inbound = params.inbound;
+
   if (!isLangfuseObservabilityEnabled()) {
+    inbound?.end();
     return fn(noopHandle);
   }
 
@@ -41,6 +47,7 @@ export async function withAgentTurnTrace<T>(
     ({ context, ROOT_CONTEXT } = await import("@opentelemetry/api"));
   } catch (err) {
     log.warn("observability", "Langfuse tracing unavailable", { err });
+    inbound?.end();
     return fn(noopHandle);
   }
 
@@ -49,20 +56,36 @@ export async function withAgentTurnTrace<T>(
 
   handle.setOutput = (text) => {
     rootObservation?.update({ output: text });
+    inbound?.update({ output: text });
   };
   handle.markError = (errorCode) => {
-    rootObservation?.update({
+    const errorAttrs = {
       level: "ERROR",
       statusMessage: errorCode,
       metadata: { error_code: errorCode },
-    });
+    };
+    rootObservation?.update(errorAttrs);
+    inbound?.update(errorAttrs);
   };
 
+  inbound?.setSessionId(params.conversationId);
+  inbound?.update({
+    input: params.triggerText,
+    metadata: {
+      agent_run_id: params.agentRunId,
+      conversation_id: params.conversationId,
+      contact_id: params.contactId,
+      location_id: params.locationId,
+      trigger_message_id: params.triggerMessageId,
+    },
+  });
+
   try {
-    // Detach from any inbound HTTP request context (e.g. an unsampled webhook
-    // `traceparent` inherited by Next.js `after()`) so every agent turn starts
-    // its own fresh, sampled root trace in Langfuse.
-    return (await context.with(ROOT_CONTEXT, () =>
+    // Without an inbound root, detach from any inbound HTTP request context (e.g. an unsampled
+    // webhook `traceparent` inherited by Next.js `after()`) so the turn starts its own fresh,
+    // sampled root trace. With an inbound root, nest under it so the trace starts at webhook receipt.
+    const parentContext = inbound?.parentContext ?? ROOT_CONTEXT;
+    return (await context.with(parentContext, () =>
       startActiveObservation(
         "agent.turn",
         async (observation) => {
@@ -87,6 +110,7 @@ export async function withAgentTurnTrace<T>(
       ),
     )) as T;
   } finally {
+    inbound?.end();
     await flushLangfuseSpans();
   }
 }

@@ -44,6 +44,24 @@ function hitToCandidate(hit: KbSearchHit) {
   };
 }
 
+function ragResultToObservationOutput(result: KnowledgeBaseSearchResult) {
+  if (result.status === "ok") {
+    const scores = result.results.map((r) => r.score);
+    return {
+      status: result.status,
+      documents: result.results,
+      scores,
+    };
+  }
+  const scores = result.candidates.map((c) => c.score);
+  return {
+    status: result.status,
+    threshold: result.threshold,
+    candidates: result.candidates,
+    scores,
+  };
+}
+
 export async function searchKnowledgeBase(params: {
   query: string;
   topK?: number;
@@ -55,7 +73,7 @@ export async function searchKnowledgeBase(params: {
 
   return withSpan(
     "rag.retrieve",
-    { query, top_k: topK, rag_threshold: threshold },
+    { similarity: "cosine" },
     async () => {
       const queryEmbedding = await embedQuery(query);
       const hits = await searchKbChunksByVector({ queryEmbedding, topK: Math.max(topK, 8) });
@@ -82,12 +100,24 @@ export async function searchKnowledgeBase(params: {
         })),
       };
     },
-    (result) => ({
-      rag_status: result.status,
-      result_count: result.status === "ok" ? result.results.length : 0,
-      top_scores: (result.status === "ok" ? result.results : result.candidates)
+    (result) => {
+      const scores = (result.status === "ok" ? result.results : result.candidates)
         .slice(0, 5)
-        .map((c) => c.score),
-    }),
+        .map((c) => c.score);
+      return {
+        output: ragResultToObservationOutput(result),
+        metadata: {
+          rag_status: result.status,
+          result_count: result.status === "ok" ? result.results.length : 0,
+          candidate_count:
+            result.status === "ok" ? result.results.length : result.candidates.length,
+          top_scores: scores,
+        },
+      };
+    },
+    {
+      asType: "retriever",
+      input: { query, topK, ragThreshold: threshold },
+    },
   );
 }
