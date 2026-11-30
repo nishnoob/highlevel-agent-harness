@@ -1,12 +1,24 @@
+"use client";
+
 import Link from "next/link";
 import Script from "next/script";
 import { Code2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { AvailableVehicles } from "@/components/dealership/available-vehicles";
+import { ShowroomSection } from "@/components/dealership/showroom-section";
+import { SiteFooter } from "@/components/dealership/site-footer";
+import { SiteHero } from "@/components/dealership/site-hero";
+import { WhyOpenRoad } from "@/components/dealership/why-open-road";
+import { useChatWidget } from "@/hooks/use-chat-widget";
+import { inventory } from "@/data/inventory";
 
 const widgetId = process.env.NEXT_PUBLIC_HIGHLEVEL_WIDGET_ID;
+const widgetConfigured = Boolean(widgetId);
 
 export default function HomePage() {
+  const { ready, openChat } = useChatWidget(widgetConfigured);
+
   return (
     <>
       {widgetId ? (
@@ -17,15 +29,15 @@ export default function HomePage() {
         />
       ) : null}
 
-      <main className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-50">
-        <header className="border-b border-white/10">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+      <div className="min-h-screen bg-white text-slate-900">
+        <header className="absolute inset-x-0 top-0 z-10 border-b border-white/10 bg-slate-950/40 backdrop-blur-sm">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
             <div>
-              <p className="text-xs font-medium uppercase tracking-widest text-amber-400/90">Open Road Car Rentals</p>
-              <h1 className="text-lg font-semibold tracking-tight">Drive farther. Worry less.</h1>
+              <p className="text-sm font-semibold tracking-tight text-white">{inventory.business}</p>
+              <p className="text-xs text-slate-300">{inventory.location}</p>
             </div>
             <nav>
-              <Button variant="outline" size="sm" className="border-white/20 bg-white/5 gap-2" asChild>
+              <Button variant="outline" size="sm" className="gap-2 border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white" asChild>
                 <Link href="/developers">
                   <Code2 className="size-4" aria-hidden />
                   Control panel
@@ -35,38 +47,14 @@ export default function HomePage() {
           </div>
         </header>
 
-        <div className="mx-auto grid max-w-5xl gap-10 px-6 py-16 md:grid-cols-2 md:items-center">
-          <div className="space-y-6">
-            <h2 className="text-4xl font-semibold leading-tight tracking-tight md:text-5xl">
-              Premium rentals for weekend getaways and business travel.
-            </h2>
-            <p className="text-lg text-slate-300">
-              Ask about vehicle classes, daily rates, insurance, pickup locations, and availability. Our AI assistant is
-              available 24/7 in the chat widget — look for the bubble in the corner of this page.
-            </p>
-            <ul className="space-y-2 text-sm text-slate-400">
-              <li>Compact, SUV, and luxury tiers</li>
-              <li>Flexible pickup and drop-off</li>
-              <li>Transparent deposits and mileage policy</li>
-            </ul>
-            {!widgetId ? (
-              <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-100">
-                Set <code className="font-mono text-xs">NEXT_PUBLIC_HIGHLEVEL_WIDGET_ID</code> in your env to load the
-                HighLevel chat widget.
-              </p>
-            ) : null}
-          </div>
-
-          <aside className="rounded-2xl border border-white/10 bg-white/5 p-8 shadow-xl backdrop-blur">
-            <p className="text-sm font-medium text-amber-300">Need a quote?</p>
-            <p className="mt-2 text-2xl font-semibold">Start a live chat</p>
-            <p className="mt-3 text-sm text-slate-400">
-              Open the chat widget to talk with our rental assistant. Complete the contact form if prompted so we can follow
-              up on your reservation.
-            </p>
-          </aside>
-        </div>
-      </main>
+        <main>
+          <SiteHero widgetConfigured={widgetConfigured} chatReady={ready} onOpenChat={openChat} />
+          <AvailableVehicles widgetConfigured={widgetConfigured} chatReady={ready} onOpenChat={openChat} />
+          <WhyOpenRoad />
+          <ShowroomSection widgetConfigured={widgetConfigured} chatReady={ready} onOpenChat={openChat} />
+        </main>
+        <SiteFooter />
+      </div>
     </>
   );
 }

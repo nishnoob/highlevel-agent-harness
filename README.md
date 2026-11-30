@@ -1,6 +1,6 @@
 # HighLevel Convo Agent — Embedded Widget + Agent Harness (Phase 1)
 
-**Open Road Car Rentals** storefront at `/` embeds the HighLevel Live Chat widget. **InboundMessage** webhooks trigger an
+**Open Road Dealership** storefront at `/` embeds the HighLevel Live Chat widget. **InboundMessage** webhooks trigger an
 OpenRouter-backed agent reply delivered with `POST /conversations/messages`. OAuth tokens, webhook dedupe, and harness config
 persist in local **Postgres** (`docker-compose` + `pgvector`).
 
@@ -33,14 +33,14 @@ Default URL: `postgresql://convo_agent:convo_agent@localhost:5432/convo_agent` (
 
 1. In HighLevel: **Sites → Chat Widget** — enable the contact form (name, email, phone), save/republish.
 2. Copy the widget ID into `NEXT_PUBLIC_HIGHLEVEL_WIDGET_ID`.
-3. Open [http://localhost:3000/](http://localhost:3000/) and use the chat bubble.
+3. Open [http://localhost:3000/](http://localhost:3000/) — browse inventory and use **Chat with us** or **Enquire about this car** to open the widget (or the corner bubble).
 
-The custom `/chat` UI and SSE streaming were removed in Phase 1. Open **Control panel** on the storefront or go to
-[`/developers`](http://localhost:3000/developers) for the inbox and agent configuration (see below).
+The custom `/chat` UI and SSE streaming were removed in Phase 1. For the inbox and agent configuration, go to
+[`/developers`](http://localhost:3000/developers) (not linked from the public storefront).
 
 ## Control panel (`/developers`)
 
-Use **Control panel** on the storefront, or open [`/developers`](http://localhost:3000/developers) — that path redirects to
+Open [`/developers`](http://localhost:3000/developers) — that path redirects to
 the inbox. The control panel is **dark mode only**; the storefront stays light.
 
 Sidebar: **Inbox**, then **Agent config** → **Model & Prompt** and **Skills**. **Back to storefront** returns to `/`.

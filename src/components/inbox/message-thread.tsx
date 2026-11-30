@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Bot, ExternalLink } from "lucide-react";
 
 import { MessageToolCalls } from "@/components/inbox/tool-calls";
@@ -78,10 +79,16 @@ export function MessageThread(props: {
   messages: ThreadMessage[];
 }) {
   const sessionHref = props.conversationId ? sessionUrl(props.conversationId) : null;
+  const scrollRef = useRef<HTMLDivElement>(null);
   const sorted = [...props.messages].sort(
-    (a, b) => new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime(),
+    (a, b) => new Date(a.dateAdded).getTime() - new Date(b.dateAdded).getTime(),
   );
   const rows = buildMessageRows(sorted);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [props.conversationId]);
 
   const contactBits = [props.contactEmail, props.contactPhone].filter(Boolean);
   const isHandedOver = Boolean(props.handedOverAt);
@@ -120,7 +127,7 @@ export function MessageThread(props: {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-background p-4">
+      <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-background p-4">
         {rows.map((row) => {
           if (row.kind === "divider") {
             return (
