@@ -4,6 +4,12 @@ import { getCalendarFreeSlots } from "@/lib/crm/calendars";
 import { registerTool } from "@/lib/skills/tool-registry";
 import type { ToolDefinition } from "@/lib/skills/types";
 import {
+  buildCalendarToolContext,
+  calendarSettingsDefaults,
+  calendarSettingsSchema,
+  CALENDAR_SETTINGS_KEY,
+} from "@/lib/skills/tools/calendar-tool-settings";
+import {
   filterSlotsByPartOfDay,
   formatSlotsForCustomer,
   mergeSlotsByDate,
@@ -162,6 +168,10 @@ const def: ToolDefinition = {
     "Returns days with IST time labels and exact startTime values to pass to book_appointment (do not show startTime to the customer).",
   inputSchema,
   contextSchema,
+  settingsKey: CALENDAR_SETTINGS_KEY,
+  settingsSchema: calendarSettingsSchema,
+  defaultSettings: calendarSettingsDefaults,
+  buildContext: buildCalendarToolContext,
   execute: async (input, ctx) => execute(inputSchema.parse(input), ctx),
 };
 

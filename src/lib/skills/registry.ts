@@ -1,13 +1,12 @@
 import { streamText, type ModelMessage, type Tool } from "ai";
 
-import { getSkillStates, seedSkillStateIfMissing } from "@/lib/db/skills";
+import { getAllToolSettings, listSkillsFromDb } from "@/lib/db/skills";
 import { log } from "@/lib/logger";
 import { withSpan } from "@/lib/observability/with-span";
-import { getTool } from "@/lib/skills/tool-registry";
-import type { SkillDefinition, TurnContext } from "@/lib/skills/types";
+import { ensureToolsRegistered } from "@/lib/skills";
+import { getSettingsKeyForTool, getTool } from "@/lib/skills/tool-registry";
+import type { TurnContext } from "@/lib/skills/types";
 import { toolDefinitionToAiSdk } from "@/lib/skills/types";
-
-const skillsById = new Map<string, SkillDefinition>();
 
 export type ResolvedSkillForTurn = {
   tools: Record<string, Tool>;
@@ -17,62 +16,30 @@ export type ResolvedSkillForTurn = {
   prepareStep: NonNullable<Parameters<typeof streamText>[0]["prepareStep"]>;
 };
 
-export type SkillListEntry = {
-  id: string;
-  name: string;
-  defaultEnabled: boolean;
-  defaultSettings: Record<string, unknown>;
-};
-
-type EnabledSkillForTurn = {
-  skill: SkillDefinition;
-  settings: Record<string, unknown>;
-  summary: string;
-  instructions: string;
-  toolNames: string[];
-};
-
-export function registerSkill(def: SkillDefinition): void {
-  if (skillsById.has(def.id)) {
-    throw new Error(`[skills] duplicate skill id: ${def.id}`);
-  }
-  skillsById.set(def.id, def);
-}
-
-export function getSkillById(id: string): SkillDefinition | undefined {
-  return skillsById.get(id);
-}
-
-export function listSkills(): SkillListEntry[] {
-  return [...skillsById.values()].map((skill) => ({
-    id: skill.id,
-    name: skill.name,
-    defaultEnabled: skill.defaultEnabled,
-    defaultSettings: skill.defaultSettings,
-  }));
-}
-
-function resolveSkillSettings(
-  skill: SkillDefinition,
+function resolveToolSettings(
+  def: NonNullable<ReturnType<typeof getTool>>,
   stored: Record<string, unknown> | undefined,
 ): Record<string, unknown> {
-  const merged = { ...skill.defaultSettings, ...stored };
-  const parsed = skill.settingsSchema.safeParse(merged);
+  if (!def.settingsSchema) {
+    return {};
+  }
+  const merged = { ...(def.defaultSettings ?? {}), ...stored };
+  const parsed = def.settingsSchema.safeParse(merged);
   if (parsed.success) {
     return parsed.data as Record<string, unknown>;
   }
-  log.warn("skills", "invalid settings for skill, using defaults", {
-    skillId: skill.id,
+  log.warn("skills", "invalid tool settings, using defaults", {
+    tool: def.name,
     error: parsed.error.message,
   });
-  return { ...skill.defaultSettings };
+  return { ...(def.defaultSettings ?? {}) };
 }
 
-function resolveSkillToolNames(skillId: string, rawTools: string[]): string[] {
+function resolveSkillToolNames(rawTools: string[]): string[] {
   const out: string[] = [];
   for (const name of rawTools) {
     if (!getTool(name)) {
-      log.warn("skills", "skill references unknown tool, skipping", { skillId, tool: name });
+      log.warn("skills", "skill references unknown tool, skipping", { tool: name });
       continue;
     }
     out.push(name);
@@ -198,37 +165,12 @@ function buildPrepareStep(baseActiveTools: string[]): ResolvedSkillForTurn["prep
 }
 
 export async function resolveForTurn(turn: TurnContext): Promise<ResolvedSkillForTurn> {
-  const definitions = [...skillsById.values()];
+  ensureToolsRegistered();
 
-  await Promise.all(
-    definitions.map((skill) =>
-      seedSkillStateIfMissing(skill.id, {
-        enabled: skill.defaultEnabled,
-        settings: skill.defaultSettings,
-      }),
-    ),
-  );
+  const skillRows = await listSkillsFromDb();
+  const toolSettingsStore = await getAllToolSettings();
 
-  const states = await getSkillStates();
-
-  const enabledSkills: EnabledSkillForTurn[] = [];
-
-  for (const skill of definitions) {
-    const state = states[skill.id];
-    const enabled = state?.enabled ?? skill.defaultEnabled;
-    if (!enabled) continue;
-
-    const settings = resolveSkillSettings(skill, state?.settings);
-    const summary = state?.summary ?? "";
-    const instructions = state?.instructions ?? "";
-    const toolNames = resolveSkillToolNames(skill.id, state?.tools ?? []);
-
-    if (!instructions.trim()) {
-      log.warn("skills", "enabled skill has empty instructions in database", { skillId: skill.id });
-    }
-
-    enabledSkills.push({ skill, settings, summary, instructions, toolNames });
-  }
+  const enabledSkills = skillRows.filter((row) => row.enabled);
 
   const noopPrepareStep = buildPrepareStep([]);
 
@@ -243,9 +185,8 @@ export async function resolveForTurn(turn: TurnContext): Promise<ResolvedSkillFo
   }
 
   const allToolNames = new Set<string>();
-
-  for (const entry of enabledSkills) {
-    for (const name of entry.toolNames) {
+  for (const skill of enabledSkills) {
+    for (const name of resolveSkillToolNames(skill.tools)) {
       allToolNames.add(name);
     }
   }
@@ -253,20 +194,25 @@ export async function resolveForTurn(turn: TurnContext): Promise<ResolvedSkillFo
   const toolsContext: Record<string, unknown> = {};
 
   for (const toolName of allToolNames) {
-    let merged: Record<string, unknown> = {};
-    for (const { skill, settings, toolNames } of enabledSkills) {
-      if (!toolNames.includes(toolName)) continue;
-      const fragment = await skill.buildToolContext(toolName, settings, turn);
-      merged = { ...merged, ...fragment };
-    }
-    if (Object.keys(merged).length > 0) {
-      toolsContext[toolName] = merged;
-    }
+    const def = getTool(toolName);
+    if (!def?.buildContext) continue;
+
+    const settingsKey = getSettingsKeyForTool(toolName);
+    const stored = settingsKey ? toolSettingsStore[settingsKey] : undefined;
+    const settings = def.settingsSchema ? resolveToolSettings(def, stored) : {};
+    toolsContext[toolName] = await def.buildContext(settings, turn, toolName);
   }
 
   const instructionParts = enabledSkills
-    .map((e) => e.instructions.trim())
+    .map((s) => s.instructions.trim())
     .filter((t) => t.length > 0);
+
+  for (const skill of enabledSkills) {
+    if (!skill.instructions.trim() && skill.tools.length > 0) {
+      log.warn("skills", "enabled skill has empty instructions in database", { skillId: skill.id });
+    }
+  }
+
   const instructions = instructionParts.join("\n\n");
   const initialActiveTools = [...allToolNames].sort();
 

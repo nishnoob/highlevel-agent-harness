@@ -78,6 +78,13 @@
       "when": 1796040000000,
       "tag": "0010_appointment_slot_format",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796041000000,
+      "tag": "0011_extensible_skills_tool_settings",
+      "breakpoints": true
     }
   ]
 }

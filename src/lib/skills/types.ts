@@ -36,18 +36,14 @@ export type ToolDefinition = {
   requires?: string[];
   /** When true, no further tools are offered after this tool runs successfully in the same turn. */
   terminal?: boolean;
-};
-
-export type SkillDefinition = {
-  id: string;
-  name: string;
-  settingsSchema: z.ZodType;
-  defaultSettings: Record<string, unknown>;
-  defaultEnabled: boolean;
-  buildToolContext: (
-    toolName: string,
+  /** Shared settings row key; defaults to tool name. */
+  settingsKey?: string;
+  settingsSchema?: z.ZodType;
+  defaultSettings?: Record<string, unknown>;
+  buildContext?: (
     settings: Record<string, unknown>,
     turn: TurnContext,
+    toolName: string,
   ) => Record<string, unknown> | Promise<Record<string, unknown>>;
 };
 

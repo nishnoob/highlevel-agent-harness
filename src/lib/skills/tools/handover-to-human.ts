@@ -5,7 +5,42 @@ import { addContactTags, updateContact } from "@/lib/crm/contacts";
 import { listLocationUsers } from "@/lib/crm/users";
 import { log } from "@/lib/logger";
 import { registerTool } from "@/lib/skills/tool-registry";
-import type { ToolDefinition, ToolExecuteContext } from "@/lib/skills/types";
+import type { ToolDefinition, ToolExecuteContext, TurnContext } from "@/lib/skills/types";
+
+const handoverSettingsSchema = z.object({
+  tag: z
+    .string()
+    .trim()
+    .default("human-handover")
+    .describe("Tag added to the HighLevel contact on handover (leave blank to skip)."),
+  assignedUserId: z
+    .string()
+    .default("")
+    .meta({ ui: "user" })
+    .describe("Default HighLevel team member assigned as contact owner on handover."),
+  fallbackFinalMessage: z
+    .string()
+    .trim()
+    .min(1)
+    .max(500)
+    .default(
+      "I'm connecting you with a team member who can help from here. Someone from our team will follow up with you shortly.",
+    )
+    .describe("Fallback closing message sent if the model fails to generate one after triggering handover."),
+});
+
+const handoverSettingsDefaults = handoverSettingsSchema.parse({}) as Record<string, unknown>;
+
+function buildHandoverContext(settings: Record<string, unknown>, turn: TurnContext): Record<string, unknown> {
+  const parsed = handoverSettingsSchema.parse({ ...handoverSettingsDefaults, ...settings });
+  return {
+    locationId: turn.locationId,
+    contactId: turn.contactId,
+    tag: parsed.tag,
+    assignedUserId: parsed.assignedUserId,
+    fallbackFinalMessage: parsed.fallbackFinalMessage,
+  };
+}
 
 const inputSchema = z.object({
   reason: z.enum(HANDOVER_REASONS),
@@ -86,6 +121,9 @@ const def: ToolDefinition = {
     "Transfer the conversation to a human: tag the contact, assign the configured owner, and end bot handling for this chat. Call when the customer asks for a person, is frustrated, or needs help outside your scope.",
   inputSchema,
   contextSchema,
+  settingsSchema: handoverSettingsSchema,
+  defaultSettings: handoverSettingsDefaults,
+  buildContext: buildHandoverContext,
   execute: (input, ctx) => execute(inputSchema.parse(input), ctx),
 };
 

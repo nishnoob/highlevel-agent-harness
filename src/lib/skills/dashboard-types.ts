@@ -14,29 +14,46 @@ export type SettingsField = {
   optional?: boolean;
 };
 
+export type ToolSettingsGroup = {
+  key: string;
+  toolNames: string[];
+  fields: SettingsField[];
+  values: Record<string, unknown>;
+};
+
 export type SkillDashboardItem = {
   id: string;
   name: string;
   enabled: boolean;
-  settings: Record<string, unknown>;
-  settingsFields: SettingsField[];
-  summary: string;
+  isBuiltin: boolean;
   instructions: string;
   tools: string[];
   availableTools: Array<{ name: string; description: string }>;
 };
 
-export const skillTextFormSchema = z.object({
-  summary: z.string().trim().min(1, "Summary is required").max(200, "Max 200 characters"),
+const toolSettingsShape = z.record(z.string(), z.record(z.string(), z.unknown()));
+
+export const skillFormSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(120, "Max 120 characters").optional(),
   instructions: z
     .string()
     .trim()
     .min(1, "Instructions are required")
     .max(8000, "Max 8000 characters"),
   tools: z.array(z.string()),
+  toolSettings: toolSettingsShape,
 });
 
-export type SkillTextFormValues = z.infer<typeof skillTextFormSchema>;
+export type SkillFormValues = z.infer<typeof skillFormSchema>;
+
+export const createSkillFormSchema = skillFormSchema.extend({
+  name: z.string().trim().min(1, "Name is required").max(120, "Max 120 characters"),
+});
+
+export type CreateSkillFormValues = z.infer<typeof createSkillFormSchema>;
+
+/** @deprecated use SkillFormValues */
+export type SkillTextFormValues = SkillFormValues;
 
 export function buildSettingsFormSchema(fields: SettingsField[]) {
   const shape: Record<string, z.ZodType> = {};
@@ -76,4 +93,24 @@ export function buildSettingsFormSchema(fields: SettingsField[]) {
   }
 
   return z.object(shape);
+}
+
+export function toolSettingsRecordFromGroups(groups: ToolSettingsGroup[]): Record<string, Record<string, unknown>> {
+  const out: Record<string, Record<string, unknown>> = {};
+  for (const group of groups) {
+    out[group.key] = { ...group.values };
+  }
+  return out;
+}
+
+export function groupKeyForTool(toolName: string, groups: ToolSettingsGroup[]): string | null {
+  for (const group of groups) {
+    if (group.toolNames.includes(toolName)) return group.key;
+  }
+  return null;
+}
+
+export function primaryToolForGroup(group: ToolSettingsGroup, selectedTools: string[]): string | null {
+  const selected = group.toolNames.filter((t) => selectedTools.includes(t)).sort();
+  return selected[0] ?? null;
 }

@@ -10,6 +10,12 @@ import { getContact } from "@/lib/crm/contacts";
 import { registerTool } from "@/lib/skills/tool-registry";
 import type { ToolDefinition } from "@/lib/skills/types";
 import {
+  buildCalendarToolContext,
+  calendarSettingsDefaults,
+  calendarSettingsSchema,
+  CALENDAR_SETTINGS_KEY,
+} from "@/lib/skills/tools/calendar-tool-settings";
+import {
   formatBookedSlot,
   formatSlotsForCustomer,
   type CustomerDaySlots,
@@ -173,6 +179,10 @@ const def: ToolDefinition = {
     "If the exact ISO time is not in the conversation context, call check_calendar_availability again first, then book.",
   inputSchema,
   contextSchema,
+  settingsKey: CALENDAR_SETTINGS_KEY,
+  settingsSchema: calendarSettingsSchema,
+  defaultSettings: calendarSettingsDefaults,
+  buildContext: buildCalendarToolContext,
   execute: async (input, ctx) => execute(inputSchema.parse(input), ctx),
   requires: ["check_calendar_availability"],
 };

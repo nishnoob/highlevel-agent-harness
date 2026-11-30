@@ -2,7 +2,14 @@ import { z } from "zod";
 
 import { getLocationCustomFields, updateContact } from "@/lib/crm/contacts";
 import { registerTool } from "@/lib/skills/tool-registry";
-import type { ToolDefinition } from "@/lib/skills/types";
+import type { ToolDefinition, TurnContext } from "@/lib/skills/types";
+
+function buildContactContext(_settings: Record<string, unknown>, turn: TurnContext): Record<string, unknown> {
+  return {
+    locationId: turn.locationId,
+    contactId: turn.contactId,
+  };
+}
 
 const inputSchema = z
   .object({
@@ -153,6 +160,7 @@ const def: ToolDefinition = {
     "Ask for missing email politely when they want to book and none is on file.",
   inputSchema,
   contextSchema,
+  buildContext: buildContactContext,
   execute: async (input, ctx) => execute(inputSchema.parse(input), ctx),
 };
 

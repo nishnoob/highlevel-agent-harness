@@ -1,51 +1,95 @@
-import { Switch } from "@/components/ui/switch";
-import type { SkillDashboardItem, SkillTextFormValues } from "@/lib/skills/dashboard-types";
+import { useState } from "react";
 
-import { SkillTextForm } from "@/components/config/skill-text-form";
 import {
-  SkillSettingsForm,
-  type SkillCalendarOption,
-  type SkillUserOption,
-} from "@/components/config/skill-settings-form";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { SkillForm } from "@/components/config/skill-form";
+import type { SkillCalendarOption, SkillUserOption } from "@/components/config/tool-settings-fields";
+import { Switch } from "@/components/ui/switch";
+import type { SkillDashboardItem, SkillFormValues, ToolSettingsGroup } from "@/lib/skills/dashboard-types";
 
 type SkillCardProps = {
   skill: SkillDashboardItem;
+  toolSettingsGroups: ToolSettingsGroup[];
   calendars: SkillCalendarOption[];
   calendarsLoadError: string | null;
   users: SkillUserOption[];
   usersLoadError: string | null;
   toggling: boolean;
-  textSaving: boolean;
-  settingsSaving: boolean;
+  saving: boolean;
+  deleting: boolean;
   onEnabledChange: (enabled: boolean) => void;
-  onSaveText: (
-    values: SkillTextFormValues,
-  ) => Promise<{ ok: boolean; fieldErrors?: Record<string, string[]> }>;
-  onSaveSettings: (
-    settings: Record<string, unknown>,
-  ) => Promise<{ ok: boolean; fieldErrors?: Record<string, string[]> }>;
+  onSave: (values: SkillFormValues) => Promise<{ ok: boolean; fieldErrors?: Record<string, string[]> }>;
+  onDelete: () => Promise<{ ok: boolean }>;
 };
 
 export function SkillCard({
   skill,
+  toolSettingsGroups,
   calendars,
   calendarsLoadError,
   users,
   usersLoadError,
   toggling,
-  textSaving,
-  settingsSaving,
+  saving,
+  deleting,
   onEnabledChange,
-  onSaveText,
-  onSaveSettings,
+  onSave,
+  onDelete,
 }: SkillCardProps) {
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  async function confirmDelete() {
+    const result = await onDelete();
+    if (result.ok) {
+      setDeleteOpen(false);
+    }
+  }
+
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="mb-4 flex shrink-0 flex-wrap items-start justify-between gap-4 px-6 pt-6">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold">{skill.name}</h2>
+          {skill.isBuiltin ? (
+            <p className="text-xs text-muted-foreground">Built-in skill</p>
+          ) : (
+            <p className="text-xs text-muted-foreground">Custom skill</p>
+          )}
         </div>
         <div className="flex items-center gap-2">
+          {!skill.isBuiltin ? (
+            <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+              <AlertDialogTrigger asChild>
+                <Button type="button" size="sm" variant="destructive" disabled={deleting}>
+                  Delete
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete this skill?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    &quot;{skill.name}&quot; will be removed. This cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={confirmDelete} disabled={deleting}>
+                    {deleting ? "Deleting…" : "Delete"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          ) : null}
           <span className="text-xs text-muted-foreground">{skill.enabled ? "Enabled" : "Disabled"}</span>
           <Switch
             checked={skill.enabled}
@@ -56,23 +100,18 @@ export function SkillCard({
         </div>
       </div>
 
-      <div className="space-y-2 border-t pt-4">
-        <p className="text-sm font-medium">Skill text</p>
-        <SkillTextForm skill={skill} onSave={onSaveText} disabled={textSaving} />
-      </div>
-
-      <div className="space-y-2 border-t pt-4">
-        <p className="text-sm font-medium">Settings</p>
-        <SkillSettingsForm
-          skill={skill}
-          calendars={calendars}
-          calendarsLoadError={calendarsLoadError}
-          users={users}
-          usersLoadError={usersLoadError}
-          onSave={onSaveSettings}
-          disabled={settingsSaving}
-        />
-      </div>
+      <SkillForm
+        mode="edit"
+        skill={skill}
+        toolSettingsGroups={toolSettingsGroups}
+        availableTools={skill.availableTools}
+        calendars={calendars}
+        calendarsLoadError={calendarsLoadError}
+        users={users}
+        usersLoadError={usersLoadError}
+        disabled={saving}
+        onSave={onSave}
+      />
     </div>
   );
 }

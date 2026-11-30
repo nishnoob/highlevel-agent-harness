@@ -1,11 +1,4 @@
-import { useEffect } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-
-import { Button } from "@/components/ui/button";
 import {
-  Form,
   FormControl,
   FormDescription,
   FormField,
@@ -22,45 +15,25 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import {
-  buildSettingsFormSchema,
-  type SettingsField,
-  type SkillDashboardItem,
-} from "@/lib/skills/dashboard-types";
+import type { SettingsField } from "@/lib/skills/dashboard-types";
+import type { Control, FieldPath } from "react-hook-form";
+import type { SkillFormValues } from "@/lib/skills/dashboard-types";
 
 export type SkillCalendarOption = { id: string; name: string };
 export type SkillUserOption = { id: string; name: string; email: string | null };
 
 const UNASSIGNED_USER_VALUE = "__unassigned__";
 
-type SkillSettingsFormProps = {
-  skill: SkillDashboardItem;
+type ToolSettingsFieldsProps = {
+  control: Control<SkillFormValues>;
+  groupKey: string;
+  fields: SettingsField[];
   calendars: SkillCalendarOption[];
   calendarsLoadError: string | null;
   users: SkillUserOption[];
   usersLoadError: string | null;
-  onSave: (
-    settings: Record<string, unknown>,
-  ) => Promise<{ ok: boolean; fieldErrors?: Record<string, string[]> }>;
   disabled?: boolean;
 };
-
-function defaultValuesFromSkill(skill: SkillDashboardItem): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const field of skill.settingsFields) {
-    const value = skill.settings[field.key];
-    if (value !== undefined) {
-      out[field.key] = value;
-    } else if (field.type === "boolean") {
-      out[field.key] = false;
-    } else if (field.type === "number") {
-      out[field.key] = field.min ?? 0;
-    } else {
-      out[field.key] = "";
-    }
-  }
-  return out;
-}
 
 function formatUserLabel(user: SkillUserOption): string {
   return user.email ? `${user.name} (${user.email})` : user.name;
@@ -73,21 +46,25 @@ function SettingsFieldControl({
   calendarsLoadError,
   users,
   usersLoadError,
+  disabled,
 }: {
   field: SettingsField;
   formField: {
     value: unknown;
     onChange: (v: unknown) => void;
+    disabled?: boolean;
   };
   calendars: SkillCalendarOption[];
   calendarsLoadError: string | null;
   users: SkillUserOption[];
   usersLoadError: string | null;
+  disabled?: boolean;
 }) {
   if (field.type === "boolean") {
     return (
       <Switch
         checked={Boolean(formField.value)}
+        disabled={disabled || formField.disabled}
         onCheckedChange={(checked) => formField.onChange(checked)}
       />
     );
@@ -103,6 +80,7 @@ function SettingsFieldControl({
         <FormControl>
           <Input
             placeholder="Calendar ID"
+            disabled={disabled}
             value={typeof formField.value === "string" ? formField.value : ""}
             onChange={(e) => formField.onChange(e.target.value)}
           />
@@ -113,26 +91,24 @@ function SettingsFieldControl({
 
   if (field.ui === "calendar") {
     return (
-      <div className="space-y-2">
-        <Select
-          value={typeof formField.value === "string" ? formField.value : ""}
-          onValueChange={(val) => formField.onChange(val)}
-          disabled={calendars.length === 0}
-        >
-          <FormControl>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select a calendar" />
-            </SelectTrigger>
-          </FormControl>
-          <SelectContent>
-            {calendars.map((cal) => (
-              <SelectItem key={cal.id} value={cal.id}>
-                {cal.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <Select
+        value={typeof formField.value === "string" ? formField.value : ""}
+        onValueChange={(val) => formField.onChange(val)}
+        disabled={disabled || calendars.length === 0}
+      >
+        <FormControl>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Select a calendar" />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          {calendars.map((cal) => (
+            <SelectItem key={cal.id} value={cal.id}>
+              {cal.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     );
   }
 
@@ -146,6 +122,7 @@ function SettingsFieldControl({
         <FormControl>
           <Input
             placeholder="User ID"
+            disabled={disabled}
             value={typeof formField.value === "string" ? formField.value : ""}
             onChange={(e) => formField.onChange(e.target.value)}
           />
@@ -163,7 +140,7 @@ function SettingsFieldControl({
         onValueChange={(val) => {
           formField.onChange(val === UNASSIGNED_USER_VALUE ? "" : val);
         }}
-        disabled={users.length === 0}
+        disabled={disabled || users.length === 0}
       >
         <FormControl>
           <SelectTrigger className="w-full">
@@ -187,6 +164,7 @@ function SettingsFieldControl({
       <Select
         value={typeof formField.value === "string" ? formField.value : ""}
         onValueChange={(val) => formField.onChange(val)}
+        disabled={disabled}
       >
         <FormControl>
           <SelectTrigger className="w-full">
@@ -210,6 +188,7 @@ function SettingsFieldControl({
         type="number"
         min={field.min}
         max={field.max}
+        disabled={disabled}
         value={typeof formField.value === "number" && !Number.isNaN(formField.value) ? formField.value : ""}
         onChange={(e) => {
           const raw = e.target.value;
@@ -221,6 +200,7 @@ function SettingsFieldControl({
 
   return (
     <Input
+      disabled={disabled}
       value={typeof formField.value === "string" ? formField.value : String(formField.value ?? "")}
       onChange={(e) => formField.onChange(e.target.value)}
       placeholder={field.optional ? "Optional" : undefined}
@@ -228,48 +208,30 @@ function SettingsFieldControl({
   );
 }
 
-function SkillSettingsFormFields({
-  skill,
+export function ToolSettingsFields({
+  control,
+  groupKey,
+  fields,
   calendars,
   calendarsLoadError,
   users,
   usersLoadError,
-  onSave,
   disabled,
-}: SkillSettingsFormProps) {
-  const schema = buildSettingsFormSchema(skill.settingsFields);
-
-  const form = useForm<Record<string, unknown>>({
-    resolver: zodResolver(schema),
-    defaultValues: defaultValuesFromSkill(skill),
-  });
-
-  useEffect(() => {
-    form.reset(defaultValuesFromSkill(skill));
-  }, [skill.id, skill.settings]);
-
-  async function handleSubmit(values: Record<string, unknown>) {
-    const result = await onSave(values);
-    if (!result.ok && result.fieldErrors) {
-      for (const [key, messages] of Object.entries(result.fieldErrors)) {
-        if (messages?.[0]) {
-          form.setError(key, { message: messages[0] });
-        }
-      }
-    }
-  }
+}: ToolSettingsFieldsProps) {
+  if (fields.length === 0) return null;
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-        {skill.settingsFields.map((field) => (
+    <div className="ml-7 space-y-3 border-l pl-4 pt-2">
+      {fields.map((field) => {
+        const name = `toolSettings.${groupKey}.${field.key}` as FieldPath<SkillFormValues>;
+        return (
           <FormField
             key={field.key}
-            control={form.control}
-            name={field.key}
+            control={control}
+            name={name}
             render={({ field: formField }) => (
               <FormItem>
-                <FormLabel>{field.label}</FormLabel>
+                <FormLabel className="text-xs">{field.label}</FormLabel>
                 <FormControl>
                   <SettingsFieldControl
                     field={field}
@@ -278,6 +240,7 @@ function SkillSettingsFormFields({
                     calendarsLoadError={calendarsLoadError}
                     users={users}
                     usersLoadError={usersLoadError}
+                    disabled={disabled}
                   />
                 </FormControl>
                 {field.description ? <FormDescription>{field.description}</FormDescription> : null}
@@ -285,21 +248,8 @@ function SkillSettingsFormFields({
               </FormItem>
             )}
           />
-        ))}
-        <Button type="submit" size="sm" disabled={disabled || form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? "Saving…" : "Save settings"}
-        </Button>
-      </form>
-    </Form>
+        );
+      })}
+    </div>
   );
-}
-
-export function SkillSettingsForm(props: SkillSettingsFormProps) {
-  if (props.skill.settingsFields.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">This skill has no configurable settings.</p>
-    );
-  }
-
-  return <SkillSettingsFormFields {...props} />;
 }

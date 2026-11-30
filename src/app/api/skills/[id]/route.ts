@@ -1,4 +1,4 @@
-import { patchSkillBodySchema, patchSkillDashboardItem } from "@/lib/skills/dashboard-schemas";
+import { patchSkillBodySchema, patchSkillDashboardItem, removeSkillDashboardItem } from "@/lib/skills/dashboard-schemas";
 
 export const dynamic = "force-dynamic";
 
@@ -39,5 +39,17 @@ export async function PATCH(req: Request, context: RouteContext) {
     );
   }
 
-  return Response.json({ skill: result.skill });
+  return Response.json({ skill: result.skill, toolSettingsGroups: result.toolSettingsGroups });
+}
+
+export async function DELETE(_req: Request, context: RouteContext) {
+  const { id } = await context.params;
+  const result = await removeSkillDashboardItem(id);
+  if (!result.ok) {
+    if (result.status === 404) {
+      return Response.json({ error: `Unknown skill: ${id}` }, { status: 404 });
+    }
+    return Response.json({ error: "Built-in skills cannot be deleted" }, { status: 403 });
+  }
+  return Response.json({ ok: true });
 }

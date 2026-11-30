@@ -9,7 +9,10 @@ export type DevelopersShellActive = "inbox" | "config-model" | "config-skills" |
 
 export function DevelopersShell(props: { active: DevelopersShellActive; children: React.ReactNode }) {
   return (
-    <div className="dark flex h-screen w-full bg-background text-foreground" style={{ colorScheme: "dark" }}>
+    <div
+      className="dark fixed inset-0 flex w-full overflow-hidden bg-background text-foreground"
+      style={{ colorScheme: "dark" }}
+    >
       <aside className="flex w-60 shrink-0 flex-col border-r bg-muted/30">
         <div className="border-b p-3">
           <Button variant="ghost" className="w-full justify-start gap-2" asChild>
@@ -70,7 +73,7 @@ export function DevelopersShell(props: { active: DevelopersShellActive; children
           </div>
         </nav>
       </aside>
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-8">{props.children}</div>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-8">{props.children}</div>
       <Toaster position="top-right" theme="dark" className="toaster group dark" />
     </div>
   );

@@ -111,11 +111,17 @@ export const messages = pgTable(
 
 export const skills = pgTable("skills", {
   id: text("id").primaryKey(),
+  name: text("name").notNull(),
   enabled: boolean("enabled").notNull().default(true),
-  settings: jsonb("settings").$type<Record<string, unknown>>().notNull().default({}),
-  summary: text("summary").notNull().default(""),
+  isBuiltin: boolean("is_builtin").notNull().default(false),
   instructions: text("instructions").notNull().default(""),
   tools: jsonb("tools").$type<string[]>().notNull().default([]),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const toolSettings = pgTable("tool_settings", {
+  key: text("key").primaryKey(),
+  settings: jsonb("settings").$type<Record<string, unknown>>().notNull().default({}),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

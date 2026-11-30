@@ -1,9 +1,10 @@
 import type { ModelMessage } from "ai";
 
-import { getSkillStates } from "@/lib/db/skills";
-import { ensureSkillsRegistered, listSkills } from "@/lib/skills";
+import { listSkillsFromDb } from "@/lib/db/skills";
+import { ensureToolsRegistered } from "@/lib/skills";
 import { unwrapToolOutput } from "@/lib/skills/tool-output";
 import { getTool } from "@/lib/skills/tool-registry";
+
 const LEGACY_LOAD_SKILL_TOOL_NAME = "load_skill";
 
 export type MessageToolCallSummary = {
@@ -11,25 +12,23 @@ export type MessageToolCallSummary = {
   toolDescription: string;
   skillId: string;
   skillName: string;
-  skillDescription: string;
   outcome: "ok" | "error";
 };
 
-export type ToolSkillIndex = Map<string, { skillId: string; skillName: string; skillDescription: string }>;
+export type ToolSkillIndex = Map<string, { skillId: string; skillName: string }>;
 
 /** Maps each assigned tool name to its owning skill, from the skills stored in Postgres. */
 export async function buildToolSkillIndex(): Promise<ToolSkillIndex> {
-  ensureSkillsRegistered();
-  const names = new Map(listSkills().map((s) => [s.id, s.name]));
-  const states = await getSkillStates();
+  ensureToolsRegistered();
+  const skills = await listSkillsFromDb();
   const index: ToolSkillIndex = new Map();
-  for (const [skillId, state] of Object.entries(states)) {
-    for (const toolName of state.tools) {
+
+  for (const skill of skills) {
+    for (const toolName of skill.tools) {
       if (index.has(toolName)) continue;
       index.set(toolName, {
-        skillId,
-        skillName: names.get(skillId) ?? skillId,
-        skillDescription: state.summary,
+        skillId: skill.id,
+        skillName: skill.name,
       });
     }
   }
@@ -77,14 +76,13 @@ export function extractToolCallsFromParts(
     const toolDef = getTool(toolName);
     const owner =
       toolName === LEGACY_LOAD_SKILL_TOOL_NAME
-        ? { skillId: "system", skillName: "Skill loader", skillDescription: "" }
+        ? { skillId: "system", skillName: "Skill loader" }
         : skillIndex.get(toolName);
     return {
       toolName,
       toolDescription: toolDef?.description ?? "",
       skillId: owner?.skillId ?? "unknown",
       skillName: owner?.skillName ?? "Unknown skill",
-      skillDescription: owner?.skillDescription ?? "",
       outcome: toolOutcome(parts, toolName),
     };
   });
