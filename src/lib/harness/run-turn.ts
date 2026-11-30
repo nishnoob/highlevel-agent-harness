@@ -3,6 +3,7 @@ import type { ModelMessage } from "ai";
 import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
 import { finalizeRun, insertPendingRun, setLangfuseTraceId, setRunAssembly } from "@/lib/db/agent-runs";
 import { isConversationHandedOver, markConversationHandedOver } from "@/lib/db/conversations";
+import { syncSessionUrlToContact } from "@/lib/crm/session-link";
 import {
   ensureBackfilled,
   ensureContact,
@@ -118,6 +119,7 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
           }
 
           await ensureContact(locationId, conversationId);
+          await syncSessionUrlToContact({ locationId, contactId, conversationId });
           await withSpan("highlevel.backfill", { conversation_id: conversationId }, () =>
             ensureBackfilled(locationId, conversationId),
           );

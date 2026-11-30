@@ -24,8 +24,33 @@ export type UpdateContactPatch = {
   email?: string;
   phone?: string;
   assignedTo?: string;
-  customFields?: Array<{ id: string; field_value: string }>;
+  customFields?: Array<{ id: string; fieldValue: string }>;
 };
+
+export const LANGFUSE_SESSION_URL_FIELD_KEY = "contact.langfuse_session_url";
+export const LANGFUSE_SESSION_URL_FIELD_NAME = "Langfuse Session URL";
+
+export async function findSessionUrlField(
+  locationId: string,
+): Promise<{ id: string } | { error: string } | { notFound: true }> {
+  const result = await getLocationCustomFields(locationId);
+  if ("error" in result) {
+    return { error: result.error };
+  }
+
+  const byKey = result.fields.find((f) => f.fieldKey === LANGFUSE_SESSION_URL_FIELD_KEY);
+  if (byKey) {
+    return { id: byKey.id };
+  }
+
+  const nameLower = LANGFUSE_SESSION_URL_FIELD_NAME.toLowerCase();
+  const byName = result.fields.find((f) => f.name.toLowerCase() === nameLower);
+  if (byName) {
+    return { id: byName.id };
+  }
+
+  return { notFound: true };
+}
 
 export async function getContact(
   locationId: string,

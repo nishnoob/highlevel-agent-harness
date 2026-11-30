@@ -68,6 +68,7 @@ export const conversations = pgTable(
     contactPhone: text("contact_phone"),
     backfilledAt: timestamp("backfilled_at", { withTimezone: true }),
     handedOverAt: timestamp("handed_over_at", { withTimezone: true }),
+    sessionUrlSyncedAt: timestamp("session_url_synced_at", { withTimezone: true }),
     handoverReason: text("handover_reason"),
     handoverSummary: text("handover_summary"),
     handoverOwnerId: text("handover_owner_id"),

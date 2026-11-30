@@ -58,6 +58,10 @@ the bubble; skill names link to that skill on the Skills page.
 
 Configure at [marketplace.gohighlevel.com](https://marketplace.gohighlevel.com) → **My Apps** → your app.
 
+Each sub-account needs a contact custom field **Langfuse Session URL** (type URL, key `contact.langfuse_session_url`) so staff can
+open the conversation trace from the contact record. Create it manually in HighLevel settings; the app does not create it. Reviewers
+need a login to the Langfuse project—session pages are not public and may contain customer content.
+
 ### Auth (Advanced Settings → Auth)
 
 **Redirect URL** must match `HIGHLEVEL_REDIRECT_URI` exactly.

@@ -1,0 +1,1 @@
+ALTER TABLE "conversations" ADD COLUMN "session_url_synced_at" timestamp with time zone;

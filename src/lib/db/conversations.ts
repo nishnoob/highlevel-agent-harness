@@ -102,6 +102,22 @@ export async function markConversationHandedOver(
     .where(eq(conversations.id, conversationId));
 }
 
+export async function isSessionUrlSynced(conversationId: string): Promise<boolean> {
+  const [row] = await getDb()
+    .select({ sessionUrlSyncedAt: conversations.sessionUrlSyncedAt })
+    .from(conversations)
+    .where(eq(conversations.id, conversationId))
+    .limit(1);
+  return row?.sessionUrlSyncedAt != null;
+}
+
+export async function markSessionUrlSynced(conversationId: string): Promise<void> {
+  await getDb()
+    .update(conversations)
+    .set({ sessionUrlSyncedAt: new Date(), updatedAt: new Date() })
+    .where(eq(conversations.id, conversationId));
+}
+
 export async function bumpLastMessageAt(conversationId: string, at: Date) {
   await getDb()
     .update(conversations)

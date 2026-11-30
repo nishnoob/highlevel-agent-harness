@@ -59,7 +59,7 @@ async function execute(
     lastName?: string;
     email?: string;
     phone?: string;
-    customFields?: Array<{ id: string; field_value: string }>;
+    customFields?: Array<{ id: string; fieldValue: string }>;
   } = {};
   const updated: string[] = [];
   const skipped: Array<{ field: string; reason: string }> = [];
@@ -92,14 +92,14 @@ async function execute(
     customFields = fieldsResult.fields;
   }
 
-  const customValues: Array<{ id: string; field_value: string }> = [];
+  const customValues: Array<{ id: string; fieldValue: string }> = [];
 
   if (input.budget !== undefined) {
     const field = findCustomField(customFields, ["budget"]);
     if (!field) {
       skipped.push({ field: "budget", reason: "custom field not found" });
     } else {
-      customValues.push({ id: field.id, field_value: input.budget });
+      customValues.push({ id: field.id, fieldValue: input.budget });
       updated.push("budget");
     }
   }
@@ -112,7 +112,7 @@ async function execute(
     if (!field) {
       skipped.push({ field: "preferredTime", reason: "custom field not found" });
     } else {
-      customValues.push({ id: field.id, field_value: input.preferredTime });
+      customValues.push({ id: field.id, fieldValue: input.preferredTime });
       updated.push("preferredTime");
     }
   }
