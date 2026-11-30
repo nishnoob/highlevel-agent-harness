@@ -26,6 +26,8 @@ Schema is defined in `src/lib/db/schema.ts` (Drizzle ORM). Migrations are genera
 | `npm run db:generate` | Generate a migration after editing `schema.ts` |
 | `npm run db:migrate` | Apply pending migrations from `drizzle/` |
 | `npm run db:studio` | Open Drizzle Studio, a browser UI for the database |
+| `npm run kb:ingest` | Ingest `knowledge-base/**/*.md` into pgvector (re-run after doc edits) |
+| `npm run kb:search -- "query"` | Print top chunk similarity scores (threshold tuning) |
 
 Default URL: `postgresql://convo_agent:convo_agent@localhost:5432/convo_agent` (see `.env.example`).
 
@@ -43,11 +45,12 @@ The custom `/chat` UI and SSE streaming were removed in Phase 1. For the inbox a
 Open [`/developers`](http://localhost:3000/developers) — that path redirects to
 the inbox. The control panel is **dark mode only**; the storefront stays light.
 
-Sidebar: **Inbox**, then **Agent config** → **Model & Prompt** and **Skills**. **Back to storefront** returns to `/`.
+Sidebar: **Inbox**, **Knowledge base**, then **Agent config** → **Model & Prompt** and **Skills**. **Back to storefront** returns to `/`.
 
 | Route | Purpose |
 | --- | --- |
 | [http://localhost:3000/developers/inbox](http://localhost:3000/developers/inbox) | Conversations, message thread, agent run status, Langfuse links |
+| [http://localhost:3000/developers/knowledge-base](http://localhost:3000/developers/knowledge-base) | Ingested KB documents and chunks (read-only) |
 | [http://localhost:3000/developers/config/model](http://localhost:3000/developers/config/model) | Model family, OpenRouter slug, system prompt, temperature (`agent_config` in Postgres) |
 | [http://localhost:3000/developers/config/skills](http://localhost:3000/developers/config/skills) | Enable skills, per-skill tools and settings (`?skill=<id>` preselects a skill) |
 
@@ -121,8 +124,7 @@ POSTs; watch logs for cache hydrate vs cache-hit.
 **Done:** Phase 1 — widget pivot, Postgres, OAuth and config persistence; Phase 2 — harness, tool loop, trace-backed context
 (superseded).
 
-**Current:** Phase 3 — local conversations/messages, webhook ingestion, control panel inbox at `/developers/inbox`, model and
-skills config.
+**Current:** Phases 3–6 and Phase 5 KB/RAG — inbox, Langfuse, skills, `npm run kb:ingest`, and `/developers/knowledge-base`.
 
-**Next:** Phases 4–7 — Langfuse observability, selective RAG, expanded CRM/calendar skills, hardening — see
+**Next:** Phase 7 hardening and follow-ups — see
 `builders-log/highlevel-agent-harness-plan.md`.

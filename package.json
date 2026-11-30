@@ -12,7 +12,9 @@
     "langfuse:down": "docker compose --profile langfuse stop",
     "db:generate": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate",
-    "db:studio": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs studio"
+    "db:studio": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs studio",
+    "kb:ingest": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/ingest-kb.ts",
+    "kb:search": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/search-kb.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
@@ -47,6 +49,7 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "drizzle-kit": "^0.31.11",
+    "tsx": "^4.20.5",
     "typescript": "^5.8.0"
   }
 }

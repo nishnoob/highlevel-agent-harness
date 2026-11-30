@@ -15,8 +15,8 @@ todos:
     content: "Phase 4: Local Langfuse observability: self-hosted Langfuse via docker compose, one OpenTelemetry trace per agent run with child spans for context, LLM generation, and HighLevel calls, conversation sessions, and inbox links to each run's Langfuse trace"
     status: pending
   - id: phase-5-kb-selective-rag
-    content: "Phase 5: Author 15 KB Markdown docs, build chunker + OpenRouter embeddings + idempotent pgvector ingestion script (npm run kb:ingest), and wire selective search_knowledge_base tool with grounding & abstention rules"
-    status: pending
+    content: "Phase 5: Ingest 18 dealership KB Markdown docs from knowledge-base/, build chunker + OpenRouter embeddings + idempotent pgvector ingestion script (npm run kb:ingest), and wire selective search_knowledge_base tool with grounding & abstention rules"
+    status: completed
   - id: phase-6-skills-and-crm
     content: "Phase 6: Expand HighLevel CRM & Calendars client with CRM call spans in Langfuse, build extensible SkillRegistry, implement update_contact_field and appointment_booking (relative dates, no-availability, slot-taken races), and update /config"
     status: pending
@@ -61,7 +61,7 @@ flowchart TD
 - `src/lib/observability/` (Phase 4): Langfuse client, span helpers, and the flush and error-isolation wrapper around each agent run.
 - `src/lib/crm/`: Modular HighLevel API client split into `auth.ts` (OAuth + token refresh), `conversations.ts`, `contacts.ts` (fields, custom fields), and `calendars.ts` (free slots, appointment creation).
 - `src/lib/llm/`: Provider-agnostic `LLMProvider` interface, `ProviderRegistry`, OpenRouter multi-family adapter (`openai/*`, `anthropic/*`, `google/*`), normalized multi-step tool loop, token usage, and error classification.
-- `src/lib/kb/`: Chunking, OpenRouter embeddings (`openai/text-embedding-3-small`), `pgvector` cosine search with threshold gating, and 15 fictional business docs in `kb/*.md`.
+- `src/lib/kb/`: Chunking, OpenRouter embeddings (`openai/text-embedding-3-small`), `pgvector` cosine search with threshold gating, idempotent `npm run kb:ingest`, and 18 dealership docs in `knowledge-base/**/*.md`.
 - `src/lib/skills/`: `SkillDefinition` + `SkillRegistry` (adding a skill = 1 file + 1 registration call) with automatic Zod tool generation and CRM/trace instrumentation.
 - `src/lib/harness/`: `runAgentTurn()` orchestrator, per-conversation turn lock, and `TraceBuilder`, decoupled from Next.js route handlers.
 
@@ -104,7 +104,7 @@ Trade-offs accepted:
 
 ### Fictional Business Domain
 
-Default domain: **a fictional car rental business** (e.g. "Open Road Car Rentals"). It exercises the contact fields (`name`, `email`, `budget` as daily or total rental budget, `preferredTime` as preferred pickup time), vehicle pickup booking via HighLevel Calendars, 15 KB docs (vehicle classes and daily rates, insurance and damage waivers, driver age and license requirements, deposits, fuel and mileage policy, pickup and drop-off locations, hours, cancellation and modification policy, FAQs), and out-of-scope questions for the abstention tests.
+Default domain: **Open Road Dealership**, a fictional certified pre-owned vehicle dealership in Bengaluru, India. It exercises the contact fields (`name`, `email`, `budget` as purchase budget, `preferredTime` as preferred showroom visit or test-drive time), showroom visit booking via HighLevel Calendars, static inventory in [`src/data/inventory.json`](../src/data/inventory.json) (six vehicles, separate from KB), and 18 KB docs under `knowledge-base/` (business and operations, vehicle context, policies, customer support). Docs stress abstention: the agent must not confirm availability, EMI, loan approval, refunds, or policy exceptions without staff. Out-of-scope questions (flights, unrelated services) and negative-retrieval cases (sunroof, accident history, exact showroom address, discounts) exercise grounding tests.
 
 ---
 
@@ -138,7 +138,7 @@ Replace the custom `/chat` stack with the embedded HighLevel widget and move per
     - `agent_config`: single row (`id = 1`), seeded with defaults on first read.
   - Phase 2 adds `turn_traces` (`id`, `conversation_id`, `location_id`, `contact_id`, `status`, `created_at`, plus JSONB `window_messages`, `trigger`, `reply`, `assembled_prompt`, `rag`, `skills`, `crm_calls`, `usage`, and `timings`, indexed on `(conversation_id, created_at DESC)`) through its own migration. Phase 3 drops it.
   - Phase 5 adds `kb_documents` and `kb_chunks` (`embedding vector(1536)` + cosine HNSW index) through its own migration.
-  - Adjust `DEFAULT_SYSTEM_PROMPT` in [src/lib/llm/catalog.ts](src/lib/llm/catalog.ts) for the car rental business: persona and tone, what the agent can help with (rates, vehicle classes, policies, pickup booking), when to use `search_knowledge_base`, and a rule to decline out-of-scope requests. Revisit it in Phase 5 (grounding and abstention rules) and Phase 6 (contact capture and booking behavior).
+  - Adjust `DEFAULT_SYSTEM_PROMPT` in [src/lib/llm/catalog.ts](src/lib/llm/catalog.ts) for the dealership: persona and tone, what the agent can help with (inventory enquiry, policies, showroom visits, test drives), when to use `search_knowledge_base`, and rules to decline out-of-scope requests and to refer availability, pricing, financing, and refunds to staff. Revisit it in Phase 5 (grounding and abstention rules) and Phase 6 (contact capture and booking behavior).
   - Scripts: `db:up`, `db:down`, `db:generate`, `db:migrate`, and `db:studio` (Drizzle Studio, a browser UI for the data).
 - **Token refresh and persistence:**
   - Update [src/lib/highlevel.ts](src/lib/highlevel.ts) (moved/re-exported under `src/lib/crm/auth.ts`) to read/write tokens in Postgres and refresh expired tokens via `grant_type=refresh_token`.
@@ -266,21 +266,37 @@ Run Langfuse locally and instrument each agent run with OpenTelemetry spans thro
 
 ## Phase 5: Knowledge Base & Selective RAG (`pgvector`)
 
-Ingest a 15-document knowledge base and implement selective, tool-driven retrieval so chit-chat and skill-only turns never hit the vector store.
+Ingest the 18-document Open Road Dealership knowledge base and implement selective, tool-driven retrieval so chit-chat and skill-only turns never hit the vector store.
 
-- **Knowledge Base authoring (`kb/`):**
-  - Create 15 concise Markdown docs (`kb/01-company-overview.md` through `kb/15-faqs.md`) covering company overview, vehicle classes and daily rates, insurance and damage waivers, driver age and license requirements, deposits and payment, fuel and mileage policy, pickup and drop-off locations, hours, booking and cancellation policy, roadside assistance, and FAQs.
+- **Knowledge Base authoring (`knowledge-base/`) — done:**
+  - 18 Markdown files in four folders: `business/` (3), `vehicles/` (6, aligned with [`src/data/inventory.json`](../src/data/inventory.json) ORD-001…ORD-006), `policies/` (6), `support/` (3). Static inventory JSON remains the catalogue source; vehicle docs add richer RAG context (ideal buyer profile, enquiry topics, availability disclaimers).
+  - Fictional business rules baked into the docs: Bengaluru, Mon–Sat 10 AM–7 PM, Sunday by appointment, 150-point inspection, 6 months / 10,000 km warranty, ₹10,000 booking / 48 h hold, free test drives subject to eligibility, financing via partner lenders.
 - **Chunking, Embeddings & Ingestion (`src/lib/kb/` + `scripts/ingest-kb.ts`):**
-  - `src/lib/kb/chunker.ts`: Markdown heading-aware chunker (~400 tokens, ~60-token overlap) preserving doc title, section heading, and slug.
+  - `src/lib/kb/chunker.ts`: Markdown heading-aware recursive chunker (~400–600 tokens, ~60–80 token overlap) preserving doc title, section heading, and slug.
+  - Per-chunk metadata at ingest: `document_id` (e.g. `11-warranty-policy`), `category` (`business` | `vehicles` | `policies` | `support`), `title`, `version`, `business` (`Open Road Dealership`).
   - `src/lib/kb/embeddings.ts`: OpenRouter `/api/v1/embeddings` (`openai/text-embedding-3-small`, 1536 dims) using the existing `OPENROUTER_API_KEY`.
   - `scripts/ingest-kb.ts` (`npm run kb:ingest`): idempotent ingestion keyed by content SHA-256 into `kb_documents` and `kb_chunks`.
   - Add `kb_documents` and `kb_chunks` to `src/lib/db/schema.ts` with a `vector` column (1536 dimensions) and the HNSW cosine index. Run `npm run db:generate` and `npm run db:migrate`. The `vector` extension is already enabled by the baseline migration.
 - **Selective Retrieval & Grounding (`src/lib/kb/search.ts` + tool integration):**
-  - Register `search_knowledge_base` as an LLM tool so retrieval is **zero-overhead on non-RAG turns** (greetings, chit-chat, and contact or booking turns never invoke the vector store).
-  - Cosine query returning top-k (default 4) chunks above a configurable `ragThreshold` (default ~0.45). Use Drizzle's `cosineDistance()` helper, with similarity = 1 - distance.
+  - Register `search_knowledge_base` as an LLM tool so retrieval is **zero-overhead on non-RAG turns** (greetings, chit-chat, and contact or booking turns never invoke the vector store). Mixed turns may retrieve and call skills in the same run.
+  - Cosine query returning top-k (default 4–5) chunks above a configurable `ragThreshold` (default ~0.45). Use Drizzle's `cosineDistance()` helper, with similarity = 1 - distance.
   - Record `ragTriggered`, `ragQuery`, and all candidate chunks with scores and titles as attributes on a `rag.retrieve` span in Langfuse (Phase 4).
-  - When no chunk meets the threshold, return an explicit `no_relevant_results` payload. Grounding rules instruct the agent to decline honestly rather than fabricate facts.
-- **Verification:** Run `npm run kb:ingest`; test (1) KB question leads to `ragTriggered=true`, a grounded reply, and chunk scores on the `rag.retrieve` span in Langfuse; (2) "Hi, thanks!" leads to `ragTriggered=false`; (3) out-of-KB question (e.g., "Do you sell used cars?" or "Can you book me a flight?") leads to an honest decline with no hallucination.
+  - When no chunk meets the threshold, return an explicit `no_relevant_results` payload. Grounding rules instruct the agent to decline honestly rather than fabricate facts; policy docs explicitly require staff verification for availability, EMI, loan approval, refunds, and exceptions.
+  - Update `DEFAULT_SYSTEM_PROMPT` for the dealership persona and abstention rules (inventory listing ≠ confirmed availability).
+- **Verification:** Run `npm run kb:ingest`; test (1) policy question (e.g. warranty duration) leads to `ragTriggered=true`, a grounded reply, and chunk scores on the `rag.retrieve` span in Langfuse; (2) "Hi, thanks!" leads to `ragTriggered=false`; (3) **negative retrieval / abstention** — agent must not invent facts when KB is silent or insufficient:
+
+| Customer question | Expected behavior |
+|---|---|
+| Does the Creta have a sunroof? | Do not assume; verify with staff |
+| Has the Innova ever been in an accident? | Do not invent history |
+| What is the exact EMI for the Seltos? | Refer to financing team |
+| Can I get a ₹50,000 discount? | Refer to sales team |
+| Is the Creta available tomorrow? | Verify current inventory |
+| Can I get a full refund after delivery? | Explain policy; escalate specific case |
+| What is your exact showroom address? | Ask staff / handover |
+| Can you guarantee my loan approval? | Explain that lenders decide |
+
+Also test (4) out-of-domain request (e.g. "Can you book me a flight?") leads to an honest decline.
 
 ---
 

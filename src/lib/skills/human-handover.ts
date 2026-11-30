@@ -42,7 +42,7 @@ const def: SkillDefinition = {
       "Call handover_to_human immediately (do not use other tools in the same turn) when any of these apply:",
       "- explicit_request: the customer asks for a real person, agent, manager, or human support.",
       "- frustration: anger, hostility, insults, or repeated failure to resolve their issue despite your help.",
-      "- out_of_scope: emergencies or accidents, billing disputes, insurance claims or complaints, legal matters, or persistent questions unrelated to car rental (e.g. flights, used car sales).",
+      "- out_of_scope: emergencies or accidents, billing disputes, insurance claims or complaints, legal matters, or persistent questions unrelated to this dealership (e.g. flights, unrelated services).",
       "Pick the best-matching reason and write a concise summary (what they need, in plain language).",
       "After the tool succeeds, send one warm, situation-appropriate closing message. Do not ask follow-up questions or offer to keep helping as the bot.",
     ].join("\n"),

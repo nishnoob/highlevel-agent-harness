@@ -11,8 +11,11 @@ import {
   real,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+
+import { pgVector1536 } from "@/lib/db/vector";
 
 export const oauthTokens = pgTable(
   "oauth_tokens",
@@ -142,5 +145,51 @@ export const agentRuns = pgTable(
       "agent_runs_status_check",
       sql`${t.status} IN ('pending', 'completed', 'failed', 'aborted')`,
     ),
+  ],
+);
+
+export const KB_CATEGORIES = ["business", "vehicles", "policies", "support"] as const;
+export type KbCategory = (typeof KB_CATEGORIES)[number];
+
+export const kbDocuments = pgTable(
+  "kb_documents",
+  {
+    id: text("id").primaryKey(),
+    category: text("category").notNull(),
+    title: text("title").notNull(),
+    sourcePath: text("source_path").notNull(),
+    contentHash: text("content_hash").notNull(),
+    chunkCount: integer("chunk_count").notNull().default(0),
+    embeddingModel: text("embedding_model").notNull(),
+    chunkerVersion: text("chunker_version").notNull(),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    ingestedAt: timestamp("ingested_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("kb_documents_category_idx").on(t.category),
+    check(
+      "kb_documents_category_check",
+      sql`${t.category} IN ('business', 'vehicles', 'policies', 'support')`,
+    ),
+  ],
+);
+
+export const kbChunks = pgTable(
+  "kb_chunks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => kbDocuments.id, { onDelete: "cascade" }),
+    chunkIndex: integer("chunk_index").notNull(),
+    headingPath: text("heading_path").notNull(),
+    content: text("content").notNull(),
+    contentHash: text("content_hash").notNull(),
+    tokenEstimate: integer("token_estimate").notNull(),
+    embedding: pgVector1536("embedding").notNull(),
+  },
+  (t) => [
+    uniqueIndex("kb_chunks_document_chunk_idx").on(t.documentId, t.chunkIndex),
+    index("kb_chunks_document_id_idx").on(t.documentId),
   ],
 );

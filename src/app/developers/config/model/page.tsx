@@ -29,7 +29,6 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { agentConfigSchema, type AgentHarnessConfig } from "@/lib/agent/config-schemas";
 import {
-  DEFAULT_SYSTEM_PROMPT,
   LLM_PROVIDER_IDS,
   OPENROUTER_ENV_KEY,
   PROVIDER_CATALOG,
@@ -53,7 +52,7 @@ export default function AgentConfigModelPage() {
     defaultValues: {
       provider: "openai",
       model: PROVIDER_CATALOG.openai.defaultModel,
-      systemPrompt: DEFAULT_SYSTEM_PROMPT,
+      systemPrompt: "",
       temperature: 0.4,
     },
   });
