@@ -17,12 +17,26 @@ export type SettingsField = {
 export type SkillDashboardItem = {
   id: string;
   name: string;
-  description: string;
   enabled: boolean;
   settings: Record<string, unknown>;
   settingsFields: SettingsField[];
-  tools: Array<{ name: string; description: string }>;
+  summary: string;
+  instructions: string;
+  tools: string[];
+  availableTools: Array<{ name: string; description: string }>;
 };
+
+export const skillTextFormSchema = z.object({
+  summary: z.string().trim().min(1, "Summary is required").max(200, "Max 200 characters"),
+  instructions: z
+    .string()
+    .trim()
+    .min(1, "Instructions are required")
+    .max(8000, "Max 8000 characters"),
+  tools: z.array(z.string()),
+});
+
+export type SkillTextFormValues = z.infer<typeof skillTextFormSchema>;
 
 export function buildSettingsFormSchema(fields: SettingsField[]) {
   const shape: Record<string, z.ZodType> = {};

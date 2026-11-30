@@ -8,7 +8,7 @@ import { SkillCard } from "@/components/config/skill-card";
 import { SkillsSkeleton } from "@/components/config/skills-skeleton";
 import { DevelopersShell } from "@/components/developers/developers-shell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import type { SkillDashboardItem } from "@/lib/skills/dashboard-types";
+import type { SkillDashboardItem, SkillTextFormValues } from "@/lib/skills/dashboard-types";
 import { cn } from "@/lib/utils";
 
 type SkillsApiResponse = {
@@ -39,6 +39,7 @@ export default function AgentConfigSkillsPage() {
   const [skillsError, setSkillsError] = useState<string | null>(null);
   const [togglingSkillIds, setTogglingSkillIds] = useState<Record<string, boolean>>({});
   const [savingSkillIds, setSavingSkillIds] = useState<Record<string, boolean>>({});
+  const [savingTextSkillIds, setSavingTextSkillIds] = useState<Record<string, boolean>>({});
 
   const [calendars, setCalendars] = useState<Array<{ id: string; name: string }>>([]);
   const [calendarsLoadError, setCalendarsLoadError] = useState<string | null>(null);
@@ -194,13 +195,53 @@ export default function AgentConfigSkillsPage() {
     return { ok: true };
   }
 
+  async function handleSkillTextSave(
+    skillId: string,
+    values: SkillTextFormValues,
+  ): Promise<{ ok: boolean; fieldErrors?: Record<string, string[]> }> {
+    setSavingTextSkillIds((prev) => ({ ...prev, [skillId]: true }));
+
+    const res = await fetch(`/api/skills/${encodeURIComponent(skillId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        summary: values.summary,
+        instructions: values.instructions,
+        tools: values.tools,
+      }),
+    });
+    const data = (await res.json()) as PatchSkillApiResponse;
+
+    setSavingTextSkillIds((prev) => {
+      const next = { ...prev };
+      delete next[skillId];
+      return next;
+    });
+
+    if (!res.ok) {
+      toast.error(data.error ?? "Could not save skill text");
+      return {
+        ok: false,
+        fieldErrors: data.fieldErrors,
+      };
+    }
+
+    if (data.skill) {
+      replaceSkill(data.skill);
+    }
+    setSkillsError(null);
+    toast.success("Skill text saved");
+    return { ok: true };
+  }
+
   return (
     <DevelopersShell active="config-skills">
       <div className="flex min-h-0 flex-1 flex-col">
         <header className="mb-4 shrink-0">
           <h1 className="text-2xl font-semibold tracking-tight">Skills</h1>
           <p className="text-sm text-muted-foreground">
-            Enable agent skills, review their tools, and configure per-skill settings.
+            Enable skills, edit catalog summaries and full instructions, assign tools, and configure
+            per-skill settings.
           </p>
         </header>
 
@@ -260,8 +301,10 @@ export default function AgentConfigSkillsPage() {
                   users={users}
                   usersLoadError={usersLoadError}
                   toggling={Boolean(togglingSkillIds[selectedSkill.id])}
+                  textSaving={Boolean(savingTextSkillIds[selectedSkill.id])}
                   settingsSaving={Boolean(savingSkillIds[selectedSkill.id])}
                   onEnabledChange={(enabled) => handleSkillEnabledChange(selectedSkill.id, enabled)}
+                  onSaveText={(values) => handleSkillTextSave(selectedSkill.id, values)}
                   onSaveSettings={(settings) => handleSkillSettingsSave(selectedSkill.id, settings)}
                 />
               ) : null}

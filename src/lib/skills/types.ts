@@ -41,20 +41,9 @@ export type ToolDefinition = {
 export type SkillDefinition = {
   id: string;
   name: string;
-  description: string;
-  tools: string[];
   settingsSchema: z.ZodType;
   defaultSettings: Record<string, unknown>;
   defaultEnabled: boolean;
-  instructions: (
-    settings: Record<string, unknown>,
-    turn: TurnContext,
-  ) => string | Promise<string>;
-  /** When set, supplies the business timezone for the datetime prompt block. */
-  resolveTimezone?: (
-    settings: Record<string, unknown>,
-    turn: TurnContext,
-  ) => string | Promise<string | undefined>;
   buildToolContext: (
     toolName: string,
     settings: Record<string, unknown>,

@@ -113,6 +113,9 @@ export const skills = pgTable("skills", {
   id: text("id").primaryKey(),
   enabled: boolean("enabled").notNull().default(true),
   settings: jsonb("settings").$type<Record<string, unknown>>().notNull().default({}),
+  summary: text("summary").notNull().default(""),
+  instructions: text("instructions").notNull().default(""),
+  tools: jsonb("tools").$type<string[]>().notNull().default([]),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

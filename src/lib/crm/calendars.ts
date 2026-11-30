@@ -357,23 +357,3 @@ export async function listContactAppointments(
 
   return { appointments };
 }
-
-export async function getLocationTimezone(
-  locationId: string,
-): Promise<{ timezone: string } | { error: string }> {
-  const result = await highlevelRequest(locationId, {
-    spanName: "highlevel.locations.get_timezone",
-    path: `/locations/${locationId}`,
-    version: LOCATION_API_VERSION,
-  });
-  if ("error" in result) {
-    return { error: result.error };
-  }
-
-  const location = asRecord(result.body.location ?? result.body);
-  const timezone = asString(location.timezone);
-  if (!timezone) {
-    return { error: "location response missing timezone" };
-  }
-  return { timezone };
-}

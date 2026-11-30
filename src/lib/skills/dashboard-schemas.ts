@@ -1,7 +1,13 @@
 import { z } from "zod";
 
-import { getSkillStates, seedSkillStateIfMissing, upsertSkillState } from "@/lib/db/skills";
+import {
+  getSkillStates,
+  seedSkillStateIfMissing,
+  upsertSkillState,
+  type SkillState,
+} from "@/lib/db/skills";
 import { ensureSkillsRegistered } from "@/lib/skills";
+import { getRegisteredToolNames, listTools } from "@/lib/skills/tool-registry";
 import { getSkillById, listSkills } from "@/lib/skills/registry";
 import type { SettingsField, SkillDashboardItem } from "@/lib/skills/dashboard-types";
 import type { SkillDefinition } from "@/lib/skills/types";
@@ -13,10 +19,21 @@ export const patchSkillBodySchema = z
   .object({
     enabled: z.boolean().optional(),
     settings: z.record(z.string(), z.unknown()).optional(),
+    summary: z.string().trim().min(1).max(200).optional(),
+    instructions: z.string().trim().min(1).max(8000).optional(),
+    tools: z.array(z.string()).optional(),
   })
-  .refine((body) => body.enabled !== undefined || body.settings !== undefined, {
-    message: "Provide enabled and/or settings",
-  });
+  .refine(
+    (body) =>
+      body.enabled !== undefined ||
+      body.settings !== undefined ||
+      body.summary !== undefined ||
+      body.instructions !== undefined ||
+      body.tools !== undefined,
+    {
+      message: "Provide at least one of enabled, settings, summary, instructions, or tools",
+    },
+  );
 
 export type PatchSkillBody = z.infer<typeof patchSkillBodySchema>;
 
@@ -100,10 +117,14 @@ function resolveSkillSettings(
   return { ...skill.defaultSettings };
 }
 
+function listAvailableToolsForDashboard(): Array<{ name: string; description: string }> {
+  return listTools().map((t) => ({ name: t.name, description: t.description }));
+}
+
 export function skillDefinitionToDashboardItem(
   skill: SkillDefinition,
-  state: { enabled: boolean; settings: Record<string, unknown> } | undefined,
-  listed: { tools: { name: string; description: string }[] },
+  state: SkillState | undefined,
+  availableTools: Array<{ name: string; description: string }>,
 ): SkillDashboardItem {
   const enabled = state?.enabled ?? skill.defaultEnabled;
   const settings = resolveSkillSettings(skill, state?.settings);
@@ -111,11 +132,13 @@ export function skillDefinitionToDashboardItem(
   return {
     id: skill.id,
     name: skill.name,
-    description: skill.description,
     enabled,
     settings,
     settingsFields: settingsFieldsFromZodSchema(skill.settingsSchema),
-    tools: listed.tools,
+    summary: state?.summary ?? "",
+    instructions: state?.instructions ?? "",
+    tools: state?.tools ?? [],
+    availableTools,
   };
 }
 
@@ -133,21 +156,25 @@ export async function listSkillDashboardItems(): Promise<SkillDashboardItem[]> {
   );
 
   const states = await getSkillStates();
+  const availableTools = listAvailableToolsForDashboard();
 
   return listed.map((entry) => {
     const def = getSkillById(entry.id);
+    const state = states[entry.id];
     if (!def) {
       return {
         id: entry.id,
         name: entry.name,
-        description: entry.description,
-        enabled: states[entry.id]?.enabled ?? entry.defaultEnabled,
-        settings: { ...entry.defaultSettings, ...states[entry.id]?.settings },
+        enabled: state?.enabled ?? entry.defaultEnabled,
+        settings: { ...entry.defaultSettings, ...state?.settings },
         settingsFields: [],
-        tools: entry.tools,
+        summary: state?.summary ?? "",
+        instructions: state?.instructions ?? "",
+        tools: state?.tools ?? [],
+        availableTools,
       };
     }
-    return skillDefinitionToDashboardItem(def, states[entry.id], { tools: entry.tools });
+    return skillDefinitionToDashboardItem(def, state, availableTools);
   });
 }
 
@@ -186,16 +213,55 @@ export async function patchSkillDashboardItem(
   }
 
   const nextEnabled = body.enabled ?? current?.enabled ?? def.defaultEnabled;
+  let nextSummary = current?.summary ?? "";
+  let nextInstructions = current?.instructions ?? "";
+  let nextTools = current?.tools ?? [];
+
+  if (body.summary !== undefined) {
+    nextSummary = body.summary;
+  }
+  if (body.instructions !== undefined) {
+    nextInstructions = body.instructions;
+  }
+  if (body.tools !== undefined) {
+    const deduped = [...new Set(body.tools)];
+    const registered = new Set(getRegisteredToolNames());
+    const toolErrors: string[] = [];
+    for (const toolName of deduped) {
+      if (!registered.has(toolName)) {
+        toolErrors.push(`Unknown tool: ${toolName}`);
+      }
+    }
+    if (toolErrors.length > 0) {
+      return {
+        ok: false,
+        status: 400,
+        error: "Invalid tools",
+        fieldErrors: { tools: toolErrors },
+      };
+    }
+    nextTools = deduped;
+  }
 
   await upsertSkillState(id, {
     enabled: nextEnabled,
     ...(body.settings !== undefined ? { settings: nextSettings } : {}),
+    ...(body.summary !== undefined ? { summary: nextSummary } : {}),
+    ...(body.instructions !== undefined ? { instructions: nextInstructions } : {}),
+    ...(body.tools !== undefined ? { tools: nextTools } : {}),
   });
 
+  const availableTools = listAvailableToolsForDashboard();
   const skill = skillDefinitionToDashboardItem(
     def,
-    { enabled: nextEnabled, settings: nextSettings },
-    { tools: listed.tools },
+    {
+      enabled: nextEnabled,
+      settings: nextSettings,
+      summary: nextSummary,
+      instructions: nextInstructions,
+      tools: nextTools,
+    },
+    availableTools,
   );
 
   return { ok: true, skill };

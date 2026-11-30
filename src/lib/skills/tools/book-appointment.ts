@@ -9,7 +9,11 @@ import {
 import { getContact } from "@/lib/crm/contacts";
 import { registerTool } from "@/lib/skills/tool-registry";
 import type { ToolDefinition } from "@/lib/skills/types";
-import { toCompactSlots } from "@/lib/skills/tools/slot-shape";
+import {
+  formatBookedSlot,
+  formatSlotsForCustomer,
+  type CustomerDaySlots,
+} from "@/lib/skills/tools/slot-shape";
 import {
   endOfLocalDay,
   formatDateInTimezone,
@@ -33,7 +37,7 @@ async function nearestAlternatives(
   calendarId: string,
   timezone: string,
   anchorIso: string,
-): Promise<Array<{ date: string; times: string[] }>> {
+): Promise<CustomerDaySlots[]> {
   const day = formatDateInTimezone(new Date(anchorIso), timezone);
   const nextDay = formatDateInTimezone(
     new Date(new Date(anchorIso).getTime() + 86_400_000),
@@ -49,7 +53,7 @@ async function nearestAlternatives(
     timezone,
   });
   if ("error" in slots) return [];
-  return toCompactSlots(slots.slotsByDate, { maxDays: 3, maxTimesPerDay: 4 });
+  return formatSlotsForCustomer(slots.slotsByDate, timezone, { maxDays: 3, maxTimesPerDay: 4 });
 }
 
 async function slotStillFree(
@@ -123,8 +127,8 @@ async function execute(
 
   const stillFree = await slotStillFree(locationId, calendarId, timezone, startTime);
   if (!stillFree) {
-    const alternatives = await nearestAlternatives(locationId, calendarId, timezone, startTime);
-    return { status: "slot_taken", alternatives, timezone };
+    const days = await nearestAlternatives(locationId, calendarId, timezone, startTime);
+    return { status: "slot_taken", days };
   }
 
   const cal = await getCalendar(locationId, calendarId);
@@ -144,17 +148,19 @@ async function execute(
   });
 
   if (created.status === "created") {
+    const when = formatBookedSlot(created.startTime, timezone);
     return {
       status: "booked",
       appointmentId: created.appointmentId,
       startTime: created.startTime,
       endTime: created.endTime,
-      timezone,
+      dayLabel: when.dayLabel,
+      time: when.time,
     };
   }
   if (created.status === "conflict") {
-    const alternatives = await nearestAlternatives(locationId, calendarId, timezone, startTime);
-    return { status: "slot_taken", alternatives, timezone };
+    const days = await nearestAlternatives(locationId, calendarId, timezone, startTime);
+    return { status: "slot_taken", days };
   }
   return { status: "error", message: created.message };
 }
@@ -163,7 +169,7 @@ const def: ToolDefinition = {
   name: "book_appointment",
   description:
     "Book exactly one calendar slot. Only call after the customer has clearly confirmed one specific slot. " +
-    "Use the exact ISO datetime string from the latest check_calendar_availability result for startTime—do not guess or reformat. " +
+    "Use the exact startTime string from the latest check_calendar_availability days[].options entry—do not guess or reformat. " +
     "If the exact ISO time is not in the conversation context, call check_calendar_availability again first, then book.",
   inputSchema,
   contextSchema,

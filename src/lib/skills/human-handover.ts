@@ -30,22 +30,9 @@ const defaultSettings = humanHandoverSettingsSchema.parse({});
 const def: SkillDefinition = {
   id: "human_handover",
   name: "Human handover",
-  description:
-    "Detect explicit human requests, frustration, or out-of-scope topics; tag the contact, assign an owner, send a closing message, and stop the bot for that conversation.",
-  tools: ["handover_to_human"],
   settingsSchema: humanHandoverSettingsSchema,
   defaultSettings: defaultSettings as Record<string, unknown>,
   defaultEnabled: true,
-  instructions: () =>
-    [
-      "## Human handover",
-      "Call handover_to_human immediately (do not use other tools in the same turn) when any of these apply:",
-      "- explicit_request: the customer asks for a real person, agent, manager, or human support.",
-      "- frustration: anger, hostility, insults, or repeated failure to resolve their issue despite your help.",
-      "- out_of_scope: emergencies or accidents, billing disputes, insurance claims or complaints, legal matters, or persistent questions unrelated to this dealership (e.g. flights, unrelated services).",
-      "Pick the best-matching reason and write a concise summary (what they need, in plain language).",
-      "After the tool succeeds, send one warm, situation-appropriate closing message. Do not ask follow-up questions or offer to keep helping as the bot.",
-    ].join("\n"),
   buildToolContext: (_toolName, settings, turn) => {
     const parsed = humanHandoverSettingsSchema.parse(settings);
     return {

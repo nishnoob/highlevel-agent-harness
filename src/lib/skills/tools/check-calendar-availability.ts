@@ -5,8 +5,8 @@ import { registerTool } from "@/lib/skills/tool-registry";
 import type { ToolDefinition } from "@/lib/skills/types";
 import {
   filterSlotsByPartOfDay,
+  formatSlotsForCustomer,
   mergeSlotsByDate,
-  toCompactSlots,
   type PartOfDay,
 } from "@/lib/skills/tools/slot-shape";
 import {
@@ -105,8 +105,7 @@ async function execute(
   if (hasSlots) {
     return {
       status: "available",
-      timezone,
-      slots: toCompactSlots(filtered, { maxDays: 5, maxTimesPerDay: 8 }),
+      days: formatSlotsForCustomer(filtered, timezone, { maxDays: 5, maxTimesPerDay: 8 }),
       fetchedAt,
     };
   }
@@ -141,18 +140,17 @@ async function execute(
     cursor = nextStart;
   }
 
-  const nearest = toCompactSlots(merged, { maxDays: 3, maxTimesPerDay: 4 });
+  const nearest = formatSlotsForCustomer(merged, timezone, { maxDays: 3, maxTimesPerDay: 4 });
   if (nearest.length > 0) {
     return {
       status: "no_availability_in_range",
       widened: true,
-      timezone,
-      nearest,
+      days: nearest,
       fetchedAt,
     };
   }
 
-  return { status: "no_availability", timezone, fetchedAt };
+  return { status: "no_availability", fetchedAt };
 }
 
 const def: ToolDefinition = {
@@ -161,7 +159,7 @@ const def: ToolDefinition = {
     "Look up open appointment times on the business calendar for a local date range (YYYY-MM-DD in the business timezone). " +
     "Optional partOfDay filters to morning (before noon), afternoon (noon–5pm), or evening (5pm+). " +
     "Never compute UTC offsets yourself—use the current date/time context and pass concrete local dates. " +
-    "Returns compact slots with exact ISO datetime strings to use when booking.",
+    "Returns days with IST time labels and exact startTime values to pass to book_appointment (do not show startTime to the customer).",
   inputSchema,
   contextSchema,
   execute: async (input, ctx) => execute(inputSchema.parse(input), ctx),

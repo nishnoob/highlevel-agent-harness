@@ -4,10 +4,24 @@ import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
 import { classifyLlmError, createMissingApiKeyError, type ClassifiedAgentError } from "@/lib/llm/errors";
 import type { LlmTurnResult } from "@/lib/llm/provider";
 import { isOpenRouterConfigured, resolveLanguageModel } from "@/lib/llm/registry";
+import { log } from "@/lib/logger";
 import type { NormalizedTokenUsage } from "@/lib/memory/types";
 
 export const MAX_OUTPUT_TOKENS = 1024;
-export const MAX_TOOL_STEPS = 5;
+export const MAX_TOOL_STEPS = 7;
+
+function formatStepToolsField(stepToolsPerStep: string[][]): string {
+  return stepToolsPerStep.map((names) => (names.length > 0 ? names.join("|") : "-")).join(",");
+}
+
+function logLlmSteps(model: string, stepMs: number[], stepToolsPerStep: string[][], stepCount: number): void {
+  log.info("llm", "steps", {
+    steps: stepCount,
+    stepMs: stepMs.join(","),
+    tools: formatStepToolsField(stepToolsPerStep),
+    model,
+  });
+}
 
 function normalizeUsage(usage: {
   inputTokens?: number;
@@ -80,6 +94,10 @@ export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<St
   let currentStepText = "";
   let finalStepText = "";
   let steps = 0;
+  const stepMs: number[] = [];
+  const stepToolsPerStep: string[][] = [];
+  let currentStepTools: string[] = [];
+  let previousStepEnd = 0;
 
   const hasTools = Boolean(tools && Object.keys(tools).length > 0);
   const instructions = instructionsSuffix
@@ -114,6 +132,8 @@ export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<St
       },
     };
 
+    previousStepEnd = Date.now();
+
     const result = hasTools
       ? streamText({
           ...baseStreamParams,
@@ -131,7 +151,14 @@ export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<St
           currentStepText += part.text;
           onDelta?.(part.text);
         }
+      } else if (part.type === "tool-call") {
+        currentStepTools.push(part.toolName);
       } else if (part.type === "finish-step") {
+        const now = Date.now();
+        stepMs.push(now - previousStepEnd);
+        stepToolsPerStep.push(currentStepTools);
+        currentStepTools = [];
+        previousStepEnd = now;
         steps += 1;
         finalStepText = currentStepText;
         currentStepText = "";
@@ -143,6 +170,8 @@ export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<St
           callerAborted: Boolean(abortSignal?.aborted && !timedOut),
         });
         const usage = normalizeUsage(await result.usage);
+        const stepCount = stepMs.length > 0 ? stepMs.length : steps;
+        logLlmSteps(config.model, stepMs, stepToolsPerStep, stepCount);
         return {
           ok: false,
           error: classified,
@@ -150,6 +179,7 @@ export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<St
           durationMs: Date.now() - startedAt,
           usage,
           steps,
+          ...(stepMs.length > 0 ? { stepMs } : {}),
         };
       } else if (part.type === "abort") {
         const classified = classifyLlmError(new DOMException("Aborted", timedOut ? "TimeoutError" : "AbortError"), {
@@ -159,6 +189,8 @@ export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<St
           callerAborted: Boolean(abortSignal?.aborted && !timedOut),
         });
         const usage = normalizeUsage(await result.usage);
+        const stepCount = stepMs.length > 0 ? stepMs.length : steps;
+        logLlmSteps(config.model, stepMs, stepToolsPerStep, stepCount);
         return {
           ok: false,
           error: classified,
@@ -166,6 +198,7 @@ export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<St
           durationMs: Date.now() - startedAt,
           usage,
           steps,
+          ...(stepMs.length > 0 ? { stepMs } : {}),
         };
       }
     }
@@ -179,6 +212,7 @@ export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<St
     const replyText = finalStepText;
 
     if (replyText.trim().length === 0) {
+      logLlmSteps(config.model, stepMs, stepToolsPerStep, stepCount);
       return {
         ok: false,
         error: {
@@ -191,17 +225,20 @@ export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<St
         durationMs: Date.now() - startedAt,
         usage,
         steps: stepCount,
+        ...(stepMs.length > 0 ? { stepMs } : {}),
       };
     }
 
     const responseMessages = hasTools ? await result.responseMessages : undefined;
 
+    logLlmSteps(config.model, stepMs, stepToolsPerStep, stepCount);
     return {
       ok: true,
       text: replyText,
       durationMs: Date.now() - startedAt,
       usage,
       steps: stepCount,
+      ...(stepMs.length > 0 ? { stepMs } : {}),
       ...(responseMessages && responseMessages.length > 0 ? { responseMessages } : {}),
     };
   } catch (err) {
@@ -211,6 +248,10 @@ export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<St
       timedOut,
       callerAborted: Boolean(abortSignal?.aborted && !timedOut),
     });
+    const stepCount = stepMs.length > 0 ? stepMs.length : steps;
+    if (previousStepEnd > 0) {
+      logLlmSteps(config.model, stepMs, stepToolsPerStep, stepCount);
+    }
     return {
       ok: false,
       error: classified,
@@ -218,6 +259,7 @@ export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<St
       durationMs: Date.now() - startedAt,
       usage: null,
       steps,
+      ...(stepMs.length > 0 ? { stepMs } : {}),
     };
   } finally {
     clearTimeout(timer);

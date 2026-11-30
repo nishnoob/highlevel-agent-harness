@@ -1,7 +1,10 @@
 import type { ModelMessage } from "ai";
 
+import { getSkillStates } from "@/lib/db/skills";
 import { ensureSkillsRegistered, listSkills } from "@/lib/skills";
+import { unwrapToolOutput } from "@/lib/skills/tool-output";
 import { getTool } from "@/lib/skills/tool-registry";
+const LEGACY_LOAD_SKILL_TOOL_NAME = "load_skill";
 
 export type MessageToolCallSummary = {
   toolName: string;
@@ -11,6 +14,27 @@ export type MessageToolCallSummary = {
   skillDescription: string;
   outcome: "ok" | "error";
 };
+
+export type ToolSkillIndex = Map<string, { skillId: string; skillName: string; skillDescription: string }>;
+
+/** Maps each assigned tool name to its owning skill, from the skills stored in Postgres. */
+export async function buildToolSkillIndex(): Promise<ToolSkillIndex> {
+  ensureSkillsRegistered();
+  const names = new Map(listSkills().map((s) => [s.id, s.name]));
+  const states = await getSkillStates();
+  const index: ToolSkillIndex = new Map();
+  for (const [skillId, state] of Object.entries(states)) {
+    for (const toolName of state.tools) {
+      if (index.has(toolName)) continue;
+      index.set(toolName, {
+        skillId,
+        skillName: names.get(skillId) ?? skillId,
+        skillDescription: state.summary,
+      });
+    }
+  }
+  return index;
+}
 
 function collectToolCallNames(parts: ModelMessage[]): string[] {
   const names: string[] = [];
@@ -32,7 +56,7 @@ function toolOutcome(parts: ModelMessage[], toolName: string): "ok" | "error" {
     if (message.role !== "tool" || !Array.isArray(message.content)) continue;
     for (const part of message.content) {
       if (part.type !== "tool-result" || part.toolName !== toolName) continue;
-      const raw = "output" in part ? part.output : undefined;
+      const raw = unwrapToolOutput("output" in part ? part.output : undefined);
       if (typeof raw === "object" && raw !== null && "status" in raw && (raw as { status: string }).status === "error") {
         return "error";
       }
@@ -42,22 +66,25 @@ function toolOutcome(parts: ModelMessage[], toolName: string): "ok" | "error" {
   return "ok";
 }
 
-export function extractToolCallsFromParts(parts: ModelMessage[] | null | undefined): MessageToolCallSummary[] {
+export function extractToolCallsFromParts(
+  parts: ModelMessage[] | null | undefined,
+  skillIndex: ToolSkillIndex,
+): MessageToolCallSummary[] {
   if (!parts?.length) return [];
-  ensureSkillsRegistered();
-  const skills = listSkills();
   const toolNames = collectToolCallNames(parts);
 
   return toolNames.map((toolName) => {
     const toolDef = getTool(toolName);
-    const skill = skills.find((s) => s.tools.some((t) => t.name === toolName));
-    const listed = skill?.tools.find((t) => t.name === toolName);
+    const owner =
+      toolName === LEGACY_LOAD_SKILL_TOOL_NAME
+        ? { skillId: "system", skillName: "Skill loader", skillDescription: "" }
+        : skillIndex.get(toolName);
     return {
       toolName,
-      toolDescription: toolDef?.description ?? listed?.description ?? "",
-      skillId: skill?.id ?? "unknown",
-      skillName: skill?.name ?? "Unknown skill",
-      skillDescription: skill?.description ?? "",
+      toolDescription: toolDef?.description ?? "",
+      skillId: owner?.skillId ?? "unknown",
+      skillName: owner?.skillName ?? "Unknown skill",
+      skillDescription: owner?.skillDescription ?? "",
       outcome: toolOutcome(parts, toolName),
     };
   });

@@ -1,7 +1,7 @@
 import { getConversationWithContext } from "@/lib/db/conversations";
 import { listRuns } from "@/lib/db/agent-runs";
 import { listMessages } from "@/lib/db/messages";
-import { extractToolCallsFromParts } from "@/lib/inbox/tool-calls-from-parts";
+import { buildToolSkillIndex, extractToolCallsFromParts } from "@/lib/inbox/tool-calls-from-parts";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -12,6 +12,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 
   const storedMessages = await listMessages(id);
   const runs = await listRuns(id);
+  const toolSkillIndex = await buildToolSkillIndex();
   const runByReplyId = new Map(
     runs.flatMap((run) => (run.replyMessageId ? [[run.replyMessageId, run] as const] : [])),
   );
@@ -35,7 +36,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     const run =
       m.sender === "agent" ? runByReplyId.get(m.id) : runWithoutReplyByTriggerId.get(m.id);
     const toolCalls =
-      m.sender === "agent" ? extractToolCallsFromParts(m.parts) : undefined;
+      m.sender === "agent" ? extractToolCallsFromParts(m.parts, toolSkillIndex) : undefined;
     const withToolCalls =
       toolCalls && toolCalls.length > 0 ? { ...base, toolCalls } : base;
     if (!run) return withToolCalls;

@@ -1,7 +1,7 @@
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import type { SkillDashboardItem } from "@/lib/skills/dashboard-types";
+import type { SkillDashboardItem, SkillTextFormValues } from "@/lib/skills/dashboard-types";
 
+import { SkillTextForm } from "@/components/config/skill-text-form";
 import {
   SkillSettingsForm,
   type SkillCalendarOption,
@@ -15,8 +15,12 @@ type SkillCardProps = {
   users: SkillUserOption[];
   usersLoadError: string | null;
   toggling: boolean;
+  textSaving: boolean;
   settingsSaving: boolean;
   onEnabledChange: (enabled: boolean) => void;
+  onSaveText: (
+    values: SkillTextFormValues,
+  ) => Promise<{ ok: boolean; fieldErrors?: Record<string, string[]> }>;
   onSaveSettings: (
     settings: Record<string, unknown>,
   ) => Promise<{ ok: boolean; fieldErrors?: Record<string, string[]> }>;
@@ -29,8 +33,10 @@ export function SkillCard({
   users,
   usersLoadError,
   toggling,
+  textSaving,
   settingsSaving,
   onEnabledChange,
+  onSaveText,
   onSaveSettings,
 }: SkillCardProps) {
   return (
@@ -38,7 +44,6 @@ export function SkillCard({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold">{skill.name}</h2>
-          <p className="text-sm text-muted-foreground">{skill.description}</p>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">{skill.enabled ? "Enabled" : "Disabled"}</span>
@@ -51,24 +56,9 @@ export function SkillCard({
         </div>
       </div>
 
-      <div className="space-y-2">
-        <p className="text-sm font-medium">Tools</p>
-        {skill.tools.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No tools declared for this skill.</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {skill.tools.map((tool) => (
-              <li key={tool.name} className="flex flex-wrap items-center gap-2">
-                <Badge variant="secondary" title={tool.description}>
-                  {tool.name}
-                </Badge>
-                {tool.description ? (
-                  <span className="text-xs text-muted-foreground">{tool.description}</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className="space-y-2 border-t pt-4">
+        <p className="text-sm font-medium">Skill text</p>
+        <SkillTextForm skill={skill} onSave={onSaveText} disabled={textSaving} />
       </div>
 
       <div className="space-y-2 border-t pt-4">

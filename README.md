@@ -81,7 +81,7 @@ need a login to the Langfuse project—session pages are not public and may cont
 | `calendars.readonly` | List calendars and read free slots (appointment booking) |
 | `calendars/events.readonly`, `calendars/events.write` | Read and create appointments |
 | `locations/customFields.readonly` | Map budget and preferred time custom fields |
-| `locations.readonly` | Read the location timezone |
+| `locations.readonly` | Optional legacy scope (business time is fixed to IST) |
 | `oauth.write` | Agency → location token exchange |
 
 ### Webhook

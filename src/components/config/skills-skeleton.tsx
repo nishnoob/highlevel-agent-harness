@@ -12,9 +12,16 @@ export function SkillsSkeleton() {
         ))}
       </div>
       <div className="flex-1 space-y-4 p-6">
-        <Skeleton className="h-6 w-48" />
-        <Skeleton className="h-4 w-full max-w-md" />
-        <Skeleton className="h-24 w-full rounded-lg" />
+        <div className="flex items-start justify-between gap-4">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-6 w-20" />
+        </div>
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-10 w-full max-w-lg" />
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="min-h-64 w-full rounded-md" />
+        <Skeleton className="h-24 w-full rounded-md" />
+        <Skeleton className="h-4 w-20" />
         <Skeleton className="h-32 w-full rounded-lg" />
       </div>
     </div>

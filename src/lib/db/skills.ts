@@ -7,18 +7,30 @@ export type SkillStateRow = {
   id: string;
   enabled: boolean;
   settings: Record<string, unknown>;
+  summary: string;
+  instructions: string;
+  tools: string[];
   updatedAt: Date;
 };
 
-export async function getSkillStates(): Promise<
-  Record<string, { enabled: boolean; settings: Record<string, unknown> }>
-> {
+export type SkillState = {
+  enabled: boolean;
+  settings: Record<string, unknown>;
+  summary: string;
+  instructions: string;
+  tools: string[];
+};
+
+export async function getSkillStates(): Promise<Record<string, SkillState>> {
   const rows = await getDb().select().from(skills);
-  const out: Record<string, { enabled: boolean; settings: Record<string, unknown> }> = {};
+  const out: Record<string, SkillState> = {};
   for (const row of rows) {
     out[row.id] = {
       enabled: row.enabled,
       settings: (row.settings ?? {}) as Record<string, unknown>,
+      summary: row.summary ?? "",
+      instructions: row.instructions ?? "",
+      tools: (row.tools ?? []) as string[],
     };
   }
   return out;
@@ -26,7 +38,13 @@ export async function getSkillStates(): Promise<
 
 export async function upsertSkillState(
   id: string,
-  patch: { enabled?: boolean; settings?: Record<string, unknown> },
+  patch: {
+    enabled?: boolean;
+    settings?: Record<string, unknown>;
+    summary?: string;
+    instructions?: string;
+    tools?: string[];
+  },
 ): Promise<SkillStateRow> {
   const db = getDb();
   const [existing] = await db.select().from(skills).where(eq(skills.id, id)).limit(1);
@@ -34,6 +52,9 @@ export async function upsertSkillState(
   const enabled = patch.enabled ?? existing?.enabled ?? true;
   const settings =
     patch.settings ?? ((existing?.settings ?? {}) as Record<string, unknown>);
+  const summary = patch.summary ?? existing?.summary ?? "";
+  const instructions = patch.instructions ?? existing?.instructions ?? "";
+  const tools = patch.tools ?? (existing?.tools as string[] | undefined) ?? [];
 
   const [row] = await db
     .insert(skills)
@@ -41,6 +62,9 @@ export async function upsertSkillState(
       id,
       enabled,
       settings,
+      summary,
+      instructions,
+      tools,
       updatedAt: new Date(),
     })
     .onConflictDoUpdate({
@@ -48,6 +72,9 @@ export async function upsertSkillState(
       set: {
         enabled,
         settings,
+        summary,
+        instructions,
+        tools,
         updatedAt: new Date(),
       },
     })
@@ -57,6 +84,9 @@ export async function upsertSkillState(
     id: row!.id,
     enabled: row!.enabled,
     settings: (row!.settings ?? {}) as Record<string, unknown>,
+    summary: row!.summary ?? "",
+    instructions: row!.instructions ?? "",
+    tools: (row!.tools ?? []) as string[],
     updatedAt: row!.updatedAt,
   };
 }
@@ -71,6 +101,9 @@ export async function seedSkillStateIfMissing(
       id,
       enabled: defaults.enabled,
       settings: defaults.settings,
+      summary: "",
+      instructions: "",
+      tools: [],
     })
     .onConflictDoNothing();
 }

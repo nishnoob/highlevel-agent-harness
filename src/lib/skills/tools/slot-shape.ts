@@ -1,8 +1,70 @@
-import { localHourInTimezone } from "@/lib/skills/tools/timezone-utils";
+import {
+  formatDateInTimezone,
+  localHourInTimezone,
+  startOfLocalDay,
+} from "@/lib/skills/tools/timezone-utils";
 
 export type PartOfDay = "morning" | "afternoon" | "evening" | "any";
 
 export type CompactDaySlots = { date: string; times: string[] };
+
+export type CustomerSlotOption = { time: string; startTime: string };
+
+export type CustomerDaySlots = {
+  date: string;
+  dayLabel: string;
+  options: CustomerSlotOption[];
+};
+
+function formatDayLabel(dateKey: string, timeZone: string): string {
+  const anchor = startOfLocalDay(dateKey, timeZone);
+  if (!anchor) return dateKey;
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(anchor);
+}
+
+function formatTimeLabel(iso: string, timeZone: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(d);
+}
+
+export function formatSlotsForCustomer(
+  slotsByDate: Record<string, string[]>,
+  timeZone: string,
+  opts: { maxDays: number; maxTimesPerDay: number },
+): CustomerDaySlots[] {
+  return toCompactSlots(slotsByDate, opts).map(({ date, times }) => ({
+    date,
+    dayLabel: formatDayLabel(date, timeZone),
+    options: times.map((startTime) => ({
+      time: formatTimeLabel(startTime, timeZone),
+      startTime,
+    })),
+  }));
+}
+
+export function formatBookedSlot(
+  startTime: string,
+  timeZone: string,
+): { date: string; dayLabel: string; time: string } {
+  const d = new Date(startTime);
+  const date = formatDateInTimezone(d, timeZone);
+  return {
+    date,
+    dayLabel: formatDayLabel(date, timeZone),
+    time: formatTimeLabel(startTime, timeZone),
+  };
+}
 
 export function filterSlotsByPartOfDay(
   slotsByDate: Record<string, string[]>,

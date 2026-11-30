@@ -11,6 +11,7 @@ export type LlmTurnResult =
       durationMs: number;
       usage: NormalizedTokenUsage | null;
       steps: number;
+      stepMs?: number[];
       responseMessages?: ModelMessage[];
     }
   | {
@@ -20,6 +21,7 @@ export type LlmTurnResult =
       durationMs: number;
       usage: NormalizedTokenUsage | null;
       steps: number;
+      stepMs?: number[];
     };
 
 export type LLMProvider = {

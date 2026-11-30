@@ -1,6 +1,7 @@
 import type { ModelMessage } from "ai";
 
 import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
+import { BUSINESS_TIMEZONE } from "@/lib/business-timezone";
 import { finalizeRun, insertPendingRun, setLangfuseTraceId, setRunAssembly } from "@/lib/db/agent-runs";
 import { isConversationHandedOver, markConversationHandedOver } from "@/lib/db/conversations";
 import { syncSessionUrlToContact } from "@/lib/crm/session-link";
@@ -27,7 +28,6 @@ import type { NormalizedTokenUsage, TurnTrigger } from "@/lib/memory/types";
 const WINDOW_VERSION = 1;
 
 function buildDateTimeInstructionBlock(now: Date, timeZone: string): string {
-  const iso = now.toISOString();
   const formatted = new Intl.DateTimeFormat("en-US", {
     timeZone,
     weekday: "long",
@@ -36,10 +36,9 @@ function buildDateTimeInstructionBlock(now: Date, timeZone: string): string {
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-    second: "2-digit",
     hour12: true,
   }).format(now);
-  return `Current date and time: ${formatted} (${timeZone}). ISO instant: ${iso}.`;
+  return `Current date and time: ${formatted} IST.`;
 }
 
 function messageHasToolParts(messages: ModelMessage[]): boolean {
@@ -157,7 +156,6 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
           let skillToolsContext: Record<string, unknown> | undefined;
           let skillPrepareStep: Awaited<ReturnType<typeof resolveForTurn>>["prepareStep"] | undefined;
           let skillInstructions = "";
-          let businessTimezone = "UTC";
 
           try {
             const resolved = await resolveForTurn({
@@ -171,7 +169,6 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
               },
             });
             skillInstructions = resolved.instructions;
-            businessTimezone = resolved.timezone ?? "UTC";
             skillPrepareStep = resolved.prepareStep;
             if (Object.keys(resolved.tools).length > 0) {
               skillTools = resolved.tools;
@@ -182,7 +179,7 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
             log.error("harness", "skill registry resolve failed", { err });
           }
 
-          const instructionsSuffix = [buildDateTimeInstructionBlock(turnNow, businessTimezone), skillInstructions]
+          const instructionsSuffix = [buildDateTimeInstructionBlock(turnNow, BUSINESS_TIMEZONE), skillInstructions]
             .filter((block) => block.trim().length > 0)
             .join("\n\n");
 

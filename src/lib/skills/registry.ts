@@ -14,30 +14,28 @@ export type ResolvedSkillForTurn = {
   activeTools: string[];
   toolsContext: Record<string, unknown>;
   instructions: string;
-  timezone?: string;
   prepareStep: NonNullable<Parameters<typeof streamText>[0]["prepareStep"]>;
 };
 
 export type SkillListEntry = {
   id: string;
   name: string;
-  description: string;
-  tools: { name: string; description: string }[];
   defaultEnabled: boolean;
   defaultSettings: Record<string, unknown>;
+};
+
+type EnabledSkillForTurn = {
+  skill: SkillDefinition;
+  settings: Record<string, unknown>;
+  summary: string;
+  instructions: string;
+  toolNames: string[];
 };
 
 export function registerSkill(def: SkillDefinition): void {
   if (skillsById.has(def.id)) {
     throw new Error(`[skills] duplicate skill id: ${def.id}`);
   }
-
-  for (const toolName of def.tools) {
-    if (!getTool(toolName)) {
-      throw new Error(`[skills] skill "${def.id}" references unknown tool: ${toolName}`);
-    }
-  }
-
   skillsById.set(def.id, def);
 }
 
@@ -49,11 +47,6 @@ export function listSkills(): SkillListEntry[] {
   return [...skillsById.values()].map((skill) => ({
     id: skill.id,
     name: skill.name,
-    description: skill.description,
-    tools: skill.tools.map((name) => {
-      const toolDef = getTool(name);
-      return { name, description: toolDef?.description ?? "" };
-    }),
     defaultEnabled: skill.defaultEnabled,
     defaultSettings: skill.defaultSettings,
   }));
@@ -75,6 +68,18 @@ function resolveSkillSettings(
   return { ...skill.defaultSettings };
 }
 
+function resolveSkillToolNames(skillId: string, rawTools: string[]): string[] {
+  const out: string[] = [];
+  for (const name of rawTools) {
+    if (!getTool(name)) {
+      log.warn("skills", "skill references unknown tool, skipping", { skillId, tool: name });
+      continue;
+    }
+    out.push(name);
+  }
+  return out;
+}
+
 function safeInputSummary(input: unknown): Record<string, unknown> {
   if (input === null || input === undefined) {
     return { input_type: typeof input };
@@ -86,7 +91,12 @@ function safeInputSummary(input: unknown): Record<string, unknown> {
 }
 
 function isErrorResult(result: unknown): boolean {
-  return typeof result === "object" && result !== null && "status" in result && (result as { status: string }).status === "error";
+  return (
+    typeof result === "object" &&
+    result !== null &&
+    "status" in result &&
+    (result as { status: string }).status === "error"
+  );
 }
 
 function wrapToolExecute(def: NonNullable<ReturnType<typeof getTool>>, turn: TurnContext) {
@@ -201,7 +211,7 @@ export async function resolveForTurn(turn: TurnContext): Promise<ResolvedSkillFo
 
   const states = await getSkillStates();
 
-  const enabledSkills: { skill: SkillDefinition; settings: Record<string, unknown> }[] = [];
+  const enabledSkills: EnabledSkillForTurn[] = [];
 
   for (const skill of definitions) {
     const state = states[skill.id];
@@ -209,7 +219,15 @@ export async function resolveForTurn(turn: TurnContext): Promise<ResolvedSkillFo
     if (!enabled) continue;
 
     const settings = resolveSkillSettings(skill, state?.settings);
-    enabledSkills.push({ skill, settings });
+    const summary = state?.summary ?? "";
+    const instructions = state?.instructions ?? "";
+    const toolNames = resolveSkillToolNames(skill.id, state?.tools ?? []);
+
+    if (!instructions.trim()) {
+      log.warn("skills", "enabled skill has empty instructions in database", { skillId: skill.id });
+    }
+
+    enabledSkills.push({ skill, settings, summary, instructions, toolNames });
   }
 
   const noopPrepareStep = buildPrepareStep([]);
@@ -224,20 +242,20 @@ export async function resolveForTurn(turn: TurnContext): Promise<ResolvedSkillFo
     };
   }
 
-  const toolNames = new Set<string>();
-  for (const { skill } of enabledSkills) {
-    for (const name of skill.tools) {
-      toolNames.add(name);
+  const allToolNames = new Set<string>();
+
+  for (const entry of enabledSkills) {
+    for (const name of entry.toolNames) {
+      allToolNames.add(name);
     }
   }
 
-  const activeTools = [...toolNames].sort();
   const toolsContext: Record<string, unknown> = {};
 
-  for (const toolName of activeTools) {
+  for (const toolName of allToolNames) {
     let merged: Record<string, unknown> = {};
-    for (const { skill, settings } of enabledSkills) {
-      if (!skill.tools.includes(toolName)) continue;
+    for (const { skill, settings, toolNames } of enabledSkills) {
+      if (!toolNames.includes(toolName)) continue;
       const fragment = await skill.buildToolContext(toolName, settings, turn);
       merged = { ...merged, ...fragment };
     }
@@ -246,25 +264,14 @@ export async function resolveForTurn(turn: TurnContext): Promise<ResolvedSkillFo
     }
   }
 
-  const instructionParts: string[] = [];
-  for (const { skill, settings } of enabledSkills) {
-    const raw = await skill.instructions(settings, turn);
-    const text = raw.trim();
-    if (text.length > 0) instructionParts.push(text);
-  }
-
-  let timezone: string | undefined;
-  for (const { skill, settings } of enabledSkills) {
-    if (!skill.resolveTimezone) continue;
-    const resolved = await skill.resolveTimezone(settings, turn);
-    if (resolved?.trim()) {
-      timezone = resolved.trim();
-      break;
-    }
-  }
+  const instructionParts = enabledSkills
+    .map((e) => e.instructions.trim())
+    .filter((t) => t.length > 0);
+  const instructions = instructionParts.join("\n\n");
+  const initialActiveTools = [...allToolNames].sort();
 
   const tools: Record<string, Tool> = {};
-  for (const toolName of activeTools) {
+  for (const toolName of allToolNames) {
     const def = getTool(toolName);
     if (!def) {
       log.warn("skills", "tool missing at resolve time, skipping", { tool: toolName });
@@ -273,14 +280,14 @@ export async function resolveForTurn(turn: TurnContext): Promise<ResolvedSkillFo
     tools[toolName] = buildSdkTool(def, turn);
   }
 
-  const resolvedActiveTools = Object.keys(tools).sort();
+  const resolvedInitialActive = initialActiveTools.filter((n) => n in tools);
+  const prepareStep = buildPrepareStep(resolvedInitialActive);
 
   return {
     tools,
-    activeTools: resolvedActiveTools,
+    activeTools: resolvedInitialActive,
     toolsContext,
-    instructions: instructionParts.join("\n\n"),
-    ...(timezone ? { timezone } : {}),
-    prepareStep: buildPrepareStep(resolvedActiveTools),
+    instructions,
+    prepareStep,
   };
 }
