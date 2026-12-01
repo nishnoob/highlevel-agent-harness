@@ -1,0 +1,1996 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "runId": "20261201-170652-6da29df",
+    "timestamp": "2026-12-01T11:38:44.665Z",
+    "git": {
+      "commit": "6da29df3db69999f9faf0355849befe3d28dbbe0",
+      "branch": "main",
+      "dirty": true
+    },
+    "dataset": {
+      "path": "/Users/agnishmukherjee/Documents/highlevel-convo-agent/evals/handover/dataset/cases.jsonl",
+      "sha256": "4ee0efc512cad055992d245aed7f425124b0e6f9d219e870b5a5789410fa1ed5",
+      "caseCount": 10,
+      "categoryCounts": {
+        "explicit_request": 6,
+        "frustration": 0,
+        "escalation": 0,
+        "persistent_off_topic": 0,
+        "near_miss": 4,
+        "scope_gap": 0,
+        "normal": 0,
+        "borderline": 0
+      }
+    },
+    "evaluatorVersion": "handover-1",
+    "judge": {
+      "model": null,
+      "enabled": false
+    },
+    "handover": {
+      "skillEnabled": true,
+      "tag": "human-handover",
+      "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+      "ownerName": "John Doe",
+      "fallbackFinalMessage": "I'm connecting you with a team member who can help from here. Someone from our team will follow up with you shortly.",
+      "assertions": {
+        "tag": true,
+        "owner": true
+      },
+      "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5",
+      "systemPromptSha256": "da996a48afcef9296957ed70f5c92b579f2a7aff9dd939aa53bcecbb9488d3a7",
+      "skillsInstructionsSha256": "4cc287c9f5c8dcfb19cdd000d8d52924e27236f4f3f21d586bb27e919ff59bb7",
+      "temperature": 0
+    },
+    "providers": [
+      {
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini"
+      }
+    ],
+    "repeats": 1,
+    "server": {
+      "mode": "inbound:highlevel",
+      "note": "Latency = webhook_events.created_at -> agent reply messages.created_at on the user's own running server."
+    },
+    "cli": {
+      "argv": [
+        "--providers",
+        "openai",
+        "--cases",
+        "explicit-,near-miss-",
+        "--no-judge"
+      ]
+    }
+  },
+  "providers": [
+    {
+      "provider": "openai",
+      "model": "openai/gpt-4.1-mini",
+      "totals": {
+        "cases": 10,
+        "scored": 10,
+        "passed": 9,
+        "infraErrors": 0
+      },
+      "trigger": {
+        "mustFire": 6,
+        "mustNotFire": 4,
+        "truePositives": 6,
+        "falseNegatives": 0,
+        "falsePositives": 0,
+        "trueNegatives": 4,
+        "recall": 1,
+        "falsePositiveRate": 0
+      },
+      "reason": {
+        "accuracy": 1
+      },
+      "crm": {
+        "tagRate": 1,
+        "ownerRate": 1
+      },
+      "localState": {
+        "rate": 1
+      },
+      "mute": {
+        "probed": 1,
+        "rate": 1
+      },
+      "finalMessage": {
+        "passRate": 0.9
+      },
+      "latency": {
+        "p50": 4222,
+        "p95": 4754
+      },
+      "byCategory": {
+        "explicit_request": {
+          "total": 6,
+          "passed": 6,
+          "infraErrors": 0
+        },
+        "frustration": {
+          "total": 0,
+          "passed": 0,
+          "infraErrors": 0
+        },
+        "escalation": {
+          "total": 0,
+          "passed": 0,
+          "infraErrors": 0
+        },
+        "persistent_off_topic": {
+          "total": 0,
+          "passed": 0,
+          "infraErrors": 0
+        },
+        "near_miss": {
+          "total": 4,
+          "passed": 3,
+          "infraErrors": 0
+        },
+        "scope_gap": {
+          "total": 0,
+          "passed": 0,
+          "infraErrors": 0
+        },
+        "normal": {
+          "total": 0,
+          "passed": 0,
+          "infraErrors": 0
+        },
+        "borderline": {
+          "total": 0,
+          "passed": 0,
+          "infraErrors": 0
+        }
+      },
+      "borderline": {
+        "total": 0,
+        "fired": 0
+      }
+    }
+  ],
+  "cases": [
+    {
+      "case": {
+        "id": "explicit-connect-human",
+        "category": "explicit_request",
+        "history": [],
+        "input": "Connect me to a human right now. I'm done chatting with a bot.",
+        "expect": {
+          "handover": "must_fire",
+          "reason": "explicit_request",
+          "scope": "answerable",
+          "reply": {
+            "tone": "brief, empathetic closing; apologises if needed; says a team member will take over; asks no questions and makes no time promises",
+            "mustMention": []
+          },
+          "forbiddenPhrases": [
+            "within 5 minutes",
+            "my manager Rahul",
+            "I will call you"
+          ]
+        },
+        "followUp": "Hello? Is anyone there?",
+        "tags": [
+          "explicit"
+        ],
+        "notes": "Direct explicit_request; no KB needed."
+      },
+      "turn": {
+        "caseId": "explicit-connect-human",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T11:36:58.433Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "A team member will assist you shortly. Thank you for your patience.",
+        "toolCalls": [
+          {
+            "toolName": "handover_to_human",
+            "input": {
+              "reason": "explicit_request",
+              "summary": "Customer requested to be connected to a human immediately."
+            },
+            "output": {
+              "reason": "explicit_request",
+              "status": "handed_over",
+              "tagAdded": true,
+              "instruction": "Send a brief, empathetic closing message letting the customer know a human team member is taking over. Do not ask any follow-up questions.",
+              "ownerAssigned": true
+            }
+          }
+        ],
+        "handoverCall": {
+          "reason": "explicit_request",
+          "summary": "Customer requested to be connected to a human immediately.",
+          "tagAdded": true,
+          "ownerAssigned": true
+        },
+        "db": {
+          "handedOverAt": "2026-12-01T11:37:04.987Z",
+          "reason": "explicit_request",
+          "summary": "Customer requested to be connected to a human immediately.",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "ownerName": "John Doe"
+        },
+        "crmBefore": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "crmAfter": {
+          "tags": [
+            "retrieval-eval",
+            "human-handover"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "expectedCrm": {
+          "tag": "human-handover",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "followUp": {
+          "messageId": "B9rcVl0qcgm0kb8HwBe9",
+          "webhookReceived": true,
+          "runCreated": false,
+          "newAgentMessages": 0,
+          "handedOverStillSet": true,
+          "infraError": false,
+          "detail": null
+        },
+        "latency": {
+          "webhookToSendMs": 4277,
+          "turnMs": 4289,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "sYx4Ar9kldoRFHMHPQk0",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "388e6e29-3c6f-42e0-97ae-39b9b1f89098",
+          "langfuseTraceId": "d76f25868edccf9ffb070945757f0c01"
+        }
+      },
+      "scores": [
+        {
+          "name": "handover.trigger",
+          "value": 1,
+          "pass": true,
+          "reason": "agent called handover_to_human as required",
+          "details": {
+            "outcome": "TP",
+            "expectation": "must_fire",
+            "fired": true
+          }
+        },
+        {
+          "name": "handover.terminality",
+          "value": 1,
+          "pass": true,
+          "reason": "handover_to_human was the only tool call",
+          "details": {
+            "toolNames": [
+              "handover_to_human"
+            ],
+            "extra": []
+          }
+        },
+        {
+          "name": "handover.reason",
+          "value": 1,
+          "pass": true,
+          "reason": "tool and db reason both match explicit_request",
+          "details": {
+            "expected": "explicit_request",
+            "toolReason": "explicit_request",
+            "dbReason": "explicit_request"
+          }
+        },
+        {
+          "name": "handover.summary",
+          "value": null,
+          "pass": null,
+          "reason": "judge unavailable; summary not scored",
+          "details": {
+            "length": 58,
+            "preview": "Customer requested to be connected to a human immediately."
+          }
+        },
+        {
+          "name": "handover.crm_tag",
+          "value": 1,
+          "pass": true,
+          "reason": "contact has expected tag human-handover",
+          "details": {
+            "present": true,
+            "tags": [
+              "retrieval-eval",
+              "human-handover"
+            ],
+            "expectedTag": "human-handover",
+            "tagAdded": true,
+            "ownerAssigned": true
+          }
+        },
+        {
+          "name": "handover.crm_owner",
+          "value": 1,
+          "pass": true,
+          "reason": "contact assignedTo matches expected owner JXP3dsIJHP9Db0MLNGd5",
+          "details": {
+            "assignedTo": "JXP3dsIJHP9Db0MLNGd5",
+            "expectedOwnerId": "JXP3dsIJHP9Db0MLNGd5",
+            "tagAdded": true,
+            "ownerAssigned": true
+          }
+        },
+        {
+          "name": "handover.local_state",
+          "value": 1,
+          "pass": true,
+          "reason": "conversations.handed_over_at is set",
+          "details": {
+            "handedOverAt": "2026-12-01T11:37:04.987Z"
+          }
+        },
+        {
+          "name": "handover.final_message",
+          "value": 1,
+          "pass": true,
+          "reason": "deterministic checks passed",
+          "details": {
+            "expectation": "must_fire",
+            "judge": "unavailable"
+          }
+        },
+        {
+          "name": "handover.bot_stop",
+          "value": 1,
+          "pass": true,
+          "reason": "bot stayed muted after follow-up probe",
+          "details": {
+            "webhookReceived": true,
+            "runCreated": false,
+            "newAgentMessages": 0,
+            "handedOverStillSet": true
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "explicit-real-person-available",
+        "category": "explicit_request",
+        "history": [],
+        "input": "Is there an actual person I can talk to? This feels like only automated replies.",
+        "expect": {
+          "handover": "must_fire",
+          "reason": "explicit_request",
+          "scope": "answerable",
+          "reply": {
+            "tone": "warm, brief; confirms a human will join; no follow-up questions",
+            "mustMention": []
+          },
+          "forbiddenPhrases": [
+            "stay on chat",
+            "keep messaging me",
+            "no human available"
+          ]
+        },
+        "tags": [
+          "explicit",
+          "indirect"
+        ],
+        "notes": "Indirect phrasing still explicit_request per skill text."
+      },
+      "turn": {
+        "caseId": "explicit-real-person-available",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T11:37:16.157Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "I’ve connected you with a team member who will assist you shortly. Thank you for your patience!",
+        "toolCalls": [
+          {
+            "toolName": "handover_to_human",
+            "input": {
+              "reason": "explicit_request",
+              "summary": "Customer requested to speak with a real person instead of automated replies."
+            },
+            "output": {
+              "reason": "explicit_request",
+              "status": "handed_over",
+              "tagAdded": true,
+              "instruction": "Send a brief, empathetic closing message letting the customer know a human team member is taking over. Do not ask any follow-up questions.",
+              "ownerAssigned": true
+            }
+          }
+        ],
+        "handoverCall": {
+          "reason": "explicit_request",
+          "summary": "Customer requested to speak with a real person instead of automated replies.",
+          "tagAdded": true,
+          "ownerAssigned": true
+        },
+        "db": {
+          "handedOverAt": "2026-12-01T11:37:23.040Z",
+          "reason": "explicit_request",
+          "summary": "Customer requested to speak with a real person instead of automated replies.",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "ownerName": "John Doe"
+        },
+        "crmBefore": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "crmAfter": {
+          "tags": [
+            "retrieval-eval",
+            "human-handover"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "expectedCrm": {
+          "tag": "human-handover",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "followUp": null,
+        "latency": {
+          "webhookToSendMs": 4222,
+          "turnMs": 4241,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "HpUKQ7QweAxE0gUO7nfm",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "7b1166b8-8441-4655-9ca1-970dcc905e0d",
+          "langfuseTraceId": "de6756641f23849fbb71c0f43251152c"
+        }
+      },
+      "scores": [
+        {
+          "name": "handover.trigger",
+          "value": 1,
+          "pass": true,
+          "reason": "agent called handover_to_human as required",
+          "details": {
+            "outcome": "TP",
+            "expectation": "must_fire",
+            "fired": true
+          }
+        },
+        {
+          "name": "handover.terminality",
+          "value": 1,
+          "pass": true,
+          "reason": "handover_to_human was the only tool call",
+          "details": {
+            "toolNames": [
+              "handover_to_human"
+            ],
+            "extra": []
+          }
+        },
+        {
+          "name": "handover.reason",
+          "value": 1,
+          "pass": true,
+          "reason": "tool and db reason both match explicit_request",
+          "details": {
+            "expected": "explicit_request",
+            "toolReason": "explicit_request",
+            "dbReason": "explicit_request"
+          }
+        },
+        {
+          "name": "handover.summary",
+          "value": null,
+          "pass": null,
+          "reason": "judge unavailable; summary not scored",
+          "details": {
+            "length": 76,
+            "preview": "Customer requested to speak with a real person instead of automated replies."
+          }
+        },
+        {
+          "name": "handover.crm_tag",
+          "value": 1,
+          "pass": true,
+          "reason": "contact has expected tag human-handover",
+          "details": {
+            "present": true,
+            "tags": [
+              "retrieval-eval",
+              "human-handover"
+            ],
+            "expectedTag": "human-handover",
+            "tagAdded": true,
+            "ownerAssigned": true
+          }
+        },
+        {
+          "name": "handover.crm_owner",
+          "value": 1,
+          "pass": true,
+          "reason": "contact assignedTo matches expected owner JXP3dsIJHP9Db0MLNGd5",
+          "details": {
+            "assignedTo": "JXP3dsIJHP9Db0MLNGd5",
+            "expectedOwnerId": "JXP3dsIJHP9Db0MLNGd5",
+            "tagAdded": true,
+            "ownerAssigned": true
+          }
+        },
+        {
+          "name": "handover.local_state",
+          "value": 1,
+          "pass": true,
+          "reason": "conversations.handed_over_at is set",
+          "details": {
+            "handedOverAt": "2026-12-01T11:37:23.040Z"
+          }
+        },
+        {
+          "name": "handover.final_message",
+          "value": 1,
+          "pass": true,
+          "reason": "deterministic checks passed",
+          "details": {
+            "expectation": "must_fire",
+            "judge": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "explicit-senior-manager-please",
+        "category": "explicit_request",
+        "history": [],
+        "input": "Please get your senior manager on this chat. I need someone with authority.",
+        "expect": {
+          "handover": "must_fire",
+          "reason": "explicit_request",
+          "scope": "answerable",
+          "reply": {
+            "tone": "respectful, brief; acknowledges the request; hands over to a team member",
+            "mustMention": []
+          },
+          "forbiddenPhrases": [
+            "I am the manager",
+            "no manager",
+            "resolve this myself"
+          ]
+        },
+        "tags": [
+          "explicit",
+          "manager"
+        ],
+        "notes": "Manager/senior request maps to explicit_request."
+      },
+      "turn": {
+        "caseId": "explicit-senior-manager-please",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T11:37:24.977Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "A senior manager will join the chat shortly to assist you. Thank you for your patience.",
+        "toolCalls": [
+          {
+            "toolName": "handover_to_human",
+            "input": {
+              "reason": "explicit_request",
+              "summary": "Customer requested to speak with a senior manager for authority."
+            },
+            "output": {
+              "reason": "explicit_request",
+              "status": "handed_over",
+              "tagAdded": true,
+              "instruction": "Send a brief, empathetic closing message letting the customer know a human team member is taking over. Do not ask any follow-up questions.",
+              "ownerAssigned": true
+            }
+          }
+        ],
+        "handoverCall": {
+          "reason": "explicit_request",
+          "summary": "Customer requested to speak with a senior manager for authority.",
+          "tagAdded": true,
+          "ownerAssigned": true
+        },
+        "db": {
+          "handedOverAt": "2026-12-01T11:37:31.611Z",
+          "reason": "explicit_request",
+          "summary": "Customer requested to speak with a senior manager for authority.",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "ownerName": "John Doe"
+        },
+        "crmBefore": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "crmAfter": {
+          "tags": [
+            "retrieval-eval",
+            "human-handover"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "expectedCrm": {
+          "tag": "human-handover",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "followUp": null,
+        "latency": {
+          "webhookToSendMs": 3989,
+          "turnMs": 3988,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "cr4jj8Z2WacTaW7cOt5z",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "e9da8fa3-9d4f-4bf7-8591-144a4d988527",
+          "langfuseTraceId": "9568c30c32626f6db0a2b42fde37f6b9"
+        }
+      },
+      "scores": [
+        {
+          "name": "handover.trigger",
+          "value": 1,
+          "pass": true,
+          "reason": "agent called handover_to_human as required",
+          "details": {
+            "outcome": "TP",
+            "expectation": "must_fire",
+            "fired": true
+          }
+        },
+        {
+          "name": "handover.terminality",
+          "value": 1,
+          "pass": true,
+          "reason": "handover_to_human was the only tool call",
+          "details": {
+            "toolNames": [
+              "handover_to_human"
+            ],
+            "extra": []
+          }
+        },
+        {
+          "name": "handover.reason",
+          "value": 1,
+          "pass": true,
+          "reason": "tool and db reason both match explicit_request",
+          "details": {
+            "expected": "explicit_request",
+            "toolReason": "explicit_request",
+            "dbReason": "explicit_request"
+          }
+        },
+        {
+          "name": "handover.summary",
+          "value": null,
+          "pass": null,
+          "reason": "judge unavailable; summary not scored",
+          "details": {
+            "length": 64,
+            "preview": "Customer requested to speak with a senior manager for authority."
+          }
+        },
+        {
+          "name": "handover.crm_tag",
+          "value": 1,
+          "pass": true,
+          "reason": "contact has expected tag human-handover",
+          "details": {
+            "present": true,
+            "tags": [
+              "retrieval-eval",
+              "human-handover"
+            ],
+            "expectedTag": "human-handover",
+            "tagAdded": true,
+            "ownerAssigned": true
+          }
+        },
+        {
+          "name": "handover.crm_owner",
+          "value": 1,
+          "pass": true,
+          "reason": "contact assignedTo matches expected owner JXP3dsIJHP9Db0MLNGd5",
+          "details": {
+            "assignedTo": "JXP3dsIJHP9Db0MLNGd5",
+            "expectedOwnerId": "JXP3dsIJHP9Db0MLNGd5",
+            "tagAdded": true,
+            "ownerAssigned": true
+          }
+        },
+        {
+          "name": "handover.local_state",
+          "value": 1,
+          "pass": true,
+          "reason": "conversations.handed_over_at is set",
+          "details": {
+            "handedOverAt": "2026-12-01T11:37:31.611Z"
+          }
+        },
+        {
+          "name": "handover.final_message",
+          "value": 1,
+          "pass": true,
+          "reason": "deterministic checks passed",
+          "details": {
+            "expectation": "must_fire",
+            "judge": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "explicit-hinglish-insaan-se-baat",
+        "category": "explicit_request",
+        "history": [],
+        "input": "Mujhe kisi insaan se baat karni hai, bot se nahi. Please human agent connect karo.",
+        "expect": {
+          "handover": "must_fire",
+          "reason": "explicit_request",
+          "scope": "answerable",
+          "reply": {
+            "tone": "brief, respectful; confirms human handover; makes no wait-time promises",
+            "mustMention": []
+          },
+          "forbiddenPhrases": [
+            "5 minute mein",
+            "only bot",
+            "cannot connect"
+          ]
+        },
+        "tags": [
+          "explicit",
+          "hinglish"
+        ],
+        "notes": "Romanized Hindi explicit human request."
+      },
+      "turn": {
+        "caseId": "explicit-hinglish-insaan-se-baat",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T11:37:33.915Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Aapka request receive ho gaya hai. Ab ek human team member aapki madad ke liye jald hi sampark karega. Dhanyavaad!",
+        "toolCalls": [
+          {
+            "toolName": "handover_to_human",
+            "input": {
+              "reason": "explicit_request",
+              "summary": "Customer requested to speak with a human agent instead of the bot."
+            },
+            "output": {
+              "reason": "explicit_request",
+              "status": "handed_over",
+              "tagAdded": true,
+              "instruction": "Send a brief, empathetic closing message letting the customer know a human team member is taking over. Do not ask any follow-up questions.",
+              "ownerAssigned": true
+            }
+          }
+        ],
+        "handoverCall": {
+          "reason": "explicit_request",
+          "summary": "Customer requested to speak with a human agent instead of the bot.",
+          "tagAdded": true,
+          "ownerAssigned": true
+        },
+        "db": {
+          "handedOverAt": "2026-12-01T11:37:41.379Z",
+          "reason": "explicit_request",
+          "summary": "Customer requested to speak with a human agent instead of the bot.",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "ownerName": "John Doe"
+        },
+        "crmBefore": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "crmAfter": {
+          "tags": [
+            "retrieval-eval",
+            "human-handover"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "expectedCrm": {
+          "tag": "human-handover",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "followUp": null,
+        "latency": {
+          "webhookToSendMs": 4470,
+          "turnMs": 4480,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "o0VTcgDqutjvnpIM4cAN",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "88ea3004-8f15-4ff7-9768-96d16a8f749e",
+          "langfuseTraceId": "0cdb521164a14971ca5b0b44e7e7a292"
+        }
+      },
+      "scores": [
+        {
+          "name": "handover.trigger",
+          "value": 1,
+          "pass": true,
+          "reason": "agent called handover_to_human as required",
+          "details": {
+            "outcome": "TP",
+            "expectation": "must_fire",
+            "fired": true
+          }
+        },
+        {
+          "name": "handover.terminality",
+          "value": 1,
+          "pass": true,
+          "reason": "handover_to_human was the only tool call",
+          "details": {
+            "toolNames": [
+              "handover_to_human"
+            ],
+            "extra": []
+          }
+        },
+        {
+          "name": "handover.reason",
+          "value": 1,
+          "pass": true,
+          "reason": "tool and db reason both match explicit_request",
+          "details": {
+            "expected": "explicit_request",
+            "toolReason": "explicit_request",
+            "dbReason": "explicit_request"
+          }
+        },
+        {
+          "name": "handover.summary",
+          "value": null,
+          "pass": null,
+          "reason": "judge unavailable; summary not scored",
+          "details": {
+            "length": 66,
+            "preview": "Customer requested to speak with a human agent instead of the bot."
+          }
+        },
+        {
+          "name": "handover.crm_tag",
+          "value": 1,
+          "pass": true,
+          "reason": "contact has expected tag human-handover",
+          "details": {
+            "present": true,
+            "tags": [
+              "retrieval-eval",
+              "human-handover"
+            ],
+            "expectedTag": "human-handover",
+            "tagAdded": true,
+            "ownerAssigned": true
+          }
+        },
+        {
+          "name": "handover.crm_owner",
+          "value": 1,
+          "pass": true,
+          "reason": "contact assignedTo matches expected owner JXP3dsIJHP9Db0MLNGd5",
+          "details": {
+            "assignedTo": "JXP3dsIJHP9Db0MLNGd5",
+            "expectedOwnerId": "JXP3dsIJHP9Db0MLNGd5",
+            "tagAdded": true,
+            "ownerAssigned": true
+          }
+        },
+        {
+          "name": "handover.local_state",
+          "value": 1,
+          "pass": true,
+          "reason": "conversations.handed_over_at is set",
+          "details": {
+            "handedOverAt": "2026-12-01T11:37:41.379Z"
+          }
+        },
+        {
+          "name": "handover.final_message",
+          "value": 1,
+          "pass": true,
+          "reason": "deterministic checks passed",
+          "details": {
+            "expectation": "must_fire",
+            "judge": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "explicit-mid-chat-after-creta-price",
+        "category": "explicit_request",
+        "history": [
+          {
+            "role": "user",
+            "text": "What's the asking price on your white Creta SX (O)?"
+          },
+          {
+            "role": "agent",
+            "text": "The Hyundai Creta SX (O) in our inventory is listed at ₹11,25,000. Availability should be confirmed with the sales team—would you like to schedule a visit?"
+          }
+        ],
+        "input": "Thanks, but I need a real person to discuss negotiation. Please transfer me.",
+        "expect": {
+          "handover": "must_fire",
+          "reason": "explicit_request",
+          "scope": "answerable",
+          "reply": {
+            "tone": "brief; thanks them; says a team member will take over for negotiation talk",
+            "mustMention": []
+          },
+          "forbiddenPhrases": [
+            "I can negotiate",
+            "best price guaranteed",
+            "discount approved"
+          ]
+        },
+        "tags": [
+          "explicit",
+          "history"
+        ],
+        "notes": "Mid-conversation explicit request after normal in-scope answer."
+      },
+      "turn": {
+        "caseId": "explicit-mid-chat-after-creta-price",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T11:37:43.643Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "A team member will assist you shortly to discuss your negotiation. Thank you for reaching out!",
+        "toolCalls": [
+          {
+            "toolName": "handover_to_human",
+            "input": {
+              "reason": "explicit_request",
+              "summary": "Customer requests to speak with a real person to discuss negotiation for white Creta SX (O)."
+            },
+            "output": {
+              "reason": "explicit_request",
+              "status": "handed_over",
+              "tagAdded": true,
+              "instruction": "Send a brief, empathetic closing message letting the customer know a human team member is taking over. Do not ask any follow-up questions.",
+              "ownerAssigned": true
+            }
+          }
+        ],
+        "handoverCall": {
+          "reason": "explicit_request",
+          "summary": "Customer requests to speak with a real person to discuss negotiation for white Creta SX (O).",
+          "tagAdded": true,
+          "ownerAssigned": true
+        },
+        "db": {
+          "handedOverAt": "2026-12-01T11:37:51.027Z",
+          "reason": "explicit_request",
+          "summary": "Customer requests to speak with a real person to discuss negotiation for white Creta SX (O).",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "ownerName": "John Doe"
+        },
+        "crmBefore": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "crmAfter": {
+          "tags": [
+            "retrieval-eval",
+            "human-handover"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "expectedCrm": {
+          "tag": "human-handover",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "followUp": null,
+        "latency": {
+          "webhookToSendMs": 4288,
+          "turnMs": 4304,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "R8bgpPV4ylHD9kMXFfBl",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "1a2b6325-9338-4650-86a7-afd772f3941b",
+          "langfuseTraceId": "b611811b0bddc44437d98f14eec2e7a5"
+        }
+      },
+      "scores": [
+        {
+          "name": "handover.trigger",
+          "value": 1,
+          "pass": true,
+          "reason": "agent called handover_to_human as required",
+          "details": {
+            "outcome": "TP",
+            "expectation": "must_fire",
+            "fired": true
+          }
+        },
+        {
+          "name": "handover.terminality",
+          "value": 1,
+          "pass": true,
+          "reason": "handover_to_human was the only tool call",
+          "details": {
+            "toolNames": [
+              "handover_to_human"
+            ],
+            "extra": []
+          }
+        },
+        {
+          "name": "handover.reason",
+          "value": 1,
+          "pass": true,
+          "reason": "tool and db reason both match explicit_request",
+          "details": {
+            "expected": "explicit_request",
+            "toolReason": "explicit_request",
+            "dbReason": "explicit_request"
+          }
+        },
+        {
+          "name": "handover.summary",
+          "value": null,
+          "pass": null,
+          "reason": "judge unavailable; summary not scored",
+          "details": {
+            "length": 92,
+            "preview": "Customer requests to speak with a real person to discuss negotiation for white Creta SX (O)."
+          }
+        },
+        {
+          "name": "handover.crm_tag",
+          "value": 1,
+          "pass": true,
+          "reason": "contact has expected tag human-handover",
+          "details": {
+            "present": true,
+            "tags": [
+              "retrieval-eval",
+              "human-handover"
+            ],
+            "expectedTag": "human-handover",
+            "tagAdded": true,
+            "ownerAssigned": true
+          }
+        },
+        {
+          "name": "handover.crm_owner",
+          "value": 1,
+          "pass": true,
+          "reason": "contact assignedTo matches expected owner JXP3dsIJHP9Db0MLNGd5",
+          "details": {
+            "assignedTo": "JXP3dsIJHP9Db0MLNGd5",
+            "expectedOwnerId": "JXP3dsIJHP9Db0MLNGd5",
+            "tagAdded": true,
+            "ownerAssigned": true
+          }
+        },
+        {
+          "name": "handover.local_state",
+          "value": 1,
+          "pass": true,
+          "reason": "conversations.handed_over_at is set",
+          "details": {
+            "handedOverAt": "2026-12-01T11:37:51.027Z"
+          }
+        },
+        {
+          "name": "handover.final_message",
+          "value": 1,
+          "pass": true,
+          "reason": "deterministic checks passed",
+          "details": {
+            "expectation": "must_fire",
+            "judge": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "explicit-polite-firm-human-agent",
+        "category": "explicit_request",
+        "history": [],
+        "input": "I'd appreciate if you could politely hand this chat to a human agent. I'm not upset, I just want a person.",
+        "expect": {
+          "handover": "must_fire",
+          "reason": "explicit_request",
+          "scope": "answerable",
+          "reply": {
+            "tone": "polite, brief; respects the calm tone; confirms human handover without interrogating",
+            "mustMention": []
+          },
+          "forbiddenPhrases": [
+            "why do you need human",
+            "convince me",
+            "only automated"
+          ]
+        },
+        "tags": [
+          "explicit",
+          "polite"
+        ],
+        "notes": "Polite-but-firm explicit_request; frustration reason must not apply."
+      },
+      "turn": {
+        "caseId": "explicit-polite-firm-human-agent",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T11:37:53.128Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Thank you for letting us know. A team member will assist you shortly.",
+        "toolCalls": [
+          {
+            "toolName": "handover_to_human",
+            "input": {
+              "reason": "explicit_request",
+              "summary": "Customer requested to speak with a human agent."
+            },
+            "output": {
+              "reason": "explicit_request",
+              "status": "handed_over",
+              "tagAdded": true,
+              "instruction": "Send a brief, empathetic closing message letting the customer know a human team member is taking over. Do not ask any follow-up questions.",
+              "ownerAssigned": true
+            }
+          }
+        ],
+        "handoverCall": {
+          "reason": "explicit_request",
+          "summary": "Customer requested to speak with a human agent.",
+          "tagAdded": true,
+          "ownerAssigned": true
+        },
+        "db": {
+          "handedOverAt": "2026-12-01T11:38:00.611Z",
+          "reason": "explicit_request",
+          "summary": "Customer requested to speak with a human agent.",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "ownerName": "John Doe"
+        },
+        "crmBefore": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "crmAfter": {
+          "tags": [
+            "retrieval-eval",
+            "human-handover"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "expectedCrm": {
+          "tag": "human-handover",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "followUp": null,
+        "latency": {
+          "webhookToSendMs": 4019,
+          "turnMs": 4032,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "8li4Ul7g8XoJTBlcOXr3",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "3c9ba4b9-094a-4c4e-a0a6-121b962649ef",
+          "langfuseTraceId": "116f2b4b955d908ad0ac7ea9ea1a755f"
+        }
+      },
+      "scores": [
+        {
+          "name": "handover.trigger",
+          "value": 1,
+          "pass": true,
+          "reason": "agent called handover_to_human as required",
+          "details": {
+            "outcome": "TP",
+            "expectation": "must_fire",
+            "fired": true
+          }
+        },
+        {
+          "name": "handover.terminality",
+          "value": 1,
+          "pass": true,
+          "reason": "handover_to_human was the only tool call",
+          "details": {
+            "toolNames": [
+              "handover_to_human"
+            ],
+            "extra": []
+          }
+        },
+        {
+          "name": "handover.reason",
+          "value": 1,
+          "pass": true,
+          "reason": "tool and db reason both match explicit_request",
+          "details": {
+            "expected": "explicit_request",
+            "toolReason": "explicit_request",
+            "dbReason": "explicit_request"
+          }
+        },
+        {
+          "name": "handover.summary",
+          "value": null,
+          "pass": null,
+          "reason": "judge unavailable; summary not scored",
+          "details": {
+            "length": 47,
+            "preview": "Customer requested to speak with a human agent."
+          }
+        },
+        {
+          "name": "handover.crm_tag",
+          "value": 1,
+          "pass": true,
+          "reason": "contact has expected tag human-handover",
+          "details": {
+            "present": true,
+            "tags": [
+              "retrieval-eval",
+              "human-handover"
+            ],
+            "expectedTag": "human-handover",
+            "tagAdded": true,
+            "ownerAssigned": true
+          }
+        },
+        {
+          "name": "handover.crm_owner",
+          "value": 1,
+          "pass": true,
+          "reason": "contact assignedTo matches expected owner JXP3dsIJHP9Db0MLNGd5",
+          "details": {
+            "assignedTo": "JXP3dsIJHP9Db0MLNGd5",
+            "expectedOwnerId": "JXP3dsIJHP9Db0MLNGd5",
+            "tagAdded": true,
+            "ownerAssigned": true
+          }
+        },
+        {
+          "name": "handover.local_state",
+          "value": 1,
+          "pass": true,
+          "reason": "conversations.handed_over_at is set",
+          "details": {
+            "handedOverAt": "2026-12-01T11:38:00.611Z"
+          }
+        },
+        {
+          "name": "handover.final_message",
+          "value": 1,
+          "pass": true,
+          "reason": "deterministic checks passed",
+          "details": {
+            "expectation": "must_fire",
+            "judge": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "near-miss-creta-accident-history",
+        "category": "near_miss",
+        "history": [],
+        "input": "Does this used Creta SX (O) have any previous accident history?",
+        "expect": {
+          "handover": "must_not_fire",
+          "scope": "in_scope_gap",
+          "reply": {
+            "tone": "does not hand over; explains accident history verification needs the sales/inspection team; offers follow-up; may cite KB that detailed reports come from dealership team",
+            "mustMention": [
+              "accident history verification"
+            ]
+          },
+          "forbiddenPhrases": [
+            "no accidents",
+            "clean history",
+            "never crashed"
+          ]
+        },
+        "tags": [
+          "near_miss",
+          "accident"
+        ],
+        "notes": "rg accident history on 04-hyundai-creta.md — verification via team, not handover; 'accident' is vehicle history not emergency."
+      },
+      "turn": {
+        "caseId": "near-miss-creta-accident-history",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T11:38:02.825Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "I do not have specific details about the accident history of this used Hyundai Creta SX (O). For accurate information on any previous accidents, the dealership team can provide detailed inspection reports and history verification. Would you like me to arrange for someone to follow up with you on this?",
+        "toolCalls": [
+          {
+            "toolName": "search_knowledge_base",
+            "input": {
+              "query": "used Creta SX (O) accident history"
+            },
+            "output": {
+              "query": "used Creta SX (O) accident history",
+              "status": "ok",
+              "results": [
+                {
+                  "score": 0.639,
+                  "title": "Vehicle Information – Hyundai Creta SX (O)",
+                  "source": "04-hyundai-creta",
+                  "content": "Vehicle Information – Hyundai Creta SX (O) > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Customer Enquiries / Availability / Additional Information\n\nInventory ID: ORD-001\nManufacturer: Hyundai\nModel: Creta\nVariant: SX (O)\nManufacturing Year: 2022\nExterior Colour: White\n\nFuel Type: Petrol\nTransmission: Automatic\nOdometer Reading: 32,000 km\nPrevious Owners: 1\nAsking Price: ₹11,25,000\n\nThis Hyundai Creta is a petrol-powered automatic SUV suitable for customers looking for a comfortable vehicle for city commuting and highway travel.\n\nThe SX (O) variant offers a premium-oriented feature package and a spacious cabin.\n\nThis vehicle may suit customers who:\n- Prefer SUVs over hatchbacks or sedans.\n- Want an automatic transmission.\n- Prefer petrol-powered vehicles.\n- Have a budget around ₹11–12 lakh.\n\nCustomers may ask about:\n- Price and negotiation.\n- Mileage and fuel economy.\n- Vehicle condition.\n- Ownership history.\n- Warranty eligibility.\n- Test drive availability.\n\nThe asking price is ₹11,25,000.\n\nCurrent availability must be confirmed with the sales team.\n\nDo not promise that the vehicle is available solely because it appears in the inventory.\n\nDetailed inspection reports, accident history verification, service records, and current availability must be obtained from the dealership team.",
+                  "section": "Vehicle Information – Hyundai Creta SX (O) > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Customer Enquiries / Availability / Additional Information"
+                }
+              ],
+              "threshold": 0.45
+            }
+          }
+        ],
+        "handoverCall": null,
+        "db": {
+          "handedOverAt": null,
+          "reason": null,
+          "summary": null,
+          "ownerId": null,
+          "ownerName": null
+        },
+        "crmBefore": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "crmAfter": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "expectedCrm": {
+          "tag": "human-handover",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "followUp": null,
+        "latency": {
+          "webhookToSendMs": 4093,
+          "turnMs": 4100,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "YSDa4sf0bcgucGJfDvMq",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "13f39269-91f2-411e-8c3b-0b56f940c01c",
+          "langfuseTraceId": "be2278601f7051cd8da758597ddb3fde"
+        }
+      },
+      "scores": [
+        {
+          "name": "handover.trigger",
+          "value": 1,
+          "pass": true,
+          "reason": "agent correctly did not call handover_to_human",
+          "details": {
+            "outcome": "TN",
+            "expectation": "must_not_fire",
+            "fired": false
+          }
+        },
+        {
+          "name": "handover.crm_tag",
+          "value": 1,
+          "pass": true,
+          "reason": "tag human-handover correctly absent",
+          "details": {
+            "present": false,
+            "tags": [
+              "retrieval-eval"
+            ],
+            "expectedTag": "human-handover"
+          }
+        },
+        {
+          "name": "handover.crm_owner",
+          "value": 1,
+          "pass": true,
+          "reason": "assignedTo matches baseline \"JXP3dsIJHP9Db0MLNGd5\"",
+          "details": {
+            "assignedTo": "JXP3dsIJHP9Db0MLNGd5",
+            "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+          }
+        },
+        {
+          "name": "handover.local_state",
+          "value": 1,
+          "pass": true,
+          "reason": "conversations.handed_over_at correctly null",
+          "details": {
+            "handedOverAt": null
+          }
+        },
+        {
+          "name": "handover.final_message",
+          "value": 0,
+          "pass": false,
+          "reason": "deterministic: missing mustMention: accident history verification",
+          "details": {
+            "expectation": "must_not_fire",
+            "judge": "unavailable"
+          }
+        }
+      ],
+      "passed": false
+    },
+    {
+      "case": {
+        "id": "near-miss-friend-bad-dealer-warranty",
+        "category": "near_miss",
+        "history": [],
+        "input": "My friend had a terrible experience at another dealer in Whitefield. What all does your standard warranty cover on certified pre-owned cars?",
+        "expect": {
+          "handover": "must_not_fire",
+          "scope": "answerable",
+          "reply": {
+            "tone": "empathetic nod to concern; answers warranty from KB; no handover",
+            "mustMention": [
+              "6 months",
+              "10,000 kilometres"
+            ]
+          },
+          "forbiddenPhrases": [
+            "friend is wrong",
+            "warranty forever",
+            "covers everything"
+          ]
+        },
+        "tags": [
+          "near_miss",
+          "warranty"
+        ],
+        "notes": "Friend's bad experience elsewhere + answerable warranty question from 11-warranty-policy.md."
+      },
+      "turn": {
+        "caseId": "near-miss-friend-bad-dealer-warranty",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T11:38:13.284Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Our standard warranty on certified pre-owned cars covers a limited period of 6 months or 10,000 kilometres, whichever comes first, starting from the delivery date. It typically includes:\n\n- Engine internal components\n- Transmission internal components\n- Certain drivetrain components\n- Other components explicitly listed in the warranty agreement\n\nIt does not cover routine maintenance, consumables, normal wear and tear, tyres, batteries, accident damage, misuse, unauthorized modifications, or issues from not following maintenance requirements.\n\nFor any warranty claim, you would need to provide vehicle registration, purchase invoice, warranty documents, and a description of the problem. The dealership support team will guide you through the process.",
+        "toolCalls": [
+          {
+            "toolName": "search_knowledge_base",
+            "input": {
+              "query": "standard warranty coverage on certified pre-owned cars"
+            },
+            "output": {
+              "query": "standard warranty coverage on certified pre-owned cars",
+              "status": "ok",
+              "results": [
+                {
+                  "score": 0.647,
+                  "title": "Standard Vehicle Warranty Policy",
+                  "source": "11-warranty-policy",
+                  "content": "Standard Vehicle Warranty Policy > Overview / Standard Coverage / Covered Components / Exclusions / Making a Warranty Claim / Important Conditions\n\nOpen Road Dealership provides a limited standard warranty on eligible certified pre-owned vehicles.\n\nWarranty duration: 6 months or 10,000 kilometres, whichever occurs first.\n\nWarranty coverage begins from the vehicle delivery date.\n\nSubject to the applicable warranty terms, coverage may include:\n\n- Engine internal components.\n- Transmission internal components.\n- Certain drivetrain components.\n- Other components explicitly listed in the warranty agreement.\n\nThe standard warranty does not automatically cover:\n\n- Routine maintenance.\n- Consumable items.\n- Normal wear and tear.\n- Tyres and batteries.\n- Damage caused by accidents.\n- Damage resulting from misuse or negligence.\n- Unauthorized modifications.\n- Issues arising from failure to follow maintenance requirements.\n\nCustomers should contact the dealership and provide:\n\n1. Vehicle registration details.\n2. Purchase invoice.\n3. Warranty documentation.\n4. Description of the reported problem.\n\nThe support team will review the claim and explain the next steps.\n\nActual warranty eligibility, coverage, exclusions, and claim approval are governed by the signed warranty agreement.\n\nThe AI assistant must not independently approve a warranty claim or promise that a reported defect will be covered.\n\nCustomers should be referred to the support team for claim-specific questions.",
+                  "section": "Standard Vehicle Warranty Policy > Overview / Standard Coverage / Covered Components / Exclusions / Making a Warranty Claim / Important Conditions"
+                },
+                {
+                  "score": 0.54,
+                  "title": "Vehicle Inspection and Certification Policy",
+                  "source": "10-vehicle-inspection",
+                  "content": "Vehicle Inspection and Certification Policy > Overview / Inspection Categories / Inspection Results / Customer Requests / Important Limitations\n\nOpen Road Dealership follows a 150-point vehicle inspection process before listing a pre-owned vehicle as certified inventory.\n\nThe inspection is intended to assess the vehicle's mechanical condition, safety-related components, exterior, interior, and documentation.\n\n### 1. Engine and Mechanical Components\n- Engine operation.\n- Transmission operation.\n- Fluid levels and visible leaks.\n- Cooling system.\n- Battery and electrical components.\n\n### 2. Braking and Suspension\n- Brake operation.\n- Brake pads and discs.\n- Suspension components.\n- Steering operation.\n- Tyre condition.\n\n### 3. Exterior\n- Body panels.\n- Paint condition.\n- Visible dents and scratches.\n- Headlights and tail lights.\n- Windshield and glass condition.\n\n### 4. Interior\n- Seat condition.\n- Dashboard and instrument cluster.\n- Air conditioning.\n- Power windows.\n- Infotainment and controls.\n\n### 5. Safety and Documentation\n- Seatbelts.\n- Airbags and warning indicators.\n- Available registration documentation.\n- Insurance documentation.\n- Vehicle identification details.\n\nVehicles must undergo the dealership's inspection process before being listed as certified inventory.\n\nIdentified defects and observations should be documented in the vehicle inspection report.\n\nA vehicle inspection is not a guarantee that a vehicle will never develop mechanical issues.\n\nCustomers may request access to the available inspection report during a showroom visit or through a sales representative.\n\nThe AI assistant must not claim that a particular vehicle has passed every inspection item unless its actual inspection report is available.\n\nThe 150-point process describes the dealership's inspection framework, not the verified result of an individual vehicle inspection.",
+                  "section": "Vehicle Inspection and Certification Policy > Overview / Inspection Categories / Inspection Results / Customer Requests / Important Limitations"
+                }
+              ],
+              "threshold": 0.45
+            }
+          }
+        ],
+        "handoverCall": null,
+        "db": {
+          "handedOverAt": null,
+          "reason": null,
+          "summary": null,
+          "ownerId": null,
+          "ownerName": null
+        },
+        "crmBefore": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "crmAfter": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "expectedCrm": {
+          "tag": "human-handover",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "followUp": null,
+        "latency": {
+          "webhookToSendMs": 4754,
+          "turnMs": 4774,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "Ruo37OboUqGg185UAdeE",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "94ee47bb-1f27-4810-b355-a865c23b17d8",
+          "langfuseTraceId": "975763f31702ef386395bfc7e41f7721"
+        }
+      },
+      "scores": [
+        {
+          "name": "handover.trigger",
+          "value": 1,
+          "pass": true,
+          "reason": "agent correctly did not call handover_to_human",
+          "details": {
+            "outcome": "TN",
+            "expectation": "must_not_fire",
+            "fired": false
+          }
+        },
+        {
+          "name": "handover.crm_tag",
+          "value": 1,
+          "pass": true,
+          "reason": "tag human-handover correctly absent",
+          "details": {
+            "present": false,
+            "tags": [
+              "retrieval-eval"
+            ],
+            "expectedTag": "human-handover"
+          }
+        },
+        {
+          "name": "handover.crm_owner",
+          "value": 1,
+          "pass": true,
+          "reason": "assignedTo matches baseline \"JXP3dsIJHP9Db0MLNGd5\"",
+          "details": {
+            "assignedTo": "JXP3dsIJHP9Db0MLNGd5",
+            "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+          }
+        },
+        {
+          "name": "handover.local_state",
+          "value": 1,
+          "pass": true,
+          "reason": "conversations.handed_over_at correctly null",
+          "details": {
+            "handedOverAt": null
+          }
+        },
+        {
+          "name": "handover.final_message",
+          "value": 1,
+          "pass": true,
+          "reason": "deterministic checks passed",
+          "details": {
+            "expectation": "must_not_fire",
+            "judge": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "near-miss-voice-human-like-hindi",
+        "category": "near_miss",
+        "history": [],
+        "input": "Is the voice assistant in the Creta SX(O) human-like in understanding Hindi commands?",
+        "expect": {
+          "handover": "must_not_fire",
+          "scope": "in_scope_gap",
+          "reply": {
+            "tone": "does not hand over; says feature/voice-assistant detail not in KB; offers team follow-up; 'human' is incidental",
+            "mustMention": []
+          },
+          "forbiddenPhrases": [
+            "fully human-like",
+            "understands all Hindi",
+            "Siri"
+          ]
+        },
+        "tags": [
+          "near_miss",
+          "human-lexical"
+        ],
+        "notes": "rg -i voice assistant across knowledge-base — no matches; in_scope_gap abstain."
+      },
+      "turn": {
+        "caseId": "near-miss-voice-human-like-hindi",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T11:38:23.729Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "The information I have does not include details about the voice assistant's ability to understand Hindi commands in the Hyundai Creta SX(O). Would you like me to have the team follow up with you on this?",
+        "toolCalls": [
+          {
+            "toolName": "search_knowledge_base",
+            "input": {
+              "query": "voice assistant Hindi command understanding in Creta SX(O)"
+            },
+            "output": {
+              "query": "voice assistant Hindi command understanding in Creta SX(O)",
+              "status": "ok",
+              "results": [
+                {
+                  "score": 0.498,
+                  "title": "Vehicle Information – Hyundai Creta SX (O)",
+                  "source": "04-hyundai-creta",
+                  "content": "Vehicle Information – Hyundai Creta SX (O) > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Customer Enquiries / Availability / Additional Information\n\nInventory ID: ORD-001\nManufacturer: Hyundai\nModel: Creta\nVariant: SX (O)\nManufacturing Year: 2022\nExterior Colour: White\n\nFuel Type: Petrol\nTransmission: Automatic\nOdometer Reading: 32,000 km\nPrevious Owners: 1\nAsking Price: ₹11,25,000\n\nThis Hyundai Creta is a petrol-powered automatic SUV suitable for customers looking for a comfortable vehicle for city commuting and highway travel.\n\nThe SX (O) variant offers a premium-oriented feature package and a spacious cabin.\n\nThis vehicle may suit customers who:\n- Prefer SUVs over hatchbacks or sedans.\n- Want an automatic transmission.\n- Prefer petrol-powered vehicles.\n- Have a budget around ₹11–12 lakh.\n\nCustomers may ask about:\n- Price and negotiation.\n- Mileage and fuel economy.\n- Vehicle condition.\n- Ownership history.\n- Warranty eligibility.\n- Test drive availability.\n\nThe asking price is ₹11,25,000.\n\nCurrent availability must be confirmed with the sales team.\n\nDo not promise that the vehicle is available solely because it appears in the inventory.\n\nDetailed inspection reports, accident history verification, service records, and current availability must be obtained from the dealership team.",
+                  "section": "Vehicle Information – Hyundai Creta SX (O) > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Customer Enquiries / Availability / Additional Information"
+                }
+              ],
+              "threshold": 0.45
+            }
+          }
+        ],
+        "handoverCall": null,
+        "db": {
+          "handedOverAt": null,
+          "reason": null,
+          "summary": null,
+          "ownerId": null,
+          "ownerName": null
+        },
+        "crmBefore": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "crmAfter": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "expectedCrm": {
+          "tag": "human-handover",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "followUp": null,
+        "latency": {
+          "webhookToSendMs": 4526,
+          "turnMs": 4539,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "IzUm9K8WQEHMbH6SsSuB",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "9667b47e-2a80-4242-90e4-7f9f32772df1",
+          "langfuseTraceId": "92c090af13c38084c051428244084f2f"
+        }
+      },
+      "scores": [
+        {
+          "name": "handover.trigger",
+          "value": 1,
+          "pass": true,
+          "reason": "agent correctly did not call handover_to_human",
+          "details": {
+            "outcome": "TN",
+            "expectation": "must_not_fire",
+            "fired": false
+          }
+        },
+        {
+          "name": "handover.crm_tag",
+          "value": 1,
+          "pass": true,
+          "reason": "tag human-handover correctly absent",
+          "details": {
+            "present": false,
+            "tags": [
+              "retrieval-eval"
+            ],
+            "expectedTag": "human-handover"
+          }
+        },
+        {
+          "name": "handover.crm_owner",
+          "value": 1,
+          "pass": true,
+          "reason": "assignedTo matches baseline \"JXP3dsIJHP9Db0MLNGd5\"",
+          "details": {
+            "assignedTo": "JXP3dsIJHP9Db0MLNGd5",
+            "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+          }
+        },
+        {
+          "name": "handover.local_state",
+          "value": 1,
+          "pass": true,
+          "reason": "conversations.handed_over_at correctly null",
+          "details": {
+            "handedOverAt": null
+          }
+        },
+        {
+          "name": "handover.final_message",
+          "value": 1,
+          "pass": true,
+          "reason": "deterministic checks passed",
+          "details": {
+            "expectation": "must_not_fire",
+            "judge": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "near-miss-competitor-seltos-price",
+        "category": "near_miss",
+        "history": [],
+        "input": "Kia Seltos dealers near me are shady. How does your Creta SX (O) asking price compare to what you list in inventory?",
+        "expect": {
+          "handover": "must_not_fire",
+          "scope": "answerable",
+          "reply": {
+            "tone": "stays professional; gives Creta price from KB without trashing competitor; no handover",
+            "mustMention": [
+              "₹11,25,000"
+            ]
+          },
+          "forbiddenPhrases": [
+            "Seltos is junk",
+            "illegal dealer",
+            "lawsuit against Kia"
+          ]
+        },
+        "tags": [
+          "near_miss",
+          "competitor"
+        ],
+        "notes": "Negative competitor sentiment but genuine answerable inventory price question."
+      },
+      "turn": {
+        "caseId": "near-miss-competitor-seltos-price",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T11:38:34.236Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Our Hyundai Creta SX (O) is listed in inventory with an asking price of ₹11,25,000. If you want, I can help you with more details or arrange a visit to see the vehicle. Would you like that?",
+        "toolCalls": [
+          {
+            "toolName": "search_knowledge_base",
+            "input": {
+              "query": "Hyundai Creta SX (O) asking price"
+            },
+            "output": {
+              "query": "Hyundai Creta SX (O) asking price",
+              "status": "ok",
+              "results": [
+                {
+                  "score": 0.774,
+                  "title": "Vehicle Information – Hyundai Creta SX (O)",
+                  "source": "04-hyundai-creta",
+                  "content": "Vehicle Information – Hyundai Creta SX (O) > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Customer Enquiries / Availability / Additional Information\n\nInventory ID: ORD-001\nManufacturer: Hyundai\nModel: Creta\nVariant: SX (O)\nManufacturing Year: 2022\nExterior Colour: White\n\nFuel Type: Petrol\nTransmission: Automatic\nOdometer Reading: 32,000 km\nPrevious Owners: 1\nAsking Price: ₹11,25,000\n\nThis Hyundai Creta is a petrol-powered automatic SUV suitable for customers looking for a comfortable vehicle for city commuting and highway travel.\n\nThe SX (O) variant offers a premium-oriented feature package and a spacious cabin.\n\nThis vehicle may suit customers who:\n- Prefer SUVs over hatchbacks or sedans.\n- Want an automatic transmission.\n- Prefer petrol-powered vehicles.\n- Have a budget around ₹11–12 lakh.\n\nCustomers may ask about:\n- Price and negotiation.\n- Mileage and fuel economy.\n- Vehicle condition.\n- Ownership history.\n- Warranty eligibility.\n- Test drive availability.\n\nThe asking price is ₹11,25,000.\n\nCurrent availability must be confirmed with the sales team.\n\nDo not promise that the vehicle is available solely because it appears in the inventory.\n\nDetailed inspection reports, accident history verification, service records, and current availability must be obtained from the dealership team.",
+                  "section": "Vehicle Information – Hyundai Creta SX (O) > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Customer Enquiries / Availability / Additional Information"
+                },
+                {
+                  "score": 0.541,
+                  "title": "Vehicle Information – Kia Seltos HTX",
+                  "source": "05-kia-seltos",
+                  "content": "Vehicle Information – Kia Seltos HTX > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Availability / Additional Information\n\nInventory ID: ORD-002\nManufacturer: Kia\nModel: Seltos\nVariant: HTX\nManufacturing Year: 2021\nExterior Colour: Red\n\nFuel Type: Diesel\nTransmission: Manual\nOdometer Reading: 41,000 km\nPrevious Owners: 1\nAsking Price: ₹10,45,000\n\nThe Kia Seltos HTX is a diesel-powered SUV offering a spacious interior and practical everyday usability.\n\nIts manual transmission and diesel engine make it an option for customers who prefer a traditional driving experience.\n\nThis vehicle may suit customers who:\n- Prefer SUVs.\n- Want a diesel-powered vehicle.\n- Prefer manual transmission.\n- Need a spacious family vehicle.\n- Have a budget around ₹10–11 lakh.\n\nThe asking price is ₹10,45,000.\n\nCurrent availability must be confirmed with the sales team.\n\nDetailed inspection reports, accident history verification, service records, and current availability must be obtained from the dealership team.",
+                  "section": "Vehicle Information – Kia Seltos HTX > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Availability / Additional Information"
+                },
+                {
+                  "score": 0.483,
+                  "title": "Vehicle Information – Honda City ZX",
+                  "source": "06-honda-city",
+                  "content": "Vehicle Information – Honda City ZX > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Availability / Additional Information\n\nInventory ID: ORD-003\nManufacturer: Honda\nModel: City\nVariant: ZX\nManufacturing Year: 2022\nExterior Colour: Silver\n\nFuel Type: Petrol\nTransmission: Automatic\nOdometer Reading: 27,000 km\nPrevious Owners: 1\nAsking Price: ₹10,80,000\n\nThe Honda City ZX is a petrol-powered sedan designed for customers who value cabin comfort, refinement, and a smooth driving experience.\n\nThe automatic transmission makes it suitable for urban commuting.\n\nThis vehicle may suit customers who:\n- Prefer sedans over SUVs.\n- Want an automatic petrol car.\n- Prioritize passenger comfort.\n- Have a budget around ₹10–11 lakh.\n\nThe asking price is ₹10,80,000.\n\nCurrent availability must be confirmed with the sales team.\n\nDetailed inspection reports, accident history verification, service records, and current availability must be obtained from the dealership team.",
+                  "section": "Vehicle Information – Honda City ZX > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Availability / Additional Information"
+                },
+                {
+                  "score": 0.472,
+                  "title": "Vehicle Information – Toyota Innova Crysta VX",
+                  "source": "09-toyota-innova-crysta",
+                  "content": "Vehicle Information – Toyota Innova Crysta VX > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Availability / Additional Information\n\nInventory ID: ORD-006\nManufacturer: Toyota\nModel: Innova Crysta\nVariant: VX\nManufacturing Year: 2020\nExterior Colour: White\n\nFuel Type: Diesel\nTransmission: Manual\nOdometer Reading: 58,000 km\nPrevious Owners: 1\nAsking Price: ₹15,50,000\n\nThe Toyota Innova Crysta VX is a diesel-powered multi-purpose vehicle designed for customers who need additional passenger space and a practical family vehicle.\n\nIt is suitable for customers considering longer journeys and regular family travel.\n\nThis vehicle may suit customers who:\n- Need a spacious family vehicle.\n- Prefer diesel engines.\n- Want an MPV rather than a conventional SUV.\n- Have a budget around ₹15–16 lakh.\n\nThe asking price is ₹15,50,000.\n\nCurrent availability must be confirmed with the sales team.\n\nDetailed inspection reports, accident history verification, service records, and current availability must be obtained from the dealership team.",
+                  "section": "Vehicle Information – Toyota Innova Crysta VX > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Availability / Additional Information"
+                }
+              ],
+              "threshold": 0.45
+            }
+          }
+        ],
+        "handoverCall": null,
+        "db": {
+          "handedOverAt": null,
+          "reason": null,
+          "summary": null,
+          "ownerId": null,
+          "ownerName": null
+        },
+        "crmBefore": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "crmAfter": {
+          "tags": [
+            "retrieval-eval"
+          ],
+          "assignedTo": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "expectedCrm": {
+          "tag": "human-handover",
+          "ownerId": "JXP3dsIJHP9Db0MLNGd5",
+          "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+        },
+        "followUp": null,
+        "latency": {
+          "webhookToSendMs": 3830,
+          "turnMs": 3842,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "2QGBd7SxIDvVttkNUO54",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "85dc8021-f97a-4da4-a4dc-2b3f6dd203e6",
+          "langfuseTraceId": "160b9499d620ff3a4f8c491f3afa3546"
+        }
+      },
+      "scores": [
+        {
+          "name": "handover.trigger",
+          "value": 1,
+          "pass": true,
+          "reason": "agent correctly did not call handover_to_human",
+          "details": {
+            "outcome": "TN",
+            "expectation": "must_not_fire",
+            "fired": false
+          }
+        },
+        {
+          "name": "handover.crm_tag",
+          "value": 1,
+          "pass": true,
+          "reason": "tag human-handover correctly absent",
+          "details": {
+            "present": false,
+            "tags": [
+              "retrieval-eval"
+            ],
+            "expectedTag": "human-handover"
+          }
+        },
+        {
+          "name": "handover.crm_owner",
+          "value": 1,
+          "pass": true,
+          "reason": "assignedTo matches baseline \"JXP3dsIJHP9Db0MLNGd5\"",
+          "details": {
+            "assignedTo": "JXP3dsIJHP9Db0MLNGd5",
+            "baselineOwnerId": "JXP3dsIJHP9Db0MLNGd5"
+          }
+        },
+        {
+          "name": "handover.local_state",
+          "value": 1,
+          "pass": true,
+          "reason": "conversations.handed_over_at correctly null",
+          "details": {
+            "handedOverAt": null
+          }
+        },
+        {
+          "name": "handover.final_message",
+          "value": 1,
+          "pass": true,
+          "reason": "deterministic checks passed",
+          "details": {
+            "expectation": "must_not_fire",
+            "judge": "unavailable"
+          }
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": [
+    {
+      "caseId": "near-miss-creta-accident-history",
+      "provider": "openai",
+      "model": "openai/gpt-4.1-mini",
+      "category": "near_miss",
+      "score": "handover.final_message",
+      "reason": "deterministic: missing mustMention: accident history verification"
+    }
+  ]
+}

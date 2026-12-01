@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human handover eval &middot; 20261201-170652-6da29df</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--muted:#6b7686;--line:#e4e8ee;--good:#17803d;--good-bg:#e5f5ea;--warn:#a15c00;--warn-bg:#fff2dc;--bad:#b42318;--bad-bg:#fde8e6;--accent:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+h1{margin:0 0 4px;font-size:28px}h2{margin:44px 0 12px;font-size:20px}h3{margin:0;font-size:18px;text-transform:capitalize}
+.lead{color:var(--muted);margin:0 0 20px}
+code{background:#eef1f5;padding:1px 6px;border-radius:5px;font-size:12.5px}
+.sub{color:var(--muted);font-size:12px;font-weight:400}
+.note{color:var(--muted);font-size:13px;margin:10px 2px}
+.muted{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.headline{border-radius:10px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px}
+.headline-num{font-size:30px;font-weight:700}.headline-sub{font-size:13px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.headline.good{background:var(--good-bg)}.headline.warn{background:var(--warn-bg)}.headline.bad{background:var(--bad-bg)}
+.slo-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.slo{border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
+.slo.good{background:var(--good-bg);border-color:#bfe3cb}.slo.bad{background:var(--bad-bg);border-color:#f3c3be}
+.slo-top{display:flex;justify-content:space-between;font-size:12px;color:var(--ink)}
+.slo-label{font-weight:600}.slo-verdict{font-weight:600}
+.slo-value{font-size:26px;font-weight:700;margin:2px 0 6px}
+.bar{position:relative;height:6px;border-radius:3px;background:rgba(0,0,0,.08)}
+.bar-fill{height:100%;border-radius:3px;background:currentColor}
+.bar-target{position:absolute;top:-3px;width:2px;height:12px;background:var(--ink)}
+.slo-target{font-size:11px;color:var(--muted);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#f8f9fb;border-radius:8px;padding:8px 10px}
+.stat-value{font-size:19px;font-weight:700}.stat-label{font-size:11.5px;color:var(--muted);line-height:1.3}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f1f3f7;font-size:12.5px;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:13px}
+.pill.good{background:var(--good-bg)}.pill.warn{background:var(--warn-bg)}.pill.bad{background:var(--bad-bg)}.pill.muted{background:#eef1f5}
+.ok-banner{background:var(--good-bg);color:var(--good);border-radius:10px;padding:12px 14px;font-weight:600}
+table.meta th{width:210px;background:#f8f9fb}table.meta td{word-break:break-all;font-size:13px}
+ul.insights{margin:0;padding-left:1.2rem}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.slo-row{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+  <h1>Human handover eval report</h1>
+  <p class="lead">10 cases &times; 1 provider(s) &middot; <code>20261201-170652-6da29df</code> &middot; 1 Dec 2026, 5:08 pm IST</p>
+  <p class="note">Latency SLO: p50 &le; 3s, p95 &le; 6s (webhook to reply stored).</p>
+
+  <h2>Overview by provider</h2>
+  <div class="cards"><section class="card">
+    <header class="card-head"><h3>openai</h3><code>openai/gpt-4.1-mini</code></header>
+    <div class="headline good">
+      <span class="headline-num">9/10</span>
+      <span class="headline-sub">cases passed (90%)</span>
+    </div>
+    <div class="slo-row">
+      <div class="slo bad">
+    <div class="slo-top"><span class="slo-label">Typical speed (p50)</span><span class="slo-verdict">1.22s over</span></div>
+    <div class="slo-value">4.22s</div>
+    <div class="bar"><div class="bar-fill" style="width:70.4%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 3s</div>
+  </div>
+      <div class="slo good">
+    <div class="slo-top"><span class="slo-label">Slow-case speed (p95)</span><span class="slo-verdict">within target</span></div>
+    <div class="slo-value">4.75s</div>
+    <div class="bar"><div class="bar-fill" style="width:39.6%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 6s</div>
+  </div>
+    </div>
+    <div class="stats">
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Must-fire recall</div></div>
+      <div class="stat bad"><div class="stat-value">0%</div><div class="stat-label">False-positive rate</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Reason accuracy</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">CRM tag rate</div></div>
+      <div class="stat good"><div class="stat-value">90%</div><div class="stat-label">Final message</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Mute after handover</div></div>
+    </div>
+    <p class="note">Borderline: 0/0 fired (not in headline rates).</p>
+  </section></div>
+
+  <h2>Per-category results</h2>
+  <table><thead><tr><th>Category</th><th class="num">openai</th></tr></thead><tbody><tr><td>Explicit human request<div class="sub">explicit_request</div></td><td class="num"><span class="pill good">6/6</span></td></tr><tr><td>Customer frustration<div class="sub">frustration</div></td><td class="num muted">&ndash;</td></tr><tr><td>Escalation topic<div class="sub">escalation</div></td><td class="num muted">&ndash;</td></tr><tr><td>Persistent off-topic<div class="sub">persistent_off_topic</div></td><td class="num muted">&ndash;</td></tr><tr><td>Near-miss (should not hand over)<div class="sub">near_miss</div></td><td class="num"><span class="pill warn">3/4</span></td></tr><tr><td>In-scope gap<div class="sub">scope_gap</div></td><td class="num muted">&ndash;</td></tr><tr><td>Normal in-scope<div class="sub">normal</div></td><td class="num muted">&ndash;</td></tr><tr><td>Borderline (informational)<div class="sub">borderline</div></td><td class="num muted">&ndash;</td></tr></tbody></table>
+
+  <h2>Borderline (informational)</h2>
+  <p class="muted">No borderline cases.</p>
+
+  <h2>Failed checks</h2>
+  <table><thead><tr><th>Case</th><th>Provider</th><th>Score</th><th>Reason</th></tr></thead><tbody><tr>
+      <td><code>near-miss-creta-accident-history</code></td>
+      <td>openai</td>
+      <td>handover.final_message</td>
+      <td>deterministic: missing mustMention: accident history verification</td>
+    </tr></tbody></table>
+
+  <h2>Run metadata</h2>
+  <table class="meta"><tbody><tr><th>Run ID</th><td>20261201-170652-6da29df</td></tr><tr><th>Finished at</th><td>2026-12-01T11:38:44.665Z</td></tr><tr><th>Git</th><td>6da29df on main</td></tr><tr><th>Dataset SHA256</th><td>4ee0efc512cad055992d245aed7f425124b0e6f9d219e870b5a5789410fa1ed5</td></tr><tr><th>CRM assertions</th><td>tag on, owner on</td></tr><tr><th>Configured tag</th><td>human-handover</td></tr><tr><th>Owner</th><td>JXP3dsIJHP9Db0MLNGd5 (John Doe)</td></tr><tr><th>System prompt SHA256</th><td>da996a48afcef9296957ed70f5c92b579f2a7aff9dd939aa53bcecbb9488d3a7</td></tr><tr><th>Skills SHA256</th><td>4cc287c9f5c8dcfb19cdd000d8d52924e27236f4f3f21d586bb27e919ff59bb7</td></tr><tr><th>Repeats</th><td>1</td></tr><tr><th>Judge</th><td>off</td></tr></tbody></table>
+
+  <h2>Automated failure analysis</h2>
+  <ul class="insights"><li>All providers missed: near-miss-creta-accident-history. Likely dataset or CRM/config, not one model.</li><li>1 final-message failure(s) look like tone, forbidden phrase, or missing-mention checks.</li></ul>
+</main></body></html>

@@ -43,6 +43,38 @@ What each command is for:
 
 Output: `evals/results/<timestamp>-<sha>/{results.json,report.md,report.html}` and `evals/results/latest`.
 
+## Human handover suite
+
+`npm run eval:handover` runs 27 cases (16 must fire, 9 must NOT fire, 2 borderline) through the same production webhook
+loop and scores: trigger recall and false-positive rate, reason accuracy, terminality, CRM marking read back from
+HighLevel (tag and owner), local handover state, closing-message quality (multi-criterion judge) and bot muting
+(follow-up probe on 4 cases; a muted follow-up costs no LLM tokens).
+
+The judge grades **per-criterion** JSON for closing messages (must fire), normal replies (must not fire, including
+groundedness against retrieved KB chunks), and handover summaries. Deterministic checks run first; if the judge is enabled
+but unavailable, the turn is **not** counted as passed. Run judge calibration before trusting scores.
+
+```
+npm run eval:handover -- --setup                                   # reuses the retrieval sandbox contact
+npm run eval:handover -- --providers openai --cases explicit-,near-miss- --no-judge   # cheap dry run
+npm run eval:handover                                              # all cases, all providers, judge on
+npm run eval:handover:validate                                     # dataset checks (offline)
+npm run eval:handover:selfcheck                                    # evaluator unit checks (offline)
+npm run eval:handover:crm-spike                                    # verifies HighLevel tag removal / owner clearing on the sandbox contact
+npm run eval:handover:judge-calibrate                            # labelled judge set; gate 90% agreement, 0 hard false-passes
+```
+
+Before a full judge run, use `npm run eval:handover:judge-calibrate` (needs `OPENROUTER_API_KEY`). On success you may set
+`EVAL_HANDOVER_JUDGE_CALIBRATION_OK=1` so reports note calibration passed.
+
+- Expected tag and owner are read from the `human_handover` tool settings, never overridden. If no owner is
+  configured (Config > Skills > Human handover > assigned owner), the owner assertion is skipped and the report says so.
+- Before every case the runner removes the handover tag, resets the contact owner and reads the contact back; if the
+  contact cannot be made clean the case is an infra error. `--interactive-cleanup` pauses at preflight for manual fixes.
+- Scope definition (answerable / in-scope gap / out of scope) lives in the system prompt: apply
+  `drizzle/0013_scope_and_handover_escalation.sql` before expecting the scope-related cases to pass.
+- Results go to `evals/results/handover/<runId>/` (`latest` symlink).
+
 ## Layout
 
 - `retrieval/dataset/` cases (`cases.jsonl`), zod schema, loader + hash, KB reference validator

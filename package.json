@@ -17,7 +17,12 @@
     "kb:search": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/search-kb.ts",
     "eval:retrieval": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/retrieval/run.ts",
     "eval:retrieval:validate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/retrieval/dataset/validate-refs.ts",
-    "eval:retrieval:selfcheck": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/retrieval/evaluators/selfcheck.ts"
+    "eval:retrieval:selfcheck": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/retrieval/evaluators/selfcheck.ts",
+    "eval:handover": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/run.ts",
+    "eval:handover:validate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/dataset/validate.ts",
+    "eval:handover:selfcheck": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/evaluators/selfcheck.ts",
+    "eval:handover:crm-spike": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/runner/crm-spike.ts",
+    "eval:handover:judge-calibrate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/judge-calibration/run.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",

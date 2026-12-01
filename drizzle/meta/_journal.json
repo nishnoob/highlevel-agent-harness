@@ -92,6 +92,13 @@
       "when": 1796042000000,
       "tag": "0012_prompt_grounding_refresh",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796043000000,
+      "tag": "0013_scope_and_handover_escalation",
+      "breakpoints": true
     }
   ]
 }
