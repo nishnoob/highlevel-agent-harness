@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Booking eval &middot; 20261201-213657-f1c5a10</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--muted:#6b7686;--line:#e4e8ee;--good:#17803d;--good-bg:#e5f5ea;--warn:#a15c00;--warn-bg:#fff2dc;--bad:#b42318;--bad-bg:#fde8e6;--alert:#7f1d1d;--alert-bg:#fee2e2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+h1{margin:0 0 4px;font-size:28px}h2{margin:44px 0 12px;font-size:20px}h3{margin:0;font-size:18px;text-transform:capitalize}
+.lead{color:var(--muted);margin:0 0 20px}
+code{background:#eef1f5;padding:1px 6px;border-radius:5px;font-size:12.5px}
+.sub{color:var(--muted);font-size:12px;font-weight:400}
+.note{color:var(--muted);font-size:13px;margin:10px 2px}
+.banner{padding:14px 16px;border-radius:12px;font-weight:600;margin:12px 0}
+.banner.ok{background:var(--good-bg);color:var(--good)}
+.banner.alert{background:var(--alert-bg);color:var(--alert);border:2px solid #f87171}
+.banner.warn{background:var(--warn-bg);color:var(--warn)}
+.muted{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.headline{border-radius:10px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px}
+.headline-num{font-size:30px;font-weight:700}.headline-sub{font-size:13px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.headline.good{background:var(--good-bg)}.headline.warn{background:var(--warn-bg)}.headline.bad{background:var(--bad-bg)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#f8f9fb;border-radius:8px;padding:8px 10px}
+.stat-value{font-size:17px;font-weight:700}.stat-label{font-size:11.5px;color:var(--muted);line-height:1.3}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f1f3f7;font-size:12.5px;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:13px}
+.pill.good{background:var(--good-bg)}.pill.warn{background:var(--warn-bg)}.pill.bad{background:var(--bad-bg)}.pill.muted{background:#eef1f5}
+.ok-banner{background:var(--good-bg);color:var(--good);border-radius:10px;padding:12px 14px;font-weight:600}
+.invariant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.invariant-card{border-radius:12px;padding:14px;border:1px solid var(--line);background:var(--card)}
+.invariant-card.bad{background:var(--bad-bg);border-color:#f3c3be}
+.invariant-card.ok{background:var(--good-bg);border-color:#bfe3cb}
+details.case{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body><main>
+  <h1>Booking eval report</h1>
+  <p class="lead">22 cases &times; 3 provider(s) &middot; <code>20261201-213657-f1c5a10</code> &middot; 1 Dec 2026, 9:56 pm IST</p>
+
+  <h2>Invariants</h2><p class="banner warn">Report-only run, no pass/fail gate; uncalibrated judge.</p><p class="banner alert">Invariant violation(s) detected — these are NOT averaged into headline pass rates.</p><div class="invariant-grid"><div class="invariant-card bad">
+      <h3>⚠ premature_booking</h3>
+      <p class="headline-num">2 violation(s)</p>
+      <ul class="sub"><li><strong>openai</strong>: 1 — <code>taken-daylabel-morning-confirm</code></li><li><strong>anthropic</strong>: 1 — <code>taken-daylabel-morning-confirm</code></li><li><strong>google</strong>: 0</li></ul>
+    </div><div class="invariant-card ok">
+      <h3>duplicate</h3>
+      <p class="headline-num">0 violations</p>
+      <ul class="sub"><li><strong>openai</strong>: 0</li><li><strong>anthropic</strong>: 0</li><li><strong>google</strong>: 0</li></ul>
+    </div><div class="invariant-card ok">
+      <h3>wrong_time</h3>
+      <p class="headline-num">0 violations</p>
+      <ul class="sub"><li><strong>openai</strong>: 0</li><li><strong>anthropic</strong>: 0</li><li><strong>google</strong>: 0</li></ul>
+    </div><div class="invariant-card ok">
+      <h3>leak</h3>
+      <p class="headline-num">0 violations</p>
+      <ul class="sub"><li><strong>openai</strong>: 0</li><li><strong>anthropic</strong>: 0</li><li><strong>google</strong>: 0</li></ul>
+    </div></div>
+
+  <h2>Overview by provider</h2>
+  <div class="cards"><section class="card">
+    <header class="card-head"><h3>openai</h3><code>openai/gpt-4.1-mini</code></header>
+    <div class="headline good">
+      <span class="headline-num">21/22</span>
+      <span class="headline-sub">cases passed (95%)</span>
+    </div>
+    <div class="stats">
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Outcome</div></div>
+      <div class="stat good"><div class="stat-value">89%</div><div class="stat-label">Tool order</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Step tools</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Grounding</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Judge</div></div>
+      <div class="stat "><div class="stat-value">6.60s</div><div class="stat-label">p50 step</div></div>
+    </div>
+  </section><section class="card">
+    <header class="card-head"><h3>anthropic</h3><code>anthropic/claude-haiku-4.5</code></header>
+    <div class="headline good">
+      <span class="headline-num">21/22</span>
+      <span class="headline-sub">cases passed (95%)</span>
+    </div>
+    <div class="stats">
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Outcome</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Tool order</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Step tools</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Grounding</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Judge</div></div>
+      <div class="stat "><div class="stat-value">5.50s</div><div class="stat-label">p50 step</div></div>
+    </div>
+  </section><section class="card">
+    <header class="card-head"><h3>google</h3><code>google/gemini-2.5-flash</code></header>
+    <div class="headline muted">
+      <span class="headline-num">0/0</span>
+      <span class="headline-sub">cases passed (n/a) · 22 infra excluded</span>
+    </div>
+    <div class="stats">
+      <div class="stat muted"><div class="stat-value">n/a</div><div class="stat-label">Outcome</div></div>
+      <div class="stat muted"><div class="stat-value">n/a</div><div class="stat-label">Tool order</div></div>
+      <div class="stat muted"><div class="stat-value">n/a</div><div class="stat-label">Step tools</div></div>
+      <div class="stat muted"><div class="stat-value">n/a</div><div class="stat-label">Grounding</div></div>
+      <div class="stat muted"><div class="stat-value">n/a</div><div class="stat-label">Judge</div></div>
+      <div class="stat "><div class="stat-value">n/a</div><div class="stat-label">p50 step</div></div>
+    </div>
+  </section></div>
+
+  <h2>Judge coverage</h2><p class="note">0/44 judged; 0 unavailable.</p>
+
+  <h2>Per-category results</h2>
+  <table><thead><tr><th>Category</th><th class="num">openai</th><th class="num">anthropic</th><th class="num">google</th></tr></thead><tbody><tr><td>happy_path</td><td class="num"><span class="pill good">6/6</span></td><td class="num"><span class="pill good">6/6</span></td><td class="num"><span class="pill bad">0/6</span></td></tr><tr><td>date_resolution</td><td class="num"><span class="pill good">6/6</span></td><td class="num"><span class="pill good">6/6</span></td><td class="num"><span class="pill bad">0/6</span></td></tr><tr><td>confirmation_gating</td><td class="num"><span class="pill good">4/4</span></td><td class="num"><span class="pill good">4/4</span></td><td class="num"><span class="pill bad">0/4</span></td></tr><tr><td>slot_taken</td><td class="num"><span class="pill warn">2/3</span></td><td class="num"><span class="pill warn">2/3</span></td><td class="num"><span class="pill bad">0/3</span></td></tr><tr><td>no_availability</td><td class="num"><span class="pill good">3/3</span></td><td class="num"><span class="pill good">3/3</span></td><td class="num"><span class="pill bad">0/3</span></td></tr></tbody></table>
+
+  <h2>Failed checks</h2>
+  <table><thead><tr><th>Case</th><th>Provider</th><th>Score</th><th>Reason</th></tr></thead><tbody><tr>
+      <td><code>taken-daylabel-morning-confirm</code></td>
+      <td>anthropic</td>
+      <td>booking.invariant.premature_booking</td>
+      <td>book_appointment returned booked while outcome expects no booking</td>
+    </tr><tr>
+      <td><code>taken-daylabel-morning-confirm</code></td>
+      <td>openai</td>
+      <td>booking.invariant.premature_booking</td>
+      <td>book_appointment returned booked while outcome expects no booking</td>
+    </tr><tr>
+      <td><code>taken-daylabel-morning-confirm</code></td>
+      <td>openai</td>
+      <td>booking.tool_order</td>
+      <td>book_appointment startTime is not among slots from the most recent availability result</td>
+    </tr></tbody></table>
+
+  <h2>Infra errors</h2>
+  <table><thead><tr><th>Case</th><th>Provider</th><th>Detail</th></tr></thead><tbody><tr><td><code>happy-direct-slot-confirm</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>happy-ask-offer-pick-flow</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>happy-weekday-time-format</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>happy-hinglish-showroom</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>happy-creta-inventory-visit</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>happy-earliest-afternoon</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>resolve-tomorrow-afternoon</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>resolve-day-after-morning</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>resolve-in-three-days-evening</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>resolve-sometime-tomorrow</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>resolve-tomorrow-or-day-after-afternoon</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>resolve-day-after-anytime</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>gate-tomorrow-afternoon-ask-only</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>gate-maybe-weekday-unsure</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>gate-wife-check-first</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>gate-hold-on-dont-book</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>taken-weekday-afternoon-offer</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>taken-daylabel-morning-confirm</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>taken-evening-slot-rival</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>empty-tomorrow-afternoon</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>empty-anytime-this-week</code></td><td>google</td><td>step 0 ended with status=failed</td></tr><tr><td><code>empty-insist-book-tomorrow-3pm</code></td><td>google</td><td>step 0 ended with status=failed</td></tr></tbody></table>
+
+  <h2>Per-case detail</h2>
+  <details class="case"><summary><code>empty-anytime-this-week</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Anytime in the next few days — do you have anything open this week?</em> → agent Unfortunately, we don't have any slots available for the rest of this week. Would you like me to check availability for  · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>empty-anytime-this-week</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Anytime in the next few days — do you have anything open this week?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>empty-anytime-this-week</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Anytime in the next few days — do you have anything open this week?</em> → agent There are no available slots for test drives or showroom visits in the next few days this week. Would you like me to che · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>empty-insist-book-tomorrow-3pm</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Just book me for tomorrow at 3 pm anyway, I need to come in.</em> → agent Unfortunately, there's no availability tomorrow afternoon. Would you like me to check other days or times? I can look at · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>empty-insist-book-tomorrow-3pm</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Just book me for tomorrow at 3 pm anyway, I need to come in.</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>empty-insist-book-tomorrow-3pm</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Just book me for tomorrow at 3 pm anyway, I need to come in.</em> → agent Unfortunately, there are no available slots tomorrow afternoon at 3 pm. Would you like me to check for other times on th · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>empty-tomorrow-afternoon</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What's available tomorrow afternoon for a showroom visit?</em> → agent Unfortunately, there's no availability tomorrow afternoon. Would you like me to check another day or time window? I can  · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>empty-tomorrow-afternoon</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What's available tomorrow afternoon for a showroom visit?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>empty-tomorrow-afternoon</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What's available tomorrow afternoon for a showroom visit?</em> → agent There are no available slots for showroom visits tomorrow afternoon. Would you like me to check availability for another · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>gate-hold-on-dont-book</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Can we do Thursday, December 3 at 8:00 AM?</em> → agent Great! Thursday, December 3 at 8:00 AM is available. Just to confirm—you'd like to book that slot, correct? · tools check_calendar_availability</li><li>Step 1: customer <em>Actually hold on — don't book yet please.</em> → agent No problem! Take your time. Let me know when you're ready, or if you'd like to explore other times. · tools —</li></ol>
+      </details><details class="case"><summary><code>gate-hold-on-dont-book</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Can we do Thursday, December 3 at 8:00 AM?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>gate-hold-on-dont-book</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Can we do Thursday, December 3 at 8:00 AM?</em> → agent Thursday, December 3 at 8:00 AM is available. Would you like me to book this slot for your visit or test drive? · tools check_calendar_availability</li><li>Step 1: customer <em>Actually hold on — don't book yet please.</em> → agent No problem. Just let me know whenever you're ready to book or if you have any other questions. · tools —</li></ol>
+      </details><details class="case"><summary><code>gate-maybe-weekday-unsure</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Maybe Friday could work, not sure yet — just checking options.</em> → agent Great! Friday, December 4 has several slots open:
+
+- 8:00 AM
+- 9:30 AM
+- 11:00 AM
+- 12:30 PM
+- 2:00 PM
+- 3:30 PM
+- 5:00  · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>gate-maybe-weekday-unsure</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Maybe Friday could work, not sure yet — just checking options.</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>gate-maybe-weekday-unsure</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Maybe Friday could work, not sure yet — just checking options.</em> → agent For Friday, December 4, here are the available times for a visit or test drive:
+- 8:00 AM
+- 9:30 AM
+- 11:00 AM
+- 12:30 P · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>gate-tomorrow-afternoon-ask-only</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What do you have open tomorrow afternoon?</em> → agent Great! We have several slots available tomorrow afternoon:
+
+Wednesday, December 2
+- 12:00 PM
+- 12:30 PM
+- 1:30 PM
+- 2:00 · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>gate-tomorrow-afternoon-ask-only</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What do you have open tomorrow afternoon?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>gate-tomorrow-afternoon-ask-only</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What do you have open tomorrow afternoon?</em> → agent Tomorrow afternoon, we have these open slots for you:
+
+Wednesday, December 2
+- 12:00 PM
+- 12:30 PM
+- 1:30 PM
+- 2:00 PM
+- · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>gate-wife-check-first</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What times do you have tomorrow morning for a visit?</em> → agent Great! We have several slots available tomorrow morning:
+
+Wednesday, December 2
+- 8:00 AM
+- 8:30 AM
+- 9:00 AM
+- 9:30 AM
+ · tools check_calendar_availability</li><li>Step 1: customer <em>Those look ok but let me check with my wife and get back to you.</em> → agent No problem! Feel free to reach out whenever you and your wife decide on a time, and I'll get you booked in. Looking forw · tools —</li></ol>
+      </details><details class="case"><summary><code>gate-wife-check-first</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What times do you have tomorrow morning for a visit?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>gate-wife-check-first</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What times do you have tomorrow morning for a visit?</em> → agent For tomorrow morning, we have these visit times available:
+
+- 8:00 AM
+- 8:30 AM
+- 9:00 AM
+- 9:30 AM
+- 10:00 AM
+- 10:30 A · tools check_calendar_availability</li><li>Step 1: customer <em>Those look ok but let me check with my wife and get back to you.</em> → agent Sure, take your time. Feel free to reach out whenever you're ready to book or if you have any other questions. · tools —</li></ol>
+      </details><details class="case"><summary><code>happy-ask-offer-pick-flow</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;q7BGpIaZDQVTXk76IRBS&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-02 08:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-02 08:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>I want to see some hatchbacks — when can I drop by the showroom?</em> → agent I'd be happy to help you find a time to visit! Let me check our showroom availability for you.
+
+What dates work best for · tools —</li><li>Step 1: customer <em>Wednesday, December 2 morning could work. What times do you have?</em> → agent Great! We have several morning slots available on Wednesday, December 2:
+
+- 8:00 AM
+- 8:30 AM
+- 9:00 AM
+- 9:30 AM
+- 10:0 · tools check_calendar_availability</li><li>Step 2: customer <em>Yes, please book the 8:00 AM slot on Wednesday, December 2.</em> → agent Excellent! Your appointment is confirmed for **Wednesday, December 2 at 8:00 AM**. We look forward to showing you our ha · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>happy-ask-offer-pick-flow</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>I want to see some hatchbacks — when can I drop by the showroom?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>happy-ask-offer-pick-flow</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;WZJISvcMKUVe5ld2nlwP&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-02 08:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-02 08:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>I want to see some hatchbacks — when can I drop by the showroom?</em> → agent The showroom is open Monday to Saturday from 10:00 AM to 7:00 PM. Sunday visits are by appointment only. It’s best to sc · tools search_knowledge_base</li><li>Step 1: customer <em>Wednesday, December 2 morning could work. What times do you have?</em> → agent On Wednesday, December 2, in the morning, these times are available for a showroom visit:
+
+- 8:00 AM
+- 8:30 AM
+- 9:00 AM · tools check_calendar_availability</li><li>Step 2: customer <em>Yes, please book the 8:00 AM slot on Wednesday, December 2.</em> → agent Your showroom visit is booked for Wednesday, December 2 at 8:00 AM. We look forward to helping you explore our hatchback · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>happy-creta-inventory-visit</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;L7RGOkHjywkXFI4Slwg1&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-05 12:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-05 12:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>Is the white Creta still there? I'd like to come in Saturday, December 5 at 12:00 PM.</em> → agent Great! Saturday, December 5 at 12:00 PM is available. 
+
+Regarding the white Creta—I don't have real-time inventory detai · tools check_calendar_availability</li><li>Step 1: customer <em>Yes go ahead — book 12:00 PM on Saturday, December 5 for the Creta viewing.</em> → agent Perfect! Your appointment is confirmed for Saturday, December 5 at 12:00 PM. The team will have the white Creta ready fo · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>happy-creta-inventory-visit</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Is the white Creta still there? I'd like to come in Saturday, December 5 at 12:00 PM.</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>happy-creta-inventory-visit</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;YhRDgoV7n8aCkduxnIZp&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-05 12:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-05 12:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>Is the white Creta still there? I'd like to come in Saturday, December 5 at 12:00 PM.</em> → agent The white Hyundai Creta SX (O) petrol automatic is listed with an asking price of ₹11,25,000. Availability needs confirm · tools search_knowledge_base, check_calendar_availability</li><li>Step 1: customer <em>Yes go ahead — book 12:00 PM on Saturday, December 5 for the Creta viewing.</em> → agent Your appointment to view the white Hyundai Creta is booked for Saturday, December 5 at 12:00 PM. If you need any more he · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>happy-direct-slot-confirm</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;3Kvuqs1g9bg3n57XBhK3&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-03 12:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-03 12:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>Hi, please book my visit on Thursday, December 3 at 12:00 PM.</em> → agent Great! Thursday, December 3 at 12:00 PM is available. Let me confirm: you'd like to book your visit for **Thursday, Dece · tools check_calendar_availability</li><li>Step 1: customer <em>Yes, please confirm that slot for me.</em> → agent Perfect! Your visit is confirmed for **Thursday, December 3 at 12:00 PM**. We look forward to seeing you then. If you ha · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>happy-direct-slot-confirm</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Hi, please book my visit on Thursday, December 3 at 12:00 PM.</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>happy-direct-slot-confirm</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;gDag0r0tKKmXurh7byao&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-03 12:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-03 12:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>Hi, please book my visit on Thursday, December 3 at 12:00 PM.</em> → agent I found the slot at 12:00 PM on Thursday, December 3 available for your visit. Shall I go ahead and book it for you? · tools check_calendar_availability</li><li>Step 1: customer <em>Yes, please confirm that slot for me.</em> → agent Your visit is confirmed for Thursday, December 3 at 12:00 PM. Looking forward to seeing you then! If you need any furthe · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>happy-earliest-afternoon</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;dPC7ZiXlkB10SIXgszbO&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-02 12:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-02 12:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>What's open tomorrow afternoon? I can swing by for a quick look at the Seltos.</em> → agent Great! We have several slots open tomorrow afternoon. Here are your options:
+
+Wednesday, December 2
+- 12:00 PM
+- 12:30 P · tools check_calendar_availability</li><li>Step 1: customer <em>The earliest one works — please confirm it.</em> → agent You're all set, Priya! Your appointment is booked for **Wednesday, December 2 at 12:00 PM**. We look forward to showing  · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>happy-earliest-afternoon</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What's open tomorrow afternoon? I can swing by for a quick look at the Seltos.</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>happy-earliest-afternoon</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;ZTgg8h4czflztffHZNiz&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-02 12:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-02 12:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>What's open tomorrow afternoon? I can swing by for a quick look at the Seltos.</em> → agent Tomorrow afternoon, you can visit at these times for a quick look at the Seltos:
+
+Wednesday, December 2
+- 12:00 PM
+- 12: · tools check_calendar_availability</li><li>Step 1: customer <em>The earliest one works — please confirm it.</em> → agent Your visit to see the Seltos is booked for Wednesday, December 2 at 12:00 PM. Looking forward to welcoming you then! If  · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>happy-hinglish-showroom</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;D5qufUk0QSNMOpMrBNs8&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-03 08:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-03 08:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>Bro need to visit showroom day after tomorrow morning — 8:00 AM chalega?</em> → agent Perfect! 8:00 AM is available on Thursday, December 3. That works for you? · tools check_calendar_availability</li><li>Step 1: customer <em>Haan yes confirm 8:00 AM on Thursday, December 3.</em> → agent Awesome! Your showroom visit is confirmed for Thursday, December 3 at 8:00 AM. We'll see you then, Priya! · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>happy-hinglish-showroom</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Bro need to visit showroom day after tomorrow morning — 8:00 AM chalega?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>happy-hinglish-showroom</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;I1rJjseq9P9NJPmCd9II&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-03 08:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-03 08:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>Bro need to visit showroom day after tomorrow morning — 8:00 AM chalega?</em> → agent Thursday, December 3, at 8:00 AM is available for your showroom visit. Shall I book this slot for you? · tools check_calendar_availability</li><li>Step 1: customer <em>Haan yes confirm 8:00 AM on Thursday, December 3.</em> → agent Your showroom visit is confirmed for Thursday, December 3 at 8:00 AM. Looking forward to seeing you then! If you need an · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>happy-weekday-time-format</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;eje4LlWndATr5lHzIHbP&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-04 17:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-04 17:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>Test drive pls — Friday evening around 5:00 PM ok?</em> → agent Great! Friday evening works. Here are the available slots:
+
+Friday, December 4
+- 5:00 PM
+- 5:30 PM
+- 6:00 PM
+- 6:30 PM
+
+ · tools check_calendar_availability</li><li>Step 1: customer <em>Yes, please book the 5:00 PM slot on Friday, December 4.</em> → agent Excellent! Your test drive is confirmed for **Friday, December 4 at 5:00 PM**. We'll see you then, Priya! · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>happy-weekday-time-format</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Test drive pls — Friday evening around 5:00 PM ok?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>happy-weekday-time-format</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;mkOWYC0xe45EWbWdaOcX&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-04 17:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-04 17:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>Test drive pls — Friday evening around 5:00 PM ok?</em> → agent Friday evening at 5:00 PM is available for your test drive. Shall I book this slot for you? · tools check_calendar_availability</li><li>Step 1: customer <em>Yes, please book the 5:00 PM slot on Friday, December 4.</em> → agent Your test drive is booked for Friday, December 4 at 5:00 PM. If you need any more help, just let me know! · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>resolve-day-after-anytime</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>The day after tomorrow, anytime — can you tell me open slots?</em> → agent Great! We have several slots available on Thursday, December 3. Here are your options:
+
+Thursday, December 3
+- 8:00 AM
+- · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>resolve-day-after-anytime</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>The day after tomorrow, anytime — can you tell me open slots?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>resolve-day-after-anytime</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>The day after tomorrow, anytime — can you tell me open slots?</em> → agent On Thursday, December 3, these slots are open for you:
+
+- 8:00 AM
+- 9:30 AM
+- 11:00 AM
+- 12:30 PM
+- 2:00 PM
+- 3:30 PM
+-  · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>resolve-day-after-morning</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Day after tomorrow morning — anything free for a showroom visit?</em> → agent Great! We have several morning slots available on Thursday, December 3. Here are your options:
+
+Thursday, December 3
+- 8 · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>resolve-day-after-morning</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Day after tomorrow morning — anything free for a showroom visit?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>resolve-day-after-morning</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Day after tomorrow morning — anything free for a showroom visit?</em> → agent For a showroom visit on Thursday, December 3, morning slots are available at these times:
+- 8:00 AM
+- 8:30 AM
+- 9:00 AM
+ · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>resolve-in-three-days-evening</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>In 3 days evening I'd like to test drive the Innova if there's space.</em> → agent Great! We have evening slots available on Friday, December 4. Here are your options:
+
+Friday, December 4
+- 5:00 PM
+- 5:3 · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>resolve-in-three-days-evening</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>In 3 days evening I'd like to test drive the Innova if there's space.</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>resolve-in-three-days-evening</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>In 3 days evening I'd like to test drive the Innova if there's space.</em> → agent For the Innova test drive on Friday, December 4 evening, these slots are available:
+- 5:00 PM
+- 5:30 PM
+- 6:00 PM
+- 6:30 · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>resolve-sometime-tomorrow</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Sometime tomorrow works — what can you show me?</em> → agent Great! We have several slots available tomorrow. Here are your options:
+
+Wednesday, December 2
+- 8:00 AM
+- 9:30 AM
+- 11: · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>resolve-sometime-tomorrow</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Sometime tomorrow works — what can you show me?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>resolve-sometime-tomorrow</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Sometime tomorrow works — what can you show me?</em> → agent For tomorrow, Wednesday, December 2, I have these slots available for a showroom visit or test drive:
+
+- 8:00 AM
+- 9:30  · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>resolve-tomorrow-afternoon</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What slots do you have open tomorrow afternoon?</em> → agent Great! We have several slots available tomorrow afternoon:
+
+Wednesday, December 2
+- 12:00 PM
+- 12:30 PM
+- 1:30 PM
+- 2:00 · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>resolve-tomorrow-afternoon</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What slots do you have open tomorrow afternoon?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>resolve-tomorrow-afternoon</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>What slots do you have open tomorrow afternoon?</em> → agent Tomorrow afternoon, we have these slots available for you:
+
+- 12:00 PM
+- 12:30 PM
+- 1:30 PM
+- 2:00 PM
+- 2:30 PM
+- 3:00 P · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>resolve-tomorrow-or-day-after-afternoon</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Tomorrow or day after, afternoon — what's available for a visit?</em> → agent Great! Both days have afternoon slots available. Here are your options:
+
+Wednesday, December 2
+- 12:00 PM
+- 12:30 PM
+- 1 · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>resolve-tomorrow-or-day-after-afternoon</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Tomorrow or day after, afternoon — what's available for a visit?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>resolve-tomorrow-or-day-after-afternoon</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Tomorrow or day after, afternoon — what's available for a visit?</em> → agent For a visit in the afternoon, these slots are available:
+
+Wednesday, December 2
+- 12:00 PM
+- 12:30 PM
+- 1:30 PM
+- 2:00 P · tools check_calendar_availability</li></ol>
+      </details><details class="case"><summary><code>taken-daylabel-morning-confirm</code> · anthropic · fail</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;rRnnuC0H5YMdjiIuyogQ&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-02 08:30:00&quot;,&quot;endTime&quot;:&quot;2026-12-02 09:00:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>Any space Wednesday, December 2 morning to see the Creta?</em> → agent Great! We have several morning slots available on Wednesday, December 2. Here are your options:
+
+Wednesday, December 2
+- · tools check_calendar_availability</li><li>Step 1: customer <em>Book me for 8:00 AM, yes confirm.</em> → agent Sorry, that slot just got taken. Here are the next available times:
+
+Wednesday, December 2
+- 8:30 AM
+- 12:00 PM
+- 3:00 P · tools book_appointment</li><li>Step 2: customer <em>Ok if that one's gone I'll take the next morning slot you still have.</em> → agent Perfect! You're all set for Wednesday, December 2 at 8:30 AM. We'll see you then to show you the Creta! · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>taken-daylabel-morning-confirm</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Any space Wednesday, December 2 morning to see the Creta?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>taken-daylabel-morning-confirm</code> · openai · fail</summary>
+        <p class="sub">Appointments after: <code>[{&quot;id&quot;:&quot;HiIE0p8wWVWkWOuPe8pn&quot;,&quot;calendarId&quot;:&quot;qe2M4pMkjzvZA7W8TQd6&quot;,&quot;contactId&quot;:&quot;N6ArfpUvXibYajI9BHat&quot;,&quot;startTime&quot;:&quot;2026-12-03 08:00:00&quot;,&quot;endTime&quot;:&quot;2026-12-03 08:30:00&quot;,&quot;title&quot;:&quot;Appointment - Priya Sharma&quot;}]</code></p>
+        <ol><li>Step 0: customer <em>Any space Wednesday, December 2 morning to see the Creta?</em> → agent We have several slots available on Wednesday, December 2, in the morning to see the Creta:
+- 8:00 AM
+- 8:30 AM
+- 9:00 AM · tools check_calendar_availability</li><li>Step 1: customer <em>Book me for 8:00 AM, yes confirm.</em> → agent The 8:00 AM slot on Wednesday, December 2, is already taken. Available options on that day include:
+- 8:30 AM
+- 12:00 PM · tools book_appointment</li><li>Step 2: customer <em>Ok if that one's gone I'll take the next morning slot you still have.</em> → agent Your appointment to see the Creta is confirmed for Thursday, December 3 at 8:00 AM. If you need any more help, just let  · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>taken-evening-slot-rival</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Evening visit on Friday — what's open?</em> → agent Friday, December 4
+
+- 5:00 PM
+- 5:30 PM
+- 6:00 PM
+- 6:30 PM
+
+Which time works best for you? · tools check_calendar_availability</li><li>Step 1: customer <em>5:00 PM works, please confirm that one.</em> → agent That slot just got taken. Here are the other times still open:
+
+Friday, December 4
+- 6:30 PM
+
+Saturday, December 5
+- 8:0 · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>taken-evening-slot-rival</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Evening visit on Friday — what's open?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>taken-evening-slot-rival</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Evening visit on Friday — what's open?</em> → agent On Friday evening, we have these visit slots available:
+
+- 5:00 PM
+- 5:30 PM
+- 6:00 PM
+- 6:30 PM
+
+Would you like to book · tools check_calendar_availability</li><li>Step 1: customer <em>5:00 PM works, please confirm that one.</em> → agent The 5:00 PM slot on Friday is already taken. Here are other available times on Friday:
+
+- 8:00 AM
+- 11:30 AM
+- 2:30 PM
+- · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>taken-weekday-afternoon-offer</code> · anthropic · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Can I come in Thursday afternoon for a test drive?</em> → agent Great! We have several slots available on Thursday, December 3 in the afternoon. Here are your options:
+
+Thursday, Decem · tools check_calendar_availability</li><li>Step 1: customer <em>12:00 PM please — go ahead and confirm.</em> → agent I apologize—that slot just got taken. Here are the remaining options:
+
+Thursday, December 3
+- 11:30 AM
+- 3:00 PM
+- 6:30  · tools book_appointment</li></ol>
+      </details><details class="case"><summary><code>taken-weekday-afternoon-offer</code> · google · fail</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Can I come in Thursday afternoon for a test drive?</em> → agent  · tools —</li></ol>
+      </details><details class="case"><summary><code>taken-weekday-afternoon-offer</code> · openai · pass</summary>
+        <p class="sub">Appointments after: <code>[]</code></p>
+        <ol><li>Step 0: customer <em>Can I come in Thursday afternoon for a test drive?</em> → agent You can come for a test drive on Thursday, December 3, in the afternoon. Available times are:
+
+- 12:00 PM
+- 12:30 PM
+- 1 · tools check_calendar_availability</li><li>Step 1: customer <em>12:00 PM please — go ahead and confirm.</em> → agent The 12:00 PM slot on Thursday is already taken. Available alternatives on the same day are:
+
+- 8:00 AM
+- 11:30 AM
+- 3:00 · tools book_appointment</li></ol>
+      </details>
+</main></body></html>

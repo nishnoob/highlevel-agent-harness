@@ -81,7 +81,7 @@ Latest production-path runs (one pass per case). Models: `openai/gpt-4.1-mini`, 
 | --- | --- | --- | --- | --- |
 | Retrieval (28) | 24/28 (85.7%) | 26/28 (92.9%) | 27/28 (96.4%) | [20261201-134638](https://htmlpreview.github.io/?https://github.com/nishnoob/highlevel-agent-harness/blob/main/evals/results/20261201-135645-28f3c48/report.html) |
 | Handover (27) | 17/27 | 22/27 | 21/25, 2 infra | [20261201-165926](https://htmlpreview.github.io/?https://github.com/nishnoob/highlevel-agent-harness/blob/main/evals/results/handover/20261201-165926-6da29df/report.html) |
-| Booking (22) | 21/22 | not run | not run | [20261201-203905](https://htmlpreview.github.io/?https://github.com/nishnoob/highlevel-agent-harness/blob/main/evals/results/booking/20261201-203905-6fd9d8c/report.html) |
+| Booking (22) | 21/22 | 21/22 | 0 scored, 22 infra | [20261201-213657](https://htmlpreview.github.io/?https://github.com/nishnoob/highlevel-agent-harness/blob/main/evals/results/booking/20261201-213657-f1c5a10/report.html) |
 
 Retrieval and handover used judge `deepseek/deepseek-v4-flash`; booking judge was off. On the OpenAI booking run: **1** `premature_booking` invariant, **0** duplicate / wrong-time / leak. p50 latency is above 3s on every suite (Google is fastest on retrieval and handover).
 
