@@ -32,7 +32,7 @@ export const PROVIDER_CATALOG: Record<LLMProviderId, ProviderCatalogEntry> = {
   anthropic: {
     id: "anthropic",
     label: "Anthropic",
-    defaultModel: "anthropic/claude-sonnet-4.5",
+    defaultModel: "anthropic/claude-haiku-4.5",
     models: [
       { id: "anthropic/claude-sonnet-4.5", label: "Claude Sonnet 4.5", description: "Balanced intelligence and speed" },
       { id: "anthropic/claude-haiku-4.5", label: "Claude Haiku 4.5", description: "Fastest responses for live chat" },

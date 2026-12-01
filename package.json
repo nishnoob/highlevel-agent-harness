@@ -14,10 +14,15 @@
     "db:migrate": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate",
     "db:studio": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs studio",
     "kb:ingest": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/ingest-kb.ts",
-    "kb:search": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/search-kb.ts"
+    "kb:search": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/search-kb.ts",
+    "eval:retrieval": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/retrieval/run.ts",
+    "eval:retrieval:html": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/retrieval/report/render-html.ts",
+    "eval:retrieval:validate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/retrieval/dataset/validate-refs.ts",
+    "eval:retrieval:selfcheck": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/retrieval/evaluators/selfcheck.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
+    "@langfuse/client": "^6.1.1",
     "@langfuse/otel": "^6.1.1",
     "@langfuse/tracing": "^6.1.1",
     "@langfuse/vercel-ai-sdk": "^6.1.1",

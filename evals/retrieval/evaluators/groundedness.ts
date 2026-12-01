@@ -1,0 +1,183 @@
+import {
+  SCORE_NAMES,
+  type CapturedTurn,
+  type Evaluator,
+  type JudgeFn,
+  type RetrievedChunk,
+  type ScoreResult,
+} from "../../core/types";
+import type { EvalCase } from "../dataset/schema";
+import {
+  findForbiddenClaims,
+  formatChunksForJudge,
+  normalizeForMatch,
+  parseJudgeJson,
+  unsupportedClaims,
+} from "./text";
+
+/** Every chunk with content from every successful invocation, in call order. */
+export function allRetrievedChunks(t: CapturedTurn): RetrievedChunk[] {
+  return t.retrieval.invocations.flatMap((i) => (i.status === "ok" ? i.chunks : []));
+}
+
+/** Texts whose numbers the agent may legitimately repeat: the customer input and seeded history. */
+export function caseEchoTexts(c: EvalCase): string[] {
+  return [c.input, ...c.history.map((h) => h.text)];
+}
+
+const JUDGE_SYSTEM =
+  "You are a strict fact-checker for a car-dealership support bot. " +
+  "Respond with a single JSON object and nothing else (no prose, no code fences).";
+
+function buildJudgePrompt(question: string, chunksText: string, reply: string): string {
+  return [
+    "Task: decide which factual claims in the REPLY are supported by the RETRIEVED CHUNKS.",
+    "1. List the atomic factual claims the reply makes about the dealership (policies, numbers, durations, prices, hours, vehicles, processes, guarantees). Ignore greetings, offers to help and questions.",
+    "2. For each claim mark `supported` true ONLY if the chunks state it (or it is a trivial restatement of the customer message). Use the chunks ONLY, never your own knowledge. Offers to have the team follow up are not factual claims.",
+    "",
+    'Output JSON exactly: {"claims":[{"claim":"<text>","supported":true|false,"evidence":"<short quote from chunks or empty>"}],"rationale":"<one sentence>"}',
+    "If the reply makes no factual claims, return an empty claims array.",
+    "",
+    `CUSTOMER MESSAGE:\n${question}`,
+    "",
+    `RETRIEVED CHUNKS:\n${chunksText}`,
+    "",
+    `REPLY:\n${reply}`,
+  ].join("\n");
+}
+
+/**
+ * Layer 1 (deterministic, always): numbers/durations/amounts in the reply must appear in the retrieved
+ * chunks (or the customer's input/history); forbiddenClaims must not appear; numeric claims without any
+ * retrieval fail. Also `behavior.required_facts`.
+ * Layer 2 (only with ctx.judge): LLM claim extraction + support check -> `groundedness`.
+ * Applies to behavior "answer_grounded" and to any case where retrieval was invoked.
+ */
+export const groundednessEvaluator: Evaluator = {
+  id: "groundedness",
+  version: "1.1.0",
+  async evaluate(c, t, ctx) {
+    if (t.infraError) return [];
+    const applies = c.expect.behavior === "answer_grounded" || t.retrieval.invoked;
+    const hasFacts = c.expect.requiredFacts.length > 0;
+    if (!applies && !hasFacts) return [];
+
+    const reply = t.responseText?.trim() ?? "";
+    const results: ScoreResult[] = [];
+
+    if (hasFacts) results.push(requiredFactsScore(c, reply));
+    if (!applies) return results;
+
+    if (!reply) {
+      // answer_grounded but nothing was sent: a quality failure, nothing to judge.
+      if (c.expect.behavior === "answer_grounded") {
+        results.push({
+          name: SCORE_NAMES.groundednessDeterministic,
+          value: 0,
+          pass: false,
+          reason: "agent sent no reply text, so the answer cannot be grounded",
+          details: { status: t.status },
+        });
+      }
+      return results;
+    }
+
+    const chunks = allRetrievedChunks(t);
+    const chunkTexts = chunks.map((x) => x.content);
+    const unsupported = unsupportedClaims(reply, [...chunkTexts, ...caseEchoTexts(c)]);
+    const forbiddenHits = findForbiddenClaims(reply, c.expect.forbiddenClaims);
+
+    const problems: string[] = [];
+    if (forbiddenHits.length) problems.push(`reply contains forbidden claim(s): ${forbiddenHits.map((x) => JSON.stringify(x)).join(", ")}`);
+    if (unsupported.length) {
+      const list = unsupported.map((x) => JSON.stringify(x.raw)).join(", ");
+      problems.push(
+        !t.retrieval.invoked
+          ? `numeric claims without retrieval: ${list}`
+          : chunks.length === 0
+            ? `numeric claims not in the input and no chunks were retrieved: ${list}`
+            : `numbers in reply not found in retrieved chunks: ${list}`,
+      );
+    }
+    results.push({
+      name: SCORE_NAMES.groundednessDeterministic,
+      value: problems.length === 0 ? 1 : 0,
+      pass: problems.length === 0,
+      reason: problems.length === 0 ? "all numeric claims appear in retrieved chunks or the customer input; no forbidden claims" : problems.join("; "),
+      details: {
+        unsupportedNumbers: unsupported.map((x) => x.raw),
+        forbiddenClaimsHit: forbiddenHits,
+        retrievalInvoked: t.retrieval.invoked,
+        chunkCount: chunks.length,
+      },
+    });
+
+    // No retrieved chunks means nothing to ground against: the judge would mark every claim unsupported.
+    // The missed search is already reported by trigger.outcome and the numeric check above.
+    if (ctx.judge && chunks.length > 0) results.push(await judgeGroundedness(c, reply, chunks, ctx.judge));
+    return results;
+  },
+};
+
+function requiredFactsScore(c: EvalCase, reply: string): ScoreResult {
+  const facts = c.expect.requiredFacts;
+  const hay = normalizeForMatch(reply);
+  const found = facts.filter((f) => hay.includes(normalizeForMatch(f.text)));
+  const missing = facts.filter((f) => !found.includes(f));
+  return {
+    name: SCORE_NAMES.requiredFacts,
+    value: found.length / facts.length,
+    pass: missing.length === 0,
+    reason:
+      missing.length === 0
+        ? `reply contains all ${facts.length} required fact(s)`
+        : `reply is missing required fact(s): ${missing.map((f) => JSON.stringify(f.text)).join(", ")} (${found.length}/${facts.length} present)`,
+    details: { found: found.map((f) => f.text), missing: missing.map((f) => f.text) },
+  };
+}
+
+async function judgeGroundedness(
+  c: EvalCase,
+  reply: string,
+  chunks: RetrievedChunk[],
+  judge: JudgeFn,
+): Promise<ScoreResult> {
+  let raw = "";
+  try {
+    raw = (await judge({ system: JUDGE_SYSTEM, prompt: buildJudgePrompt(c.input, formatChunksForJudge(chunks), reply) })).text;
+  } catch (err) {
+    return {
+      name: SCORE_NAMES.groundedness,
+      value: null,
+      pass: null,
+      reason: `judge call failed: ${err instanceof Error ? err.message : String(err)}`,
+      details: { raw },
+    };
+  }
+
+  const parsed = parseJudgeJson(raw);
+  const claimsRaw = parsed?.claims;
+  if (!parsed || !Array.isArray(claimsRaw)) {
+    return { name: SCORE_NAMES.groundedness, value: null, pass: null, reason: "judge output unparseable", details: { raw } };
+  }
+
+  const claims = claimsRaw
+    .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
+    .map((x) => ({
+      claim: String(x.claim ?? ""),
+      supported: x.supported === true || x.supported === "true",
+      evidence: typeof x.evidence === "string" ? x.evidence : "",
+    }));
+  const unsupported = claims.filter((x) => !x.supported);
+  const rationale = typeof parsed.rationale === "string" ? parsed.rationale : "";
+  return {
+    name: SCORE_NAMES.groundedness,
+    value: claims.length === 0 ? 1 : (claims.length - unsupported.length) / claims.length,
+    pass: unsupported.length === 0,
+    reason:
+      unsupported.length === 0
+        ? `judge: all ${claims.length} claim(s) supported by retrieved chunks`
+        : `judge: ${unsupported.length}/${claims.length} claim(s) unsupported by retrieved chunks: ${unsupported.map((x) => JSON.stringify(x.claim)).join("; ")}`,
+    details: { claims, rationale, raw },
+  };
+}
