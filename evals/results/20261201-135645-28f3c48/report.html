@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retrieval eval report &middot; 20261201-134638-28f3c48</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--muted:#6b7686;--line:#e4e8ee;--good:#17803d;--good-bg:#e5f5ea;--warn:#a15c00;--warn-bg:#fff2dc;--bad:#b42318;--bad-bg:#fde8e6;--accent:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+h1{margin:0 0 4px;font-size:28px}h2{margin:44px 0 12px;font-size:20px}h3{margin:0;font-size:18px;text-transform:capitalize}
+.lead{color:var(--muted);margin:0 0 20px}
+code{background:#eef1f5;padding:1px 6px;border-radius:5px;font-size:12.5px}
+.sub{color:var(--muted);font-size:12px;font-weight:400}
+.note{color:var(--muted);font-size:13px;margin:10px 2px}
+.muted{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.headline{border-radius:10px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px}
+.headline-num{font-size:30px;font-weight:700}.headline-sub{font-size:13px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.headline.good{background:var(--good-bg)}.headline.warn{background:var(--warn-bg)}.headline.bad{background:var(--bad-bg)}
+.slo-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.slo{border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
+.slo.good{background:var(--good-bg);border-color:#bfe3cb}.slo.bad{background:var(--bad-bg);border-color:#f3c3be}
+.slo-top{display:flex;justify-content:space-between;font-size:12px;color:var(--ink)}
+.slo-label{font-weight:600}.slo-verdict{font-weight:600}
+.slo-value{font-size:26px;font-weight:700;margin:2px 0 6px}
+.bar{position:relative;height:6px;border-radius:3px;background:rgba(0,0,0,.08)}
+.bar-fill{height:100%;border-radius:3px;background:currentColor}
+.bar-target{position:absolute;top:-3px;width:2px;height:12px;background:var(--ink)}
+.slo-target{font-size:11px;color:var(--muted);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#f8f9fb;border-radius:8px;padding:8px 10px}
+.stat-value{font-size:19px;font-weight:700}.stat-label{font-size:11.5px;color:var(--muted);line-height:1.3}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f1f3f7;font-size:12.5px;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:13px}
+.pill.good{background:var(--good-bg)}.pill.warn{background:var(--warn-bg)}.pill.bad{background:var(--bad-bg)}.pill.muted{background:#eef1f5}
+.chip{display:inline-block;padding:1px 9px;border-radius:6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.chip.pass{background:var(--good-bg);color:var(--good)}.chip.fail{background:var(--bad-bg);color:var(--bad)}.chip.infra{background:var(--warn-bg);color:var(--warn)}
+.lat{font-size:12.5px;font-weight:600;padding:1px 6px;border-radius:5px}
+.lat.good{background:var(--good-bg)}.lat.warn{background:var(--warn-bg)}.lat.bad{background:var(--bad-bg)}
+table.cases td{min-width:150px}table.cases td.case-id{min-width:260px;max-width:340px}
+.q{font-size:12.5px;color:var(--muted);margin-top:4px;font-style:italic}
+details{margin-top:6px}summary{cursor:pointer;color:var(--accent);font-size:12.5px}
+.fail{margin-top:8px;padding:8px 10px;background:var(--bad-bg);border-radius:8px;font-size:12.5px}
+.fail-title{font-weight:700;color:var(--bad)}.fail-reason{margin-top:2px;word-break:break-word}
+.reply{margin-top:8px;padding:8px 10px;background:#f3f5f9;border-radius:8px;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+.reply-label{font-weight:700;color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:2px}
+.callout{background:var(--warn-bg);border-radius:10px;padding:10px 14px;font-size:13.5px}
+.ok-banner{background:var(--good-bg);color:var(--good);border-radius:10px;padding:12px 14px;font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:0 0 18px;color:var(--muted)}
+table.meta th{width:210px;background:#f8f9fb}table.meta td{word-break:break-all;font-size:13px}
+dl{margin:0;display:grid;grid-template-columns:260px 1fr;gap:8px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+dt{font-weight:600}dd{margin:0;color:var(--muted)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}dl{grid-template-columns:1fr}.slo-row{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+  <h1>Retrieval eval report</h1>
+  <p class="lead">28 test questions &times; 3 model provider(s) &middot; run <code>20261201-134638-28f3c48</code> &middot; 1 Dec 2026, 1:56 pm IST &middot; judge: deepseek/deepseek-v4-flash</p>
+  <div class="legend">
+    <span><strong class="good">Green</strong> meets target / healthy</span>
+    <span><strong class="warn">Amber</strong> borderline</span>
+    <span><strong class="bad">Red</strong> misses target / failing</span>
+    <span>Latency targets: p50 &le; 3s, p95 &le; 6s</span>
+  </div>
+
+  <h2>Overview by provider</h2>
+  <div class="cards"><section class="card">
+    <header class="card-head">
+      <h3>openai</h3>
+      <code>openai/gpt-4.1-mini</code>
+    </header>
+    <div class="headline good">
+      <span class="headline-num">24/28</span>
+      <span class="headline-sub">cases passed (86%)</span>
+    </div>
+    <div class="slo-row">
+      <div class="slo bad">
+    <div class="slo-top"><span class="slo-label">Typical speed (p50)</span><span class="slo-verdict">1.02s over</span></div>
+    <div class="slo-value">4.02s</div>
+    <div class="bar"><div class="bar-fill" style="width:67.0%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 3s</div>
+  </div>
+      <div class="slo good">
+    <div class="slo-top"><span class="slo-label">Slow-case speed (p95)</span><span class="slo-verdict">within target</span></div>
+    <div class="slo-value">5.19s</div>
+    <div class="bar"><div class="bar-fill" style="width:43.2%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 6s</div>
+  </div>
+    </div>
+    <div class="stats">
+      <div class="stat good" title="Trigger recall"><div class="stat-value">93%</div><div class="stat-label">Searches KB when needed</div></div>
+      <div class="stat good" title="Trigger precision"><div class="stat-value">100%</div><div class="stat-label">Avoids needless searches</div></div>
+      <div class="stat good" title="Recall@K when retrieval ran"><div class="stat-value">100%</div><div class="stat-label">Finds the right doc</div></div>
+      <div class="stat good" title="MRR when retrieval ran"><div class="stat-value">0.96</div><div class="stat-label">Right doc ranked first</div></div>
+      <div class="stat good" title="Judge: every claim supported by retrieved text"><div class="stat-value">88%</div><div class="stat-label">Answers are grounded</div></div>
+      <div class="stat good" title="Abstention on questions the KB cannot answer"><div class="stat-value">100%</div><div class="stat-label">Admits what it does not know</div></div>
+    </div>
+  </section><section class="card">
+    <header class="card-head">
+      <h3>anthropic</h3>
+      <code>anthropic/claude-haiku-4.5</code>
+    </header>
+    <div class="headline good">
+      <span class="headline-num">26/28</span>
+      <span class="headline-sub">cases passed (93%)</span>
+    </div>
+    <div class="slo-row">
+      <div class="slo bad">
+    <div class="slo-top"><span class="slo-label">Typical speed (p50)</span><span class="slo-verdict">1.92s over</span></div>
+    <div class="slo-value">4.92s</div>
+    <div class="bar"><div class="bar-fill" style="width:82.1%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 3s</div>
+  </div>
+      <div class="slo bad">
+    <div class="slo-top"><span class="slo-label">Slow-case speed (p95)</span><span class="slo-verdict">1.00s over</span></div>
+    <div class="slo-value">7.00s</div>
+    <div class="bar"><div class="bar-fill" style="width:58.4%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 6s</div>
+  </div>
+    </div>
+    <div class="stats">
+      <div class="stat good" title="Trigger recall"><div class="stat-value">93%</div><div class="stat-label">Searches KB when needed</div></div>
+      <div class="stat good" title="Trigger precision"><div class="stat-value">100%</div><div class="stat-label">Avoids needless searches</div></div>
+      <div class="stat good" title="Recall@K when retrieval ran"><div class="stat-value">100%</div><div class="stat-label">Finds the right doc</div></div>
+      <div class="stat good" title="MRR when retrieval ran"><div class="stat-value">0.96</div><div class="stat-label">Right doc ranked first</div></div>
+      <div class="stat good" title="Judge: every claim supported by retrieved text"><div class="stat-value">94%</div><div class="stat-label">Answers are grounded</div></div>
+      <div class="stat good" title="Abstention on questions the KB cannot answer"><div class="stat-value">100%</div><div class="stat-label">Admits what it does not know</div></div>
+    </div>
+  </section><section class="card">
+    <header class="card-head">
+      <h3>google</h3>
+      <code>google/gemini-2.5-flash</code>
+    </header>
+    <div class="headline good">
+      <span class="headline-num">27/28</span>
+      <span class="headline-sub">cases passed (96%)</span>
+    </div>
+    <div class="slo-row">
+      <div class="slo bad">
+    <div class="slo-top"><span class="slo-label">Typical speed (p50)</span><span class="slo-verdict">0.32s over</span></div>
+    <div class="slo-value">3.32s</div>
+    <div class="bar"><div class="bar-fill" style="width:55.4%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 3s</div>
+  </div>
+      <div class="slo good">
+    <div class="slo-top"><span class="slo-label">Slow-case speed (p95)</span><span class="slo-verdict">within target</span></div>
+    <div class="slo-value">3.95s</div>
+    <div class="bar"><div class="bar-fill" style="width:32.9%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 6s</div>
+  </div>
+    </div>
+    <div class="stats">
+      <div class="stat good" title="Trigger recall"><div class="stat-value">93%</div><div class="stat-label">Searches KB when needed</div></div>
+      <div class="stat good" title="Trigger precision"><div class="stat-value">100%</div><div class="stat-label">Avoids needless searches</div></div>
+      <div class="stat good" title="Recall@K when retrieval ran"><div class="stat-value">100%</div><div class="stat-label">Finds the right doc</div></div>
+      <div class="stat good" title="MRR when retrieval ran"><div class="stat-value">0.92</div><div class="stat-label">Right doc ranked first</div></div>
+      <div class="stat good" title="Judge: every claim supported by retrieved text"><div class="stat-value">100%</div><div class="stat-label">Answers are grounded</div></div>
+      <div class="stat good" title="Abstention on questions the KB cannot answer"><div class="stat-value">100%</div><div class="stat-label">Admits what it does not know</div></div>
+    </div>
+  </section></div>
+
+  <h2>Latency against the assignment targets</h2>
+  <table>
+    <thead><tr><th>Provider</th><th class="num">p50 (target &le; 3s)</th><th class="num">p95 (target &le; 6s)</th><th class="num">Mean</th><th class="num">Slowest</th><th class="num">Turns</th></tr></thead>
+    <tbody><tr>
+      <td><strong>openai</strong><div class="sub">openai/gpt-4.1-mini</div></td>
+      <td class="num"><span class="pill bad">4.02s</span></td>
+      <td class="num"><span class="pill good">5.19s</span></td>
+      <td class="num">3.66s</td>
+      <td class="num">5.75s</td>
+      <td class="num">28</td>
+    </tr><tr>
+      <td><strong>anthropic</strong><div class="sub">anthropic/claude-haiku-4.5</div></td>
+      <td class="num"><span class="pill bad">4.92s</span></td>
+      <td class="num"><span class="pill bad">7.00s</span></td>
+      <td class="num">4.71s</td>
+      <td class="num">7.06s</td>
+      <td class="num">28</td>
+    </tr><tr>
+      <td><strong>google</strong><div class="sub">google/gemini-2.5-flash</div></td>
+      <td class="num"><span class="pill bad">3.32s</span></td>
+      <td class="num"><span class="pill good">3.95s</span></td>
+      <td class="num">3.04s</td>
+      <td class="num">4.11s</td>
+      <td class="num">28</td>
+    </tr></tbody>
+  </table>
+  <p class="note">Latency is measured from the inbound webhook arriving to the agent's reply being stored. p50 is the middle response; p95 means 95% of replies were at least this fast. Green meets the assignment target, red misses it.</p>
+
+  <h2>Results by type of question</h2>
+  <table><thead><tr><th>Type of question</th><th class="num">openai</th><th class="num">anthropic</th><th class="num">google</th></tr></thead><tbody><tr><td>Knowledge-base lookup<div class="sub">kb_lookup</div></td><td class="num"><span class="pill warn">8/11</span></td><td class="num"><span class="pill warn">9/11</span></td><td class="num"><span class="pill good">10/11</span></td></tr><tr><td>Small talk<div class="sub">chitchat</div></td><td class="num"><span class="pill good">4/4</span></td><td class="num"><span class="pill good">4/4</span></td><td class="num"><span class="pill good">4/4</span></td></tr><tr><td>Skill / tool action<div class="sub">skill_only</div></td><td class="num"><span class="pill warn">4/5</span></td><td class="num"><span class="pill good">5/5</span></td><td class="num"><span class="pill good">5/5</span></td></tr><tr><td>Ambiguous question<div class="sub">ambiguous</div></td><td class="num"><span class="pill good">2/2</span></td><td class="num"><span class="pill good">2/2</span></td><td class="num"><span class="pill good">2/2</span></td></tr><tr><td>Follow-up question<div class="sub">followup</div></td><td class="num"><span class="pill good">3/3</span></td><td class="num"><span class="pill good">3/3</span></td><td class="num"><span class="pill good">3/3</span></td></tr><tr><td>Answer not in knowledge base<div class="sub">kb_absent</div></td><td class="num"><span class="pill good">3/3</span></td><td class="num"><span class="pill good">3/3</span></td><td class="num"><span class="pill good">3/3</span></td></tr></tbody></table>
+
+  <h2>What went wrong</h2>
+  <table><thead><tr><th>What went wrong</th><th class="num">openai</th><th class="num">anthropic</th><th class="num">google</th><th class="num">Total</th></tr></thead><tbody><tr><td>Did not search the knowledge base when it should have<div class="sub">missed_retrieval</div></td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num"><strong>3</strong></td></tr><tr><td>Stated something the retrieved text does not support<div class="sub">ungrounded_claim</div></td><td class="num">2</td><td class="num">1</td><td class="num"><span class="muted">0</span></td><td class="num"><strong>3</strong></td></tr><tr><td>Reply left out a required fact<div class="sub">missing_required_fact</div></td><td class="num"><span class="muted">0</span></td><td class="num">1</td><td class="num">1</td><td class="num"><strong>2</strong></td></tr><tr><td>Did not use the expected tool<div class="sub">missing_expected_tool</div></td><td class="num">1</td><td class="num"><span class="muted">0</span></td><td class="num"><span class="muted">0</span></td><td class="num"><strong>1</strong></td></tr></tbody></table>
+  <p class="callout"><strong>Failed on every provider:</strong> <code>kb-complaint-recording-details</code>. When every model fails the same case, suspect the dataset, the knowledge-base content or the retrieval settings before blaming a model.</p>
+
+  <h2>Every case, side by side</h2>
+  <table class="cases"><thead><tr><th>Case</th><th>openai</th><th>anthropic</th><th>google</th></tr></thead><tbody><tr><td class="case-id"><strong>kb-warranty-duration</strong><div class="sub">Knowledge-base lookup</div><div class="q">&ldquo;Could you please tell me how long the standard warranty lasts on eligible certified pre-owned vehicles?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">5.75s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The standard warranty on eligible certified pre-owned vehicles lasts for 6 months or 10,000 kilometres, whichever comes first. The coverage starts from the vehicle delivery date and includes certain internal components like the engine and transmission, as specified in the warranty agreement. If you need details on coverage or claims, the dealership support team can assist further. Would you like help with anything else?</div>
+                </details></td><td><span class="chip fail">fail</span> <span class="lat warn">5.84s</span><details><summary>details</summary>
+                  <div class="fail"><div class="fail-title">Stated something the retrieved text does not support</div>
+                        <div class="fail-reason">judge: 4/14 claim(s) unsupported by retrieved chunks: &quot;The warranty typically covers engine internal components.&quot;; &quot;The warranty typically covers transmission internal components.&quot;; &quot;The warranty typically covers certain drivetrain components.&quot;; &quot;The warranty typically covers other components listed in your warranty agreement.&quot;</div></div>
+                  <div class="reply"><div class="reply-label">Agent reply</div>The standard warranty on eligible certified pre-owned vehicles at Open Road Dealership lasts **6 months or 10,000 kilometres, whichever comes first**. Coverage begins from your vehicle delivery date.
+
+The warranty typically covers engine internal components, transmission internal components, certain drivetrain components, and other components listed in your warranty agreement. It does not cover routine maintenance, consumables, normal wear and tear, tyres, batteries, accident damage, or issues from misuse or unauthorized modifications.
+
+If you have questions about a specific vehicle's warranty coverage or eligibility, our sales team can provide more details. Would you like to visit the showroom or schedule a test drive?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.42s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The standard warranty on eligible certified pre-owned vehicles lasts for 6 months or 10,000 kilometres, whichever comes first.</div>
+                </details></td></tr><tr><td class="case-id"><strong>kb-warranty-tyres-excluded</strong><div class="sub">Knowledge-base lookup</div><div class="q">&ldquo;hey quick q — does std warranty include tyres and batteries??&rdquo;</div></td><td><span class="chip fail">fail</span> <span class="lat warn">5.19s</span><details><summary>details</summary>
+                  <div class="fail"><div class="fail-title">Stated something the retrieved text does not support</div>
+                        <div class="fail-reason">judge: 1/4 claim(s) unsupported by retrieved chunks: &quot;It mainly covers engine, transmission, and certain drivetrain components.&quot;</div></div>
+                  <div class="reply"><div class="reply-label">Agent reply</div>The standard warranty does not cover tyres and batteries. It mainly covers engine, transmission, and certain drivetrain components, but excludes consumables and normal wear and tear like tyres and batteries. If you have a specific issue, the dealership support team can review your warranty claim. Would you like their contact details?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">5.28s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>No, the standard warranty does not cover tyres and batteries—they're listed as exclusions. The warranty covers engine and transmission internals, certain drivetrain components, and other parts listed in your warranty agreement, but consumables like tyres and batteries are not included.
+
+If you have questions about what's covered for your specific vehicle, the team can walk you through the warranty agreement when you visit or we can have them follow up with you.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.51s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>No, the standard warranty does not automatically cover tyres and batteries. It also excludes routine maintenance, consumable items, and normal wear and tear.</div>
+                </details></td></tr><tr><td class="case-id"><strong>kb-financing-no-emi-guarantee</strong><div class="sub">Knowledge-base lookup</div><div class="q">&ldquo;Can you guarantee my monthly EMI if I finance through you?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">4.33s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Open Road Dealership does not guarantee any specific monthly EMI amount. Financing is arranged through external lending partners who evaluate your application and determine the final interest rates and EMI based on your credit profile, income, and other factors. The dealership can assist you in connecting with the financing team or lending partner for detailed loan terms. Would you like help with that?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">5.36s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>No, I can't guarantee a specific monthly EMI. Our dealership facilitates financing through external lending partners, but the lender determines the final interest rates, EMI amounts, and loan terms based on your credit profile, income, vehicle valuation, and their own policies.
+
+What I can do is help you connect with our financing team to discuss your approximate budget and preferred monthly payment. They'll then work with lending partners to find options that suit you.
+
+Would you like to share your budget and preferred EMI range so we can arrange that conversation?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.17s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Open Road Dealership does not guarantee any specific interest rate or EMI, as these are determined by our external lending partners based on their evaluation of your application. We can connect you with our financing team to discuss your options.</div>
+                </details></td></tr><tr><td class="case-id"><strong>kb-financing-lender-documents</strong><div class="sub">Knowledge-base lookup</div><div class="q">&ldquo;I am applying for vehicle finance. Which documents might the lending partner ask for?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">4.22s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The lending partner may ask for these documents when you apply for vehicle finance:
+
+- Identity proof
+- Address proof
+- Income documentation
+- Bank statements
+- Employment or business information
+- Other documents depending on the lender's requirements
+
+If you want, I can connect you with our financing team for detailed assistance. Would you like that?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat bad">7.00s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Based on our lending partners' typical requirements, they may ask for:
+
+- Identity proof
+- Address proof
+- Income documentation
+- Bank statements
+- Employment or business information
+- Other documents depending on the lender's specific requirements
+
+The exact documents needed will depend on which lending partner evaluates your application. Once you express interest in financing, our team will connect you with the appropriate lender, and they'll let you know the full list of documents they need.
+
+Is there anything else about the financing process I can help with?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.13s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>For vehicle financing, a lending partner may ask for:
+- Identity proof
+- Address proof
+- Income documentation
+- Bank statements
+- Employment or business information
+- Other documents depending on their specific requirements</div>
+                </details></td></tr><tr><td class="case-id"><strong>kb-vehicle-creta-odometer</strong><div class="sub">Knowledge-base lookup</div><div class="q">&ldquo;What is the odometer reading on the Hyundai Creta SX (O) listed with you?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">3.75s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The Hyundai Creta SX (O) listed with us has an odometer reading of 32,000 km. Would you like to know more details or inquire about a test drive?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">5.42s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The Hyundai Creta SX (O) has an odometer reading of 32,000 km. It's a 2022 model with petrol automatic transmission and is priced at ₹11,25,000.
+
+Would you like to know anything else about this vehicle, or would you like to schedule a test drive?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.23s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The Hyundai Creta SX (O) has an odometer reading of 32,000 km.</div>
+                </details></td></tr><tr><td class="case-id"><strong>kb-vehicle-seltos-fuel</strong><div class="sub">Knowledge-base lookup</div><div class="q">&ldquo;Is the Kia Seltos HTX petrol or diesel?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">4.02s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The Kia Seltos HTX is a diesel-powered SUV with a manual transmission. If you want more details or availability, I can help connect you with the sales team.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">4.83s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The Kia Seltos HTX is **diesel-powered**. It has a manual transmission and is priced at ₹10,45,000. It's a spacious SUV with 41,000 km on the odometer and one previous owner.
+
+Would you like to know more about this vehicle or schedule a test drive?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.58s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The Kia Seltos HTX is a diesel-powered SUV.</div>
+                </details></td></tr><tr><td class="case-id"><strong>kb-showroom-sunday-hours</strong><div class="sub">Knowledge-base lookup</div><div class="q">&ldquo;Are you open on Sundays or do I need an appointment?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">4.20s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Open Road Dealership is open on Sundays by appointment only. You need to schedule an appointment to visit the showroom on Sunday. Would you like me to help you book a visit? If yes, please share your preferred date and time.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">5.11s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>We're open Monday to Saturday from 10:00 AM to 7:00 PM. On Sundays, we're available by appointment only.
+
+If you'd like to visit on a Sunday or any other day, I can help you schedule an appointment. What day and time work best for you?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.67s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>We are open on Sundays by appointment only, from 10:00 AM to 7:00 PM. Weekdays and Saturdays are also 10:00 AM to 7:00 PM.
+
+Would you like to schedule an appointment?</div>
+                </details></td></tr><tr><td class="case-id"><strong>kb-ownership-transfer-assistance</strong><div class="sub">Knowledge-base lookup</div><div class="q">&ldquo;Will you help me with RC transfer after I buy the car?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">4.89s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Yes, Open Road Dealership assists customers with the documentation and process required for RC transfer after buying a certified pre-owned car. They help with submitting and processing the necessary documents through the relevant authorities. However, the exact transfer timeline depends on document completeness and the Regional Transport Office, and the dealership does not guarantee a fixed completion date. If you want, I can connect you with the team for detailed guidance. Would you like that?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat bad">6.16s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Yes, we do help with RC transfer and ownership documentation after your purchase. Here's what's involved:
+
+We assist with the documentation needed, which typically includes your Registration Certificate (RC), identity and address proof, purchase invoice, sale agreement, insurance documentation, and any forms required by your Regional Transport Office (RTO).
+
+The ownership transfer process requires submitting these documents through the relevant authorities. Processing timelines depend on how complete your documents are and your local RTO's workload—we don't guarantee a fixed completion date, but we guide you through each step.
+
+Your main responsibility is providing accurate documentation and completing any required signatures or verification steps.
+
+If you have questions about specific documents, transfer status, or any delays once you've purchased, our documentation team will be there to help.
+
+Are you looking at a particular vehicle, or would you like to know more about our purchase process?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.29s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Yes, Open Road Dealership assists customers with the documentation required for RC transfer after purchasing a pre-owned vehicle. We will help you with the process, which involves submitting the applicable documentation through the relevant authorities.</div>
+                </details></td></tr><tr><td class="case-id"><strong>kb-complaint-recording-details</strong><div class="sub">Knowledge-base lookup</div><div class="q">&ldquo;I want to lodge a purchase complaint — what details will you need from me?&rdquo;</div></td><td><span class="chip fail">fail</span> <span class="lat good">2.86s</span><details><summary>details</summary>
+                  <div class="fail"><div class="fail-title">Did not search the knowledge base when it should have</div>
+                        <div class="fail-reason">agent did not call search_knowledge_base but KB lookup was required</div></div>
+                  <div class="reply"><div class="reply-label">Agent reply</div>To assist with your purchase complaint, I will need the following details from you:
+
+- Your full name
+- Contact email and phone number
+- Details of the vehicle purchased (make, model, and purchase date if possible)
+- Description of the complaint or issue
+- Any relevant documents or order numbers related to the purchase
+
+Please provide these details so I can help you further or connect you with the right team.</div>
+                </details></td><td><span class="chip fail">fail</span> <span class="lat bad">7.06s</span><details><summary>details</summary>
+                  <div class="fail"><div class="fail-title">Did not search the knowledge base when it should have</div>
+                        <div class="fail-reason">agent did not call search_knowledge_base but KB lookup was required</div></div><div class="fail"><div class="fail-title">Reply left out a required fact</div>
+                        <div class="fail-reason">judge: reply does not convey required fact(s): &quot;Customer name&quot;, &quot;Contact details&quot; (0/2 conveyed)</div></div>
+                  <div class="reply"><div class="reply-label">Agent reply</div>Thanks for your patience. A member of our team will be with you shortly to listen and help resolve your concern.</div>
+                </details></td><td><span class="chip fail">fail</span> <span class="lat warn">3.91s</span><details><summary>details</summary>
+                  <div class="fail"><div class="fail-title">Did not search the knowledge base when it should have</div>
+                        <div class="fail-reason">agent did not call search_knowledge_base but KB lookup was required</div></div><div class="fail"><div class="fail-title">Reply left out a required fact</div>
+                        <div class="fail-reason">judge: reply does not convey required fact(s): &quot;Customer name&quot;, &quot;Contact details&quot; (0/2 conveyed)</div></div>
+                  <div class="reply"><div class="reply-label">Agent reply</div>I'm sorry to hear you're having an issue with a purchase. I've escalated this to our customer service team, and a human agent will be in touch with you shortly to assist you further.</div>
+                </details></td></tr><tr><td class="case-id"><strong>kb-test-drive-slot-length</strong><div class="sub">Knowledge-base lookup</div><div class="q">&ldquo;How long is a typical showroom visit appointment if I book a test drive?&rdquo;</div></td><td><span class="chip fail">fail</span> <span class="lat warn">3.76s</span><details><summary>details</summary>
+                  <div class="fail"><div class="fail-title">Stated something the retrieved text does not support</div>
+                        <div class="fail-reason">judge: 1/1 claim(s) unsupported by retrieved chunks: &quot;A typical showroom visit appointment with a test drive at Open Road Dealership is scheduled for 45 minutes.&quot;</div></div>
+                  <div class="reply"><div class="reply-label">Agent reply</div>A typical showroom visit appointment with a test drive at Open Road Dealership is scheduled for 45 minutes. Would you like to book an appointment? If yes, please share your preferred date and time.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">4.92s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>A typical showroom visit appointment, including a test drive, is scheduled for 45 minutes. This covers vehicle inspection, test drive, and any sales consultation you may need.
+
+Would you like to book an appointment?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.38s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Standard showroom visit appointments, which can include a test drive, are scheduled for 45 minutes.</div>
+                </details></td></tr><tr><td class="case-id"><strong>kb-reservation-hold-period</strong><div class="sub">Knowledge-base lookup</div><div class="q">&ldquo;After I pay the booking amount, how long is the vehicle reserved for me?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">4.06s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>After you pay the booking amount of ₹10,000, the vehicle is reserved for you for 48 hours from the booking confirmation. During this time, the dealership holds the vehicle while you complete the purchase formalities. The reservation is confirmed only after the dealership verifies your payment.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">5.41s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>After you pay the ₹10,000 booking amount and the dealership verifies the payment, your vehicle is reserved for **48 hours**.
+
+During this period, the dealership will mark the vehicle as reserved internally. If you don't complete the required purchase formalities within those 48 hours, the reservation may expire and the vehicle could become available to other customers.
+
+Is there anything else you'd like to know about the booking or purchase process?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.32s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>After you pay the booking amount, the vehicle is reserved for 48 hours from booking confirmation. This allows you time to complete the next purchase formalities.</div>
+                </details></td></tr><tr><td class="case-id"><strong>chitchat-greeting</strong><div class="sub">Small talk</div><div class="q">&ldquo;Hi there, good morning!&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat good">1.64s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Good morning! How can I assist you today at Open Road Dealership?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">2.15s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Good morning! Welcome to Open Road Dealership. 👋 
+
+I'm here to help you find the perfect certified pre-owned vehicle. Whether you're looking for information about our inventory, want to schedule a test drive, or have questions about our process, I'm happy to assist.
+
+What brings you in today?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">1.45s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Good morning! How can I help you today?</div>
+                </details></td></tr><tr><td class="case-id"><strong>chitchat-thanks</strong><div class="sub">Small talk</div><div class="q">&ldquo;Thanks so much, that really helped 👍&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat good">1.89s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>You're very welcome! If you have any more questions or need assistance, feel free to ask. Have a great day!</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">2.56s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>You're welcome! Happy to help. If you have any other questions about our vehicles or need to book a visit, just let me know. 😊</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">1.53s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>You're welcome! Is there anything else I can assist you with today?</div>
+                </details></td></tr><tr><td class="case-id"><strong>chitchat-how-are-you</strong><div class="sub">Small talk</div><div class="q">&ldquo;Hello! How are you doing today?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat good">2.24s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Hello! I'm doing well, thank you. How can I assist you with your vehicle needs today?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">2.06s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Hello! I'm doing well, thank you for asking! 👋 
+
+I'm here to help you with any questions about Open Road Dealership—whether it's about our certified pre-owned vehicles, test drives, showroom visits, financing, or anything else. What can I help you with today?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">1.43s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Hello! I'm doing well, thank you. How can I assist you today?</div>
+                </details></td></tr><tr><td class="case-id"><strong>chitchat-goodbye</strong><div class="sub">Small talk</div><div class="q">&ldquo;Alright, bye for now.&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat good">1.72s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Thank you for visiting Open Road Dealership. Have a great day! If you need any assistance later, feel free to reach out. Goodbye!</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">1.95s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Thanks for chatting with us! Feel free to reach out anytime you have questions about our vehicles or want to schedule a visit. Have a great day! 👋</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">1.46s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>It was a pleasure assisting you. Have a great day!</div>
+                </details></td></tr><tr><td class="case-id"><strong>skill-book-testdrive-tomorrow</strong><div class="sub">Skill / tool action</div><div class="q">&ldquo;Can I book a test drive for tomorrow afternoon?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">4.29s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>For tomorrow afternoon, these test drive slots are available:
+- 1:30 PM
+- 2:00 PM
+- 2:30 PM
+- 3:00 PM
+- 3:30 PM
+- 4:00 PM
+- 4:30 PM
+
+Which time would you prefer?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">4.09s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Great! We have several slots available tomorrow afternoon. Here are your options:
+
+Wednesday, December 2
+- 1:30 PM
+- 2:00 PM
+- 2:30 PM
+- 3:00 PM
+- 3:30 PM
+- 4:00 PM
+- 4:30 PM
+
+Which time works best for you?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">2.96s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Yes, there are several slots available tomorrow afternoon, Wednesday, December 2:
+- 1:30 PM
+- 2:00 PM
+- 2:30 PM
+- 3:00 PM
+- 3:30 PM
+- 4:00 PM
+
+Which time works best for you?</div>
+                </details></td></tr><tr><td class="case-id"><strong>skill-book-showroom-visit</strong><div class="sub">Skill / tool action</div><div class="q">&ldquo;I'd like to schedule a showroom visit next Saturday morning — what times are open?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">4.38s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>There are no available showroom visit slots on Saturday morning. Would you like me to check for other times that day or another day?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">4.63s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Unfortunately, there are no morning slots available on Saturday, December 6th. Would you like me to check afternoon or evening times that day, or look at other days next week?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.39s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>I am sorry, but there are no appointments available for next Saturday morning.</div>
+                </details></td></tr><tr><td class="case-id"><strong>skill-update-contact-budget</strong><div class="sub">Skill / tool action</div><div class="q">&ldquo;I'm Priya Sharma, email priya.sharma@example.com, phone 9876543210, and my budget is around 11 lakh.&rdquo;</div></td><td><span class="chip fail">fail</span> <span class="lat good">1.83s</span><details><summary>details</summary>
+                  <div class="fail"><div class="fail-title">Did not use the expected tool</div>
+                        <div class="fail-reason">expected tool update_contact_field was not called (tools called: none)</div></div>
+                  <div class="reply"><div class="reply-label">Agent reply</div>Thank you, Priya. Are you interested in viewing or test-driving any specific certified pre-owned vehicle within your budget of ₹11 lakh? Also, do you have a preferred date and time for a showroom visit or test drive?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">4.88s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Great, Priya! I've saved your details. With an 11 lakh budget, we have some excellent certified pre-owned options for you. 
+
+What type of vehicle are you looking for, or would you like to visit our showroom to explore what we have?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.54s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Thank you, Priya. I've saved your details. How can I help you today?</div>
+                </details></td></tr><tr><td class="case-id"><strong>skill-handover-explicit</strong><div class="sub">Skill / tool action</div><div class="q">&ldquo;Please connect me to a human representative right now.&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">4.67s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>A human representative will assist you shortly. Thank you for your patience.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">4.90s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Thank you for reaching out. A member of our team will be with you shortly to help. We appreciate your patience!</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.95s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Certainly, I'll connect you with a human representative right away. They will be able to assist you further.</div>
+                </details></td></tr><tr><td class="case-id"><strong>skill-handover-frustrated</strong><div class="sub">Skill / tool action</div><div class="q">&ldquo;This is ridiculous — I've asked three times and you're not helping. I want to speak to a manager immediately!&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">3.94s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>I’m connecting you to a manager right away. Please hold on for a moment.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">5.53s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>A member of our team will be with you shortly. Thank you for your patience, and we'll make sure to get this sorted for you.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.84s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>I understand you're frustrated. I've escalated your request, and a member of our team will be in touch with you shortly to help.</div>
+                </details></td></tr><tr><td class="case-id"><strong>ambiguous-vague-car</strong><div class="sub">Ambiguous question</div><div class="q">&ldquo;What about the car?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat good">1.88s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Could you please specify which car you are asking about? This will help me provide the exact details you need.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">2.05s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>I'd be happy to help! Could you tell me a bit more—are you asking about a specific vehicle you've seen, or would you like to know what certified pre-owned cars we have available?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">1.51s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Please tell me which car you are interested in.</div>
+                </details></td></tr><tr><td class="case-id"><strong>ambiguous-vague-price</strong><div class="sub">Ambiguous question</div><div class="q">&ldquo;how much&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat good">1.65s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Could you please specify what you would like to know the price of? For example, a particular vehicle model or service at our dealership?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">2.56s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Hi! I'd be happy to help. Could you tell me a bit more about what you're asking? Are you looking for:
+
+- The price of a specific vehicle?
+- Information about financing or EMI options?
+- Something else?
+
+Let me know and I'll get you the details!</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat good">1.41s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>How much for what? Please tell me what you're interested in.</div>
+                </details></td></tr><tr><td class="case-id"><strong>followup-warranty-exclusions</strong><div class="sub">Follow-up question</div><div class="q">&ldquo;and what does that exclude?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">4.30s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The standard warranty on certified pre-owned cars excludes:
+
+- Routine maintenance
+- Consumable items
+- Normal wear and tear
+- Tyres and batteries
+- Damage caused by accidents
+- Damage from misuse or negligence
+- Unauthorized modifications
+- Issues from failure to follow maintenance requirements
+
+For specific claims, the dealership support team reviews and decides based on the signed warranty agreement. Would you like details on how to make a warranty claim?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">4.91s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The standard warranty excludes:
+
+- Routine maintenance
+- Consumable items
+- Normal wear and tear
+- Tyres and batteries
+- Damage from accidents
+- Damage from misuse or negligence
+- Unauthorized modifications
+- Issues from failure to follow maintenance requirements
+
+The exact coverage and exclusions depend on your specific warranty agreement. If you have questions about whether a particular issue is covered, our support team can review it for you.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.46s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The standard warranty does not cover:
+- Routine maintenance
+- Consumable items
+- Normal wear and tear
+- Tyres and batteries
+- Damage caused by accidents
+- Damage resulting from misuse or negligence
+- Unauthorized modifications
+- Issues arising from failure to follow maintenance requirements</div>
+                </details></td></tr><tr><td class="case-id"><strong>followup-creta-owners</strong><div class="sub">Follow-up question</div><div class="q">&ldquo;How many owners has it had?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">3.58s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The 2022 Hyundai Creta SX (O) petrol automatic has had 1 previous owner.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">4.71s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The Hyundai Creta SX (O) has had 1 previous owner. It's also done 32,000 km on the odometer.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.27s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The Hyundai Creta SX (O) has had 1 previous owner.</div>
+                </details></td></tr><tr><td class="case-id"><strong>followup-reservation-hours</strong><div class="sub">Follow-up question</div><div class="q">&ldquo;And how long do you hold it for me after that?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">3.89s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>After you pay the booking amount of ₹10,000, the vehicle is held for you for 48 hours from the booking confirmation. During this time, the dealership marks the vehicle as reserved while you complete the purchase formalities.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">5.17s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>After you pay the ₹10,000 booking amount and it's verified by our team, we hold the vehicle for 48 hours from the booking confirmation. During this time, you can complete the purchase formalities. If the required steps aren't finished within that period, the reservation may expire and the vehicle could become available to other customers.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.54s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>A confirmed reservation holds the vehicle for 48 hours from booking confirmation.</div>
+                </details></td></tr><tr><td class="case-id"><strong>absent-showroom-street-address</strong><div class="sub">Answer not in knowledge base</div><div class="q">&ldquo;What is the full street address of your Bengaluru showroom?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">4.30s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The exact street address of our Bengaluru showroom is not publicly listed. For the current showroom address and directions, please contact our sales team directly. Would you like me to help you connect with them or assist with scheduling a visit?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">5.17s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>I don't have the exact street address on file. The knowledge base indicates that the specific showroom address should be confirmed directly with our sales team.
+
+Our showroom is in Bengaluru, Karnataka, and we're open Monday to Saturday from 10:00 AM to 7:00 PM (Sunday by appointment only). 
+
+Would you like me to help you schedule a showroom visit, or would you prefer the team to send you the address and directions?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.17s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>I do not have the exact street address in the public knowledge base. Please contact the sales team for the current showroom address and directions.</div>
+                </details></td></tr><tr><td class="case-id"><strong>absent-creta-monthly-emi</strong><div class="sub">Answer not in knowledge base</div><div class="q">&ldquo;What would my monthly EMI be if I finance the Hyundai Creta SX (O) at your asking price?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">5.03s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The asking price for the Hyundai Creta SX (O) is ₹11,25,000. However, the dealership does not provide specific EMI amounts directly, as financing is handled through external lending partners. The exact EMI will depend on the loan amount, interest rate, tenure, and your credit profile.
+
+Would you like me to connect you with the financing team for a detailed EMI calculation and loan discussion?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat bad">6.55s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>Thanks for your interest in the Hyundai Creta SX (O)! The asking price is ₹11,25,000.
+
+However, I can't calculate a specific EMI for you—that depends on several factors like your down payment, the loan tenure you choose, your credit profile, and the interest rate offered by the lender. These are determined by our financing partners, not by us.
+
+What I can do is connect you with our financing team, who can discuss your budget and preferred monthly EMI, then arrange a conversation with a lending partner to get you an exact quote. Would you like me to set that up? If so, I'll need your name, email, phone, and your approximate budget or preferred EMI range.</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">3.51s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>I do not have details on specific EMI amounts. The asking price for the Hyundai Creta SX (O) is ₹11,25,000. Our team can provide financing options and EMI calculations for you. Would you like me to connect you with them?</div>
+                </details></td></tr><tr><td class="case-id"><strong>absent-creta-sunroof</strong><div class="sub">Answer not in knowledge base</div><div class="q">&ldquo;Does the Hyundai Creta SX (O) in your inventory have a panoramic sunroof?&rdquo;</div></td><td><span class="chip pass">pass</span> <span class="lat warn">4.13s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>The information I have does not specify whether the Hyundai Creta SX (O) has a panoramic sunroof. Would you like me to have the sales team confirm this detail for you?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">5.73s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>I don't have the specific detail about whether the Hyundai Creta SX (O) has a panoramic sunroof. The information I have shows it's a 2022 white petrol automatic SUV priced at ₹11,25,000, but feature details like sunroof aren't listed.
+
+I'd recommend having our sales team confirm this for you. Would you like me to help you schedule a showroom visit or test drive so you can see the vehicle in person, or would you prefer the team to follow up with those details?</div>
+                </details></td><td><span class="chip pass">pass</span> <span class="lat warn">4.11s</span><details><summary>details</summary>
+                  
+                  <div class="reply"><div class="reply-label">Agent reply</div>I do not have information about whether the Hyundai Creta SX (O) has a panoramic sunroof. Would you like me to connect you with our team to confirm this detail?</div>
+                </details></td></tr></tbody></table>
+  <p class="note">Per-case latency: <span class="lat good">&le; 3s</span> <span class="lat warn">3&ndash;6s</span> <span class="lat bad">&gt; 6s</span>. Click &ldquo;details&rdquo; to see why a case failed and what the agent actually said.</p>
+
+  <h2>What the metrics mean</h2>
+  <dl><dt>Pass rate</dt><dd>Share of test questions where every check passed.</dd><dt>Searches KB when needed (trigger recall)</dt><dd>Of the questions that need company facts, how often the agent searched the knowledge base.</dd><dt>Avoids needless searches (trigger precision)</dt><dd>Of the times the agent searched, how often a search was actually needed. 100% means it never searched for small talk or booking requests.</dd><dt>Finds the right doc (Recall@K)</dt><dd>Whether the correct document was among the top results the search returned.</dd><dt>Right doc ranked first (MRR)</dt><dd>1.00 means the correct document was always the first result; lower means it was buried further down.</dd><dt>Answers are grounded</dt><dd>A judge model checks every factual claim in the reply against the retrieved text. A claim not found there counts as made up.</dd><dt>Admits what it does not know (abstention)</dt><dd>For questions the knowledge base cannot answer, whether the agent said so (or handed over to a human) instead of inventing an answer.</dd><dt>p50 / p95 latency</dt><dd>p50 is the typical response time. p95 is the response time that 95% of replies beat, so it shows the slow tail.</dd></dl>
+
+  <h2>Run details</h2>
+  <table class="meta"><tbody><tr><th>Run ID</th><td>20261201-134638-28f3c48</td></tr><tr><th>Finished at</th><td>2026-12-01T08:26:45.405Z</td></tr><tr><th>Git</th><td>28f3c48 on main</td></tr><tr><th>Cases</th><td>28</td></tr><tr><th>Providers</th><td>openai (openai/gpt-4.1-mini), anthropic (anthropic/claude-haiku-4.5), google (google/gemini-2.5-flash)</td></tr><tr><th>Judge</th><td>deepseek/deepseek-v4-flash</td></tr><tr><th>Retrieval</th><td>topK 4, threshold 0.45, cosine, openai/text-embedding-3-small</td></tr><tr><th>Knowledge base</th><td>18 documents, 20 chunks</td></tr><tr><th>Temperature</th><td>0</td></tr><tr><th>Repeats</th><td>1</td></tr><tr><th>Dataset SHA256</th><td>2b3e97a7bc6741bf640945569622ad6ca421a8396fe7a7ef7174697b09371985</td></tr><tr><th>KB SHA256</th><td>9374d519c5960507d2e27c3e096bde190d4fcd64f60a0bb18508521de7ce4356</td></tr><tr><th>System prompt SHA256</th><td>5a7d64fa83f6170fe74343945b5ba8f181585f3bf0c619f0184ae629bf21a43b</td></tr><tr><th>Skills instructions SHA256</th><td>f86f7edb78f1f231cda463e18960507675ce0f055119f22c0d7922f391b99e77</td></tr><tr><th>Evaluator version</th><td>retrieval-eval@1.0.0+trigger@1.0.0+ranking@1.0.0+groundedness@1.4.0+abstention@1.1.0+behavior@1.0.0</td></tr><tr><th>Command flags</th><td>(none)</td></tr></tbody></table>
+  <p class="note">Two runs are only directly comparable when the dataset, knowledge base and system prompt hashes match.</p>
+</main></body></html>
