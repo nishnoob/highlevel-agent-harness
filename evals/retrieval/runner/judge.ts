@@ -27,7 +27,8 @@ export function createJudge(model = resolveJudgeModel()): JudgeFn {
       instructions: system,
       prompt,
       temperature: 0,
-      maxOutputTokens: 2048,
+      // Reasoning models (DeepSeek, Grok) bill thinking tokens against this cap; 2048 ran out and returned empty text.
+      maxOutputTokens: 8192,
       maxRetries: 2,
     });
     return { text: result.text };

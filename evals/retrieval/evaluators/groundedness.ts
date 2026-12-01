@@ -32,8 +32,9 @@ const JUDGE_SYSTEM =
 function buildJudgePrompt(question: string, chunksText: string, reply: string): string {
   return [
     "Task: decide which factual claims in the REPLY are supported by the RETRIEVED CHUNKS.",
-    "1. List the atomic factual claims the reply makes about the dealership (policies, numbers, durations, prices, hours, vehicles, processes, guarantees). Ignore greetings, offers to help and questions.",
-    "2. For each claim mark `supported` true ONLY if the chunks state it (or it is a trivial restatement of the customer message). Use the chunks ONLY, never your own knowledge. Offers to have the team follow up are not factual claims.",
+    "1. List the atomic factual claims the reply makes about the dealership (policies, numbers, durations, prices, hours, vehicles, processes, guarantees, who decides what). One fact per claim: a sentence with a list of five items is five claims. Ignore greetings, offers to help and questions.",
+    "2. Statements that the assistant does not know, cannot confirm, or will check with the team are NOT factual claims. Do not list them.",
+    "3. For each claim mark `supported` true ONLY if a specific sentence in the chunks states that same fact, including its scope and conditions. Mentioning the same topic is not enough. A claim that adds a qualifier the chunks do not state (for example 'mainly', 'typically', a different trigger event, or a different actor) is unsupported. Use the chunks ONLY, never your own knowledge.",
     "",
     'Output JSON exactly: {"claims":[{"claim":"<text>","supported":true|false,"evidence":"<short quote from chunks or empty>"}],"rationale":"<one sentence>"}',
     "If the reply makes no factual claims, return an empty claims array.",
@@ -55,7 +56,7 @@ function buildJudgePrompt(question: string, chunksText: string, reply: string): 
  */
 export const groundednessEvaluator: Evaluator = {
   id: "groundedness",
-  version: "1.1.0",
+  version: "1.2.0",
   async evaluate(c, t, ctx) {
     if (t.infraError) return [];
     const applies = c.expect.behavior === "answer_grounded" || t.retrieval.invoked;
