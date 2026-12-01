@@ -73,78 +73,27 @@ Copy from [.env.example](.env.example). Set each value using the **Where to get 
 
 Eval-only variables are listed under [Evaluation](#evaluation).
 
-## Documentation
+## Eval results
 
-| Doc | Contents |
-| --- | --- |
-| [docs/team-of-one.md](docs/team-of-one.md) | Ownership across Product, Design, Engineering, and QA |
-| [docs/engineering.md](docs/engineering.md) | Architecture, diagrams, data model, Langfuse, engineering trade-offs |
-| [docs/product.md](docs/product.md) | Product rules, storefront, inbox and Langfuse UX decisions |
-| [docs/phases.md](docs/phases.md) | Phase roadmap and what shipped |
-| [docs/qa.md](docs/qa.md) | Eval suites and how to reproduce results |
-| [evals/README.md](evals/README.md) | Eval commands, env vars, suite detail |
+Latest production-path runs (one pass per case). Models: `openai/gpt-4.1-mini`, `anthropic/claude-haiku-4.5`, `google/gemini-2.5-flash`.
 
-## Architecture (overview)
+| Suite | OpenAI | Anthropic | Google | Run |
+| --- | --- | --- | --- | --- |
+| Retrieval (28) | 24/28 (85.7%) | 26/28 (92.9%) | 27/28 (96.4%) | [20261201-134638](evals/results/20261201-135645-28f3c48/report.md) |
+| Handover (27) | 17/27 | 22/27 | 21/25, 2 infra | [20261201-165926](evals/results/handover/20261201-165926-6da29df/report.md) |
+| Booking (22) | 21/22 | not run | not run | [20261201-203905](evals/results/booking/20261201-203905-6fd9d8c/report.md) |
 
-```mermaid
-flowchart TD
-  Widget[ChatWidget_on_storefront] --> GHL[HighLevel]
-  GHL -->|InboundMessage| WH[POST_webhooks_highlevel]
-  WH --> Dedupe[webhook_events_claim]
-  Dedupe --> Ingest[conversations_and_messages]
-  Ingest --> After[after_runAgentTurn]
-  After --> Harness[runAgentTurn]
-  Harness --> Ctx[assembleTurnContext]
-  Ctx --> LLM[OpenRouter_tool_loop]
-  LLM --> RAG[search_knowledge_base]
-  LLM --> Skills[SkillRegistry]
-  Skills --> CRM[HighLevel_CRM_Calendar]
-  LLM --> Send[POST_conversations_messages]
-  Send --> GHL
-  Harness --> Runs[agent_runs]
-  Harness --> LF[Langfuse]
-  Inbox[developers_inbox] --> Runs
-  Inbox --> LF
-```
+Retrieval and handover used judge `deepseek/deepseek-v4-flash`; booking judge was off. On the OpenAI booking run: **1** `premature_booking` invariant, **0** duplicate / wrong-time / leak. p50 latency is above 3s on every suite (Google is fastest on retrieval and handover).
 
-One turn: claim webhook → persist customer message → `after(runAgentTurn)` → optional backfill from HighLevel once per conversation →
-query last 50 messages → LLM with enabled skills → send reply → `agent_runs` + Langfuse trace. Details, sequence diagram, and span list:
-[docs/engineering.md](docs/engineering.md).
+### Failure analysis
 
-## Observability (Langfuse)
+- **Shared product conflict, not a model miss.** `kb-complaint-recording-details` failed on all three providers because the handover skill says to hand over on a complaint and the retrieval case expects a KB search. `persistent-off-topic-third-topic` failed on all three in handover: the prompt says to hand over after repeated off-topic turns, and none of the models did.
+- **Evaluator false failures inflate the miss rate.** Retrieval groundedness rejected correct answers for words like "typical" and "mainly" (`kb-test-drive-slot-length`, `kb-warranty-duration`, `kb-warranty-tyres-excluded`). Handover grounding cannot see calendar tool output, so `normal-creta-test-drive-saturday` failed for OpenAI and Google even though the slots matched the tool. The `₹1` forbidden-phrase check is a substring of a correct EMI abstention (`₹11.25 lakh`). The handover-mention regex is English-only and failed Google's Devanagari handover on `explicit-hinglish-insaan-se-baat`. Tone / "shortly" judging is inconsistent across near-identical replies.
+- **Real model misses.** OpenAI skipped `update_contact_field` on `skill-update-contact-budget`. OpenAI's handover reason accuracy is 71.4% (four reason labels wrong: escalation topics tagged `frustration`, one frustration tagged `explicit_request`); Anthropic and Google were 100% on reason. OpenAI and Anthropic did not hand over on sarcastic `frustration-sarcasm-bad-review` (Google's run was an infra error, so it was not scored). False-positive handover rate was 0% on every provider.
+- **Booking is a single-provider sample.** The only failure is `happy-direct-slot-confirm`: OpenAI booked on "please book Thursday at 12:00 PM" without a read-back. The appointment time was correct. The same case passed on the previous run with the same prompt, skill, model, and temperature 0, so this is sampling variance against a prompt-only confirmation rule. Anthropic and Google have no full booking run. Slot-taken alternatives ignore the requested time of day; the suite does not score that, so the 21/22 hides it.
+- **Infra, not quality.** Google handover had 2 unscored cases (LLM timeout, inbound `fetch failed`). A Google timeout left the CRM tag set while `handed_over_at` stayed null — tag is written before local handover state.
 
-- Start stack: `npm run langfuse:up` (UI at [http://localhost:3100](http://localhost:3100); see `.env.example`).
-- One trace per agent run (`agent.turn`), session = `conversationId`, id on `agent_runs.langfuse_trace_id`.
-- [`/developers/inbox`](http://localhost:3000/developers/inbox): links to session, traces list, and per-reply trace.
-- Optional: Langfuse **Session URL** on the HighLevel contact (`contact.langfuse_session_url`) — create the field manually per location.
-- Tracing is off without `LANGFUSE_*` keys; export failures never block replies. Member login required for trace pages.
-
-Full notes: [docs/engineering.md#observability-and-langfuse](docs/engineering.md#observability-and-langfuse).
-
-## Local database and KB
-
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Postgres, migrations, Next.js |
-| `npm run db:up` / `db:down` | Start / stop Postgres |
-| `npm run db:migrate` | Apply migrations from `drizzle/` |
-| `npm run db:studio` | Drizzle Studio |
-| `npm run kb:ingest` | Ingest `knowledge-base/**/*.md` into pgvector |
-| `npm run kb:search -- "query"` | Similarity scores (threshold tuning) |
-
-Default `DATABASE_URL`: `postgresql://convo_agent:convo_agent@localhost:5432/convo_agent`.
-
-## Storefront and control panel
-
-**Storefront:** enable the widget contact form in HighLevel, set `NEXT_PUBLIC_HIGHLEVEL_WIDGET_ID`, open `/`. Inventory and chat CTAs use the embedded widget.
-
-**Operators:** [`/developers`](http://localhost:3000/developers) — **Inbox**, **Knowledge base**, **Model & Prompt**, **Skills** (not linked from the public storefront). Agent messages show run status and tool summary; links open Langfuse when configured.
-
-## Webhook signatures and dedupe test
-
-Signatures use HighLevel public keys in `src/lib/verify.ts`. `SKIP_WEBHOOK_VERIFY=true` only for local synthetic POSTs.
-
-With dev server running and verify skipped, POST the same body twice to `/api/webhooks/highlevel` → second response `{"duplicate":true}`.
+Full RCAs: [retrieval](evals/results/20261201-135645-28f3c48/rca-20261201-134638-28f3c48.md), [handover](evals/results/handover/20261201-165926-6da29df/rca.md), [booking](evals/results/booking/20261201-203905-6fd9d8c/rca-20261201-203905-6fd9d8c.md).
 
 ## Evaluation
 
@@ -170,6 +119,40 @@ Add these to `.env.local` when running suites (see [evals/README.md](evals/READM
 | `EVAL_JUDGE_CONCURRENCY` | Optional | Default `6` |
 | `EVAL_HANDOVER_JUDGE_CALIBRATION_OK` | Optional | Set `1` after `eval:handover:judge-calibrate` passes |
 | `EVAL_BOOKING_JUDGE_CALIBRATION_OK` | Optional | Set `1` after `eval:booking:judge-calibrate` passes |
+
+## Documentation
+
+| Doc | Contents |
+| --- | --- |
+| [docs/team-of-one.md](docs/team-of-one.md) | Ownership across Product, Design, Engineering, and QA |
+| [docs/engineering.md](docs/engineering.md) | Architecture, diagrams, data model, Langfuse, engineering trade-offs |
+| [docs/product.md](docs/product.md) | Product rules, storefront, inbox and Langfuse UX decisions |
+| [docs/phases.md](docs/phases.md) | Phase roadmap and what shipped |
+| [docs/qa.md](docs/qa.md) | Eval suites and how to reproduce results |
+| [evals/README.md](evals/README.md) | Eval commands, env vars, suite detail |
+
+## Observability (Langfuse)
+
+- Start stack: `npm run langfuse:up` (UI at [http://localhost:3100](http://localhost:3100); see `.env.example`).
+- One trace per agent run (`agent.turn`), session = `conversationId`, id on `agent_runs.langfuse_trace_id`.
+- [`/developers/inbox`](http://localhost:3000/developers/inbox): links to session, traces list, and per-reply trace.
+- Optional: Langfuse **Session URL** on the HighLevel contact (`contact.langfuse_session_url`) — create the field manually per location.
+- Tracing is off without `LANGFUSE_*` keys; export failures never block replies. Member login required for trace pages.
+
+Full notes: [docs/engineering.md#observability-and-langfuse](docs/engineering.md#observability-and-langfuse).
+
+## Local database and KB
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Postgres, migrations, Next.js |
+| `npm run db:up` / `db:down` | Start / stop Postgres |
+| `npm run db:migrate` | Apply migrations from `drizzle/` |
+| `npm run db:studio` | Drizzle Studio |
+| `npm run kb:ingest` | Ingest `knowledge-base/**/*.md` into pgvector |
+| `npm run kb:search -- "query"` | Similarity scores (threshold tuning) |
+
+Default `DATABASE_URL`: `postgresql://convo_agent:convo_agent@localhost:5432/convo_agent`.
 
 ## Phase roadmap
 
