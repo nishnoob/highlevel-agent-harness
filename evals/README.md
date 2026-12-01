@@ -27,11 +27,21 @@ model and restores them afterwards.
 npm run eval:retrieval                          # all cases, all providers, judge on
 npm run eval:retrieval -- --providers openai --cases kb-,chitchat- --no-judge
 npm run eval:retrieval -- --langfuse            # also publish dataset runs + scores
+npm run eval:retrieval -- --repeats 3           # run every case 3 times per provider (default 1)
 npm run eval:retrieval:validate                 # dataset vs knowledge-base/ (no DB or network)
 npm run eval:retrieval:selfcheck                # evaluator unit checks (no DB or network)
 ```
 
-Output: `evals/results/<timestamp>-<sha>/{results.json,report.md}` and `evals/results/latest`.
+What each command is for:
+
+- `eval:retrieval`: the actual eval. Needs the running production server, ngrok and LLM calls. Always writes
+  `results.json`, `report.md` and `report.html`.
+- `eval:retrieval:validate`: offline. Checks every `evidence` string in `cases.jsonl` really appears in the
+  `knowledge-base/` file it cites. Run after editing cases or KB docs.
+- `eval:retrieval:selfcheck`: offline. Unit-tests the evaluators (trigger, ranking, groundedness, abstention) with fake
+  turns. Run after editing anything in `retrieval/evaluators/`.
+
+Output: `evals/results/<timestamp>-<sha>/{results.json,report.md,report.html}` and `evals/results/latest`.
 
 ## Layout
 
@@ -39,7 +49,7 @@ Output: `evals/results/<timestamp>-<sha>/{results.json,report.md}` and `evals/re
 - `core/` shared types, metrics, aggregation (reusable for booking and other skill evals)
 - `retrieval/evaluators/` pure evaluators: trigger, ranking, groundedness, abstention, expected tool
 - `retrieval/runner/` HighLevel inbound, DB isolation, config switch, capture, preflight, judge
-- `retrieval/report/` JSON, Markdown, failure analysis
+- `retrieval/report/` JSON, Markdown, HTML, failure analysis
 - `retrieval/integrations/langfuse.ts` optional publisher
 
 ## Definitions worth knowing

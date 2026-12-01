@@ -16,7 +16,6 @@
     "kb:ingest": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/ingest-kb.ts",
     "kb:search": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/search-kb.ts",
     "eval:retrieval": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/retrieval/run.ts",
-    "eval:retrieval:html": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/retrieval/report/render-html.ts",
     "eval:retrieval:validate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/retrieval/dataset/validate-refs.ts",
     "eval:retrieval:selfcheck": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/retrieval/evaluators/selfcheck.ts"
   },

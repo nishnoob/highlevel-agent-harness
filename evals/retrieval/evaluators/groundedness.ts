@@ -2,6 +2,7 @@ import {
   SCORE_NAMES,
   type CapturedTurn,
   type Evaluator,
+  type EvaluatorContext,
   type JudgeFn,
   type RetrievedChunk,
   type ScoreResult,
@@ -33,7 +34,7 @@ function buildJudgePrompt(question: string, chunksText: string, reply: string): 
   return [
     "Task: decide which factual claims in the REPLY are supported by the RETRIEVED CHUNKS.",
     "1. List the atomic factual claims the reply makes about the dealership (policies, numbers, durations, prices, hours, vehicles, processes, guarantees, who decides what). One fact per claim: a sentence with a list of five items is five claims. Ignore greetings, offers to help and questions.",
-    "2. Statements that the assistant does not know, cannot confirm, or will check with the team are NOT factual claims. Do not list them.",
+    "2. Statements that the assistant does not know, cannot confirm, or will check with the team are NOT factual claims. Do not list them. Likewise, pleasantries and generic offers or next steps that assert no specific dealership policy, number or condition (e.g. 'the team will guide you', 'I can help you with that', 'feel free to ask') are NOT factual claims.",
     "3. For each claim mark `supported` true ONLY if a specific sentence in the chunks states that same fact, including its scope and conditions. Mentioning the same topic is not enough. A claim that adds a qualifier the chunks do not state (for example 'mainly', 'typically', a different trigger event, or a different actor) is unsupported. Use the chunks ONLY, never your own knowledge.",
     "",
     'Output JSON exactly: {"claims":[{"claim":"<text>","supported":true|false,"evidence":"<short quote from chunks or empty>"}],"rationale":"<one sentence>"}',
@@ -50,13 +51,13 @@ function buildJudgePrompt(question: string, chunksText: string, reply: string): 
 /**
  * Layer 1 (deterministic, always): numbers/durations/amounts in the reply must appear in the retrieved
  * chunks (or the customer's input/history); forbiddenClaims must not appear; numeric claims without any
- * retrieval fail. Also `behavior.required_facts`.
+ * retrieval fail. `behavior.required_facts` is scored separately (see requiredFactsScore).
  * Layer 2 (only with ctx.judge): LLM claim extraction + support check -> `groundedness`.
  * Applies to behavior "answer_grounded" and to any case where retrieval was invoked.
  */
 export const groundednessEvaluator: Evaluator = {
   id: "groundedness",
-  version: "1.2.0",
+  version: "1.4.0",
   async evaluate(c, t, ctx) {
     if (t.infraError) return [];
     const applies = c.expect.behavior === "answer_grounded" || t.retrieval.invoked;
@@ -66,7 +67,7 @@ export const groundednessEvaluator: Evaluator = {
     const reply = t.responseText?.trim() ?? "";
     const results: ScoreResult[] = [];
 
-    if (hasFacts) results.push(requiredFactsScore(c, reply));
+    if (hasFacts) results.push(await requiredFactsScore(c, reply, ctx));
     if (!applies) return results;
 
     if (!reply) {
@@ -120,20 +121,97 @@ export const groundednessEvaluator: Evaluator = {
   },
 };
 
-function requiredFactsScore(c: EvalCase, reply: string): ScoreResult {
+const REQUIRED_FACTS_SYSTEM =
+  "You check whether a car-dealership support bot's reply conveys specific facts. " +
+  "Respond with a single JSON object and nothing else (no prose, no code fences).";
+
+function buildRequiredFactsPrompt(reply: string, facts: string[]): string {
+  return [
+    "Task: for each numbered REQUIRED FACT, decide whether the REPLY conveys it.",
+    "- A fact counts as conveyed when the reply says the same thing in any wording: synonyms, paraphrases and different sentence structure all count.",
+    "- A fact that the reply only touches on by topic does not count. The reply must state the fact itself.",
+    "- A fact that names a detail the reply must request (for example 'Customer name' or 'Contact details') counts when the reply asks the customer for that detail.",
+    "- Judge the REPLY only. Do not use outside knowledge.",
+    "",
+    'Output JSON exactly: {"facts":[{"index":<number>,"conveyed":true|false}]} with exactly one entry per fact.',
+    "",
+    "REQUIRED FACTS:",
+    ...facts.map((f, i) => `${i + 1}. ${f}`),
+    "",
+    `REPLY:\n${reply}`,
+  ].join("\n");
+}
+
+/** One verdict per fact, in order. `conveyed` is null when the judge failed or its output was unusable. */
+async function judgeRequiredFacts(
+  reply: string,
+  facts: string[],
+  judge: JudgeFn,
+): Promise<{ conveyed: boolean[] | null; raw: string; error?: string }> {
+  let raw = "";
+  try {
+    raw = (await judge({ system: REQUIRED_FACTS_SYSTEM, prompt: buildRequiredFactsPrompt(reply, facts) })).text;
+  } catch (err) {
+    return { conveyed: null, raw, error: `judge call failed: ${err instanceof Error ? err.message : String(err)}` };
+  }
+  const list = parseJudgeJson(raw)?.facts;
+  if (!Array.isArray(list)) return { conveyed: null, raw, error: "judge output unparseable" };
+
+  const conveyed: boolean[] = [];
+  for (let i = 0; i < facts.length; i++) {
+    const entry = list.find(
+      (x): x is Record<string, unknown> => !!x && typeof x === "object" && Number((x as Record<string, unknown>).index) === i + 1,
+    );
+    if (!entry) return { conveyed: null, raw, error: `judge gave no verdict for fact ${i + 1}` };
+    conveyed.push(entry.conveyed === true || entry.conveyed === "true");
+  }
+  return { conveyed, raw };
+}
+
+/**
+ * Required facts. With a judge, the judge decides whether each fact is conveyed in any wording.
+ * Without a judge (--no-judge) or when the judge fails, the literal match with aliases decides.
+ * The literal result is always recorded in details.literal for comparison.
+ */
+async function requiredFactsScore(c: EvalCase, reply: string, ctx: EvaluatorContext): Promise<ScoreResult> {
   const facts = c.expect.requiredFacts;
   const hay = normalizeForMatch(reply);
-  const found = facts.filter((f) => hay.includes(normalizeForMatch(f.text)));
-  const missing = facts.filter((f) => !found.includes(f));
+  const literalFound = facts.map((f) => [f.text, ...f.aliases].some((v) => hay.includes(normalizeForMatch(v))));
+  const literalMissing = facts.filter((_, i) => !literalFound[i]).map((f) => f.text);
+  const literalFoundTexts = facts.filter((_, i) => literalFound[i]).map((f) => f.text);
+  const literal = { found: literalFoundTexts, missing: literalMissing };
+
+  let judgeNote = "";
+  if (ctx.judge && reply) {
+    const verdict = await judgeRequiredFacts(reply, facts.map((f) => f.text), ctx.judge);
+    if (verdict.conveyed) {
+      const found = facts.filter((_, i) => verdict.conveyed![i]).map((f) => f.text);
+      const missing = facts.filter((_, i) => !verdict.conveyed![i]).map((f) => f.text);
+      return {
+        name: SCORE_NAMES.requiredFacts,
+        value: found.length / facts.length,
+        pass: missing.length === 0,
+        reason:
+          missing.length === 0
+            ? `judge: reply conveys all ${facts.length} required fact(s)`
+            : `judge: reply does not convey required fact(s): ${missing.map((f) => JSON.stringify(f)).join(", ")} (${found.length}/${facts.length} conveyed)`,
+        details: { mode: "judge", found, missing, literal, raw: verdict.raw },
+      };
+    }
+    judgeNote = ` (judge unavailable: ${verdict.error}; literal match used)`;
+  }
+
+  const found = literalFoundTexts;
+  const missing = literalMissing;
   return {
     name: SCORE_NAMES.requiredFacts,
     value: found.length / facts.length,
     pass: missing.length === 0,
     reason:
       missing.length === 0
-        ? `reply contains all ${facts.length} required fact(s)`
-        : `reply is missing required fact(s): ${missing.map((f) => JSON.stringify(f.text)).join(", ")} (${found.length}/${facts.length} present)`,
-    details: { found: found.map((f) => f.text), missing: missing.map((f) => f.text) },
+        ? `reply contains all ${facts.length} required fact(s) (literal match)${judgeNote}`
+        : `reply is missing required fact(s): ${missing.map((f) => JSON.stringify(f)).join(", ")} (${found.length}/${facts.length} present, literal match)${judgeNote}`,
+    details: { mode: "literal", found, missing, literal },
   };
 }
 

@@ -28,13 +28,6 @@ export type KnowledgeBaseSearchResult =
       }>;
     };
 
-const CONTENT_MAX_CHARS = 1_200;
-
-function trimContent(text: string): string {
-  if (text.length <= CONTENT_MAX_CHARS) return text;
-  return `${text.slice(0, CONTENT_MAX_CHARS)}…`;
-}
-
 function hitToCandidate(hit: KbSearchHit) {
   return {
     source: hit.documentId,
@@ -96,7 +89,8 @@ export async function searchKnowledgeBase(params: {
         threshold,
         results: above.slice(0, topK).map((hit) => ({
           ...hitToCandidate(hit),
-          content: trimContent(hit.content),
+          // Chunks are already size-bounded by the chunker; trimming here hid later sections from the model.
+          content: hit.content,
         })),
       };
     },

@@ -34,6 +34,8 @@ const relevantDocSchema = z.object({
 const requiredFactSchema = z.object({
   /** Short fact the answer must contain, e.g. "6 months". Matched case-insensitively against the reply. */
   text: z.string().min(1),
+  /** Alternative phrasings that also satisfy this fact (e.g. "can't guarantee" for "does not guarantee"). */
+  aliases: z.array(z.string().min(1)).default([]),
   /** Verbatim KB substring that supports this fact. Validated against knowledge-base/. */
   evidence: z.string().min(1),
   docId: z.string().min(1),

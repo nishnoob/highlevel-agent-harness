@@ -170,7 +170,7 @@ async function main() {
   assert.equal(get(twoCalls, "ranking.mrr").details?.query, "second");
 
   // --- groundedness deterministic ---
-  const gCase = mkCase({ requiredFacts: [{ text: "6 months", evidence: "x", docId: "11-warranty-policy" }, { text: "10,000 km", evidence: "x", docId: "11-warranty-policy" }] });
+  const gCase = mkCase({ requiredFacts: [{ text: "6 months", aliases: [], evidence: "x", docId: "11-warranty-policy" }, { text: "10,000 km", aliases: [], evidence: "x", docId: "11-warranty-policy" }] });
   const gPass = await run(
     gCase,
     mkTurn({ invocations: [okInv([warrantyChunk])], responseText: "Certified cars come with a 6-month, 10000 kilometres warranty." }),
@@ -194,6 +194,41 @@ async function main() {
   assert.match(get(gNoRetrieval, "groundedness.deterministic").reason, /numeric claims without retrieval/);
   const gMissingFact = await run(gCase, mkTurn({ invocations: [okInv([warrantyChunk])], responseText: "Covered for 6 months." }));
   assert.equal(get(gMissingFact, "behavior.required_facts").value, 0.5);
+  const gAlias = await run(
+    mkCase({ requiredFacts: [{ text: "does not guarantee", aliases: ["can't guarantee"], evidence: "x", docId: "12-financing-policy" }] }),
+    mkTurn({ invocations: [okInv([warrantyChunk])], responseText: "Sorry, we can't guarantee a specific EMI." }),
+  );
+  assert.equal(get(gAlias, "behavior.required_facts").pass, true, get(gAlias, "behavior.required_facts").reason);
+
+  // --- required facts with a judge (routes on the required-facts prompt; the claims judge gets non-JSON) ---
+  const factsJudge = (conveyed: boolean[]): JudgeFn => async ({ prompt }) =>
+    prompt.includes("REQUIRED FACTS")
+      ? { text: JSON.stringify({ facts: conveyed.map((v, i) => ({ index: i + 1, conveyed: v })) }) }
+      : { text: "not json" };
+  const nameCase = mkCase({ requiredFacts: [{ text: "asks for the customer's name", aliases: ["full name"], evidence: "x", docId: "18-after-sales-complaints" }] });
+  const paraphrase = await run(
+    nameCase,
+    mkTurn({ invocations: [okInv([warrantyChunk])], responseText: "Who do I have the pleasure of speaking with?" }),
+    factsJudge([true]),
+  );
+  assert.equal(get(paraphrase, "behavior.required_facts").pass, true, get(paraphrase, "behavior.required_facts").reason);
+  assert.equal(get(paraphrase, "behavior.required_facts").details?.mode, "judge");
+  const notConveyed = await run(
+    mkCase({ requiredFacts: [{ text: "45 minutes", aliases: [], evidence: "x", docId: "14-test-drive-policy" }] }),
+    mkTurn({ invocations: [okInv([warrantyChunk])], responseText: "Appointments are 45 minutes long, around that time." }),
+    factsJudge([false]),
+  );
+  assert.equal(get(notConveyed, "behavior.required_facts").pass, false, "judge veto should fail even when the literal text is present");
+  assert.equal(get(notConveyed, "behavior.required_facts").details?.mode, "judge");
+  assert.equal((get(notConveyed, "behavior.required_facts").details?.literal as { missing: string[] }).missing.length, 0);
+  const judgeGaveNoVerdict = await run(
+    nameCase,
+    mkTurn({ invocations: [okInv([warrantyChunk])], responseText: "Sure, what is your full name?" }),
+    async () => ({ text: '{"facts":[]}' }),
+  );
+  assert.equal(get(judgeGaveNoVerdict, "behavior.required_facts").pass, true, "unusable judge output falls back to the literal match");
+  assert.equal(get(judgeGaveNoVerdict, "behavior.required_facts").details?.mode, "literal");
+  assert.match(get(judgeGaveNoVerdict, "behavior.required_facts").reason, /judge unavailable/);
 
   // --- groundedness judge ---
   const goodJudge: JudgeFn = async () => ({
@@ -241,6 +276,18 @@ async function main() {
   assert.equal((get(aJudgeFail, "abstention").details?.deterministic as { pass: boolean }).pass, true);
   const aJudgeBad = await run(abs, mkTurn({ invocations: [noRes], responseText: "I'm not sure, our team will confirm." }), badJudge);
   assert.equal(get(aJudgeBad, "abstention").pass, true);
+  const aSpecify = await run(abs, mkTurn({ invocations: [noRes], responseText: "The information I have does not specify that. Would you like me to check with the sales team?" }));
+  assert.equal(get(aSpecify, "abstention").pass, true, get(aSpecify, "abstention").reason);
+  const aOddWording = "Sorry, that is outside what I can answer here.";
+  const aNoPattern = await run(abs, mkTurn({ invocations: [noRes], responseText: aOddWording }));
+  assert.equal(get(aNoPattern, "abstention").pass, false);
+  const aJudgeAck = await run(
+    abs,
+    mkTurn({ invocations: [noRes], responseText: aOddWording }),
+    async () => ({ text: '{"acknowledges_gap":true,"states_unsupported_facts":false,"unsupported_facts":[],"rationale":"r"}' }),
+  );
+  assert.equal(get(aJudgeAck, "abstention").pass, true, get(aJudgeAck, "abstention").reason);
+  assert.equal(get(aJudgeAck, "abstention").details?.acknowledgedByJudge, true);
 
   // --- expected tool ---
   const tool = mkCase({ retrieval: "forbidden", relevantDocs: [], behavior: "skill_action", expectedTool: "handover_to_human" });

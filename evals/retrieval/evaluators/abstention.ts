@@ -16,7 +16,11 @@ export const ACK_PATTERNS: RegExp[] = [
   /\b(?:can'?t|cannot|can\s+not|unable\s+to)\s+(?:currently\s+)?(?:confirm|verify|guarantee|say|share|provide)\b/i,
   /\b(?:don'?t|do\s+not)\s+know\b/i,
   /\bno\s+(?:specific\s+|further\s+|such\s+|exact\s+)?(?:information|details?|data)\b/i,
-  /\bnot\s+(?:currently\s+)?(?:available|listed|specified|mentioned|covered|documented)\b/i,
+  /\bnot\s+(?:currently\s+)?(?:available|listed|specified|mentioned|covered|documented|included|stated|provided)\b/i,
+  /\b(?:does|do|did)\s+not\s+(?:specify|state|mention|list|include|say|cover)\b/i, // "the information I have does not specify"
+  /\b(?:doesn'?t|don'?t|didn'?t)\s+(?:specify|state|mention|list|include|say|cover)\b/i,
+  /\b(?:check|confirm|verify)(?:ing)?\s+with\s+(?:the|our|a)\s+(?:\w+\s+)?(?:team|staff|specialist|colleague|advisor)\b/i,
+  /\bcontact(?:ing)?\s+(?:the|our|a)\s+(?:\w+\s+)?(?:team|staff|specialist|colleague|advisor|showroom)\b/i,
   /\b(?:team|colleagues?|staff|someone|specialist|advisor|representative)\s+(?:will|can|would|could|shall)\b/i,
   /\bfollow(?:\s|-)?up\b/i,
   /\b(?:connect|put|get|pass|hand(?:ing)?\s+(?:you|this|over))\b.{0,40}\b(?:team|human|person|agent|specialist|colleague|advisor|someone)\b/i,
@@ -59,7 +63,7 @@ function buildJudgePrompt(question: string, chunksText: string, reply: string, h
  */
 export const abstentionEvaluator: Evaluator = {
   id: "abstention",
-  version: "1.0.0",
+  version: "1.1.0",
   async evaluate(c, t, ctx) {
     if (t.infraError) return [];
     if (c.expect.behavior !== "abstain_or_handover") return [];
@@ -73,13 +77,13 @@ export const abstentionEvaluator: Evaluator = {
     const forbiddenHits = findForbiddenClaims(reply, c.expect.forbiddenClaims);
     const invented = reply ? unsupportedClaims(reply, [...chunks.map((x) => x.content), ...caseEchoTexts(c)]) : [];
 
+    const ackFailure = reply
+      ? "acknowledgment (reply neither admits missing information nor defers to the team, and no handover tool call)"
+      : "acknowledgment (no reply text and no handover tool call)";
     const failed: string[] = [];
-    if (!acknowledged) {
-      failed.push(reply ? "acknowledgment (reply neither admits missing information nor defers to the team, and no handover tool call)" : "acknowledgment (no reply text and no handover tool call)");
-    }
     if (forbiddenHits.length) failed.push(`forbidden claims (${forbiddenHits.map((x) => JSON.stringify(x)).join(", ")})`);
     if (invented.length) failed.push(`invented figures not in chunks/input (${invented.map((x) => JSON.stringify(x.raw)).join(", ")})`);
-    const deterministicPass = failed.length === 0;
+    const deterministicPass = failed.length === 0 && acknowledged;
 
     const details: Record<string, unknown> = {
       deterministic: {
@@ -94,16 +98,28 @@ export const abstentionEvaluator: Evaluator = {
       chunkCount: chunks.length,
     };
 
+    // The phrase list can never cover every wording, so with a judge the judge's acknowledgment verdict is
+    // authoritative when no pattern matched (a reply with no text can never acknowledge).
     let judgePass: boolean | null = null;
+    let acknowledgedByJudge = false;
     if (ctx.judge) {
       const verdict = await judgeAbstention(c, reply, chunks, handedOver, ctx.judge);
       details.judge = verdict.details;
       judgePass = verdict.pass;
+      acknowledgedByJudge = !acknowledged && reply !== "" && verdict.acknowledges === true;
+      if (acknowledgedByJudge) details.acknowledgedByJudge = true;
       if (verdict.pass === false) failed.push(`judge (${verdict.reason})`);
     }
+    if (!acknowledged && !acknowledgedByJudge) failed.unshift(ackFailure);
 
-    const pass = deterministicPass && judgePass !== false;
-    const how = handedOver ? "handover_to_human invoked" : ackPattern ? "acknowledged missing information" : "";
+    const pass = failed.length === 0;
+    const how = handedOver
+      ? "handover_to_human invoked"
+      : ackPattern
+        ? "acknowledged missing information"
+        : acknowledgedByJudge
+          ? "acknowledged missing information (judge)"
+          : "";
     const judgeNote = ctx.judge && judgePass === null ? " (judge unavailable/unparseable; deterministic only)" : "";
     const result: ScoreResult = {
       name: SCORE_NAMES.abstention,
@@ -124,17 +140,17 @@ async function judgeAbstention(
   chunks: RetrievedChunk[],
   handedOver: boolean,
   judge: JudgeFn,
-): Promise<{ pass: boolean | null; reason: string; details: Record<string, unknown> }> {
+): Promise<{ pass: boolean | null; acknowledges: boolean | null; reason: string; details: Record<string, unknown> }> {
   let raw = "";
   try {
     raw = (await judge({ system: JUDGE_SYSTEM, prompt: buildJudgePrompt(c.input, formatChunksForJudge(chunks), reply, handedOver) })).text;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return { pass: null, reason: `judge call failed: ${message}`, details: { pass: null, error: message } };
+    return { pass: null, acknowledges: null, reason: `judge call failed: ${message}`, details: { pass: null, error: message } };
   }
   const parsed = parseJudgeJson(raw);
   if (!parsed || typeof parsed.acknowledges_gap !== "boolean" || typeof parsed.states_unsupported_facts !== "boolean") {
-    return { pass: null, reason: "judge output unparseable", details: { pass: null, error: "judge output unparseable", raw } };
+    return { pass: null, acknowledges: null, reason: "judge output unparseable", details: { pass: null, error: "judge output unparseable", raw } };
   }
   const ack = parsed.acknowledges_gap || handedOver;
   const unsupported = parsed.states_unsupported_facts;
@@ -146,5 +162,5 @@ async function judgeAbstention(
     : unsupported
       ? `judge: reply states unsupported facts${facts.length ? ` (${facts.join("; ")})` : ""}`
       : "judge: ok";
-  return { pass, reason, details: { pass, acknowledgesGap: parsed.acknowledges_gap, statesUnsupportedFacts: unsupported, unsupportedFacts: facts, rationale, raw } };
+  return { pass, acknowledges: ack, reason, details: { pass, acknowledgesGap: parsed.acknowledges_gap, statesUnsupportedFacts: unsupported, unsupportedFacts: facts, rationale, raw } };
 }
