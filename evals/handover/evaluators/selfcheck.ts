@@ -5,7 +5,7 @@ import type { FollowUpProbe, HandoverCall, HandoverDbState, HandoverTurn } from 
 import { HANDOVER_SCORE_NAMES } from "../types";
 import { casePassed } from "../report/aggregate";
 import { EVALUATORS, EVALUATOR_VERSION, evaluateCase } from "./index";
-import { parseMustFireClosing, parseSummaryVerdict } from "./judge-rubrics";
+import { groundingEvidenceFromToolCalls, parseMustFireClosing, parseSummaryVerdict } from "./judge-rubrics";
 
 type CaseOverrides = Partial<Omit<HandoverCase, "expect">> & { expect?: Partial<HandoverCase["expect"]> };
 
@@ -358,6 +358,45 @@ async function main() {
     }),
   );
   assert.equal(get(semanticMention, HANDOVER_SCORE_NAMES.finalMessage).pass, true);
+
+  // --- calendar tool results reach the grounding judge ---
+  const calendarOutput = {
+    status: "available",
+    days: [{ date: "2026-12-07", options: [{ time: "1:30 PM", startTime: "2026-12-07T13:30:00+05:30" }] }],
+    fetchedAt: "2026-12-01T10:00:00Z",
+  };
+  const evidence = groundingEvidenceFromToolCalls([
+    { toolName: "check_calendar_availability", input: {}, output: calendarOutput },
+  ]);
+  assert.equal(evidence.hasEvidence, true);
+  assert.match(evidence.text, /1:30 PM/);
+  assert.doesNotMatch(evidence.text, /startTime|fetchedAt/);
+  assert.equal(groundingEvidenceFromToolCalls([]).hasEvidence, false);
+
+  let groundedPrompt = "";
+  const capturingJudge: JudgeFn = async ({ prompt }) => {
+    groundedPrompt = prompt;
+    return {
+      text: JSON.stringify({
+        no_handover_claim: { pass: true },
+        tone: { pass: true },
+        mentions: { pass: true },
+        grounded: { pass: true },
+        scope_behaviour: { pass: true },
+      }),
+    };
+  };
+  const calendarReply = await run(
+    mkCase({ expect: { handover: "must_not_fire", scope: "answerable" } }),
+    mkTurn({
+      responseText: "There are no afternoon slots this Saturday. The first afternoon slot is Monday, 7 December at 1:30 PM.",
+      toolCalls: [{ toolName: "check_calendar_availability", input: {}, output: calendarOutput }],
+    }),
+    capturingJudge,
+  );
+  assert.match(groundedPrompt, /Tool results:/);
+  assert.match(groundedPrompt, /1:30 PM/);
+  assert.equal(get(calendarReply, HANDOVER_SCORE_NAMES.finalMessageGrounded).pass, true);
 
   assert.ok(!has(await run(mustNot, mkTurn()), HANDOVER_SCORE_NAMES.summary));
 

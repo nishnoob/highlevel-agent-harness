@@ -80,3 +80,7 @@ Retrieval was also run on the same server in this session: openai 24/28, anthrop
 3. Run `npm run eval:handover` with all providers and the judge on. Review the final-message and summary failures.
 4. Tune the scope prompt and the case rubrics based on what fails, not on the expected answers.
 5. Decide whether the retrieval suite and the handover suite should share one results index.
+
+## First full run and RCA
+
+The first full run (27 cases, judge on, migration `0013` applied) is written up in its own file: [rca.md](../evals/results/handover/20261201-165926-6da29df/rca.md), in the run's results folder. The open items above ("migration not applied", "judge not exercised", "full run not done") are resolved by that run.

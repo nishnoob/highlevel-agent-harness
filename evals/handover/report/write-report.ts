@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, lstatSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderHtml } from "./html";
@@ -20,33 +20,6 @@ function formatRunDirName(timestamp: string, gitCommit: string | null): string {
   return `${stamp}-${shortSha}`;
 }
 
-function refreshLatestSymlink(baseDir: string, targetDir: string): void {
-  const latest = join(baseDir, "latest");
-  try {
-    if (existsSync(latest)) {
-      const st = lstatSync(latest);
-      if (st.isSymbolicLink() || st.isFile()) {
-        rmSync(latest, { force: true });
-      } else if (st.isDirectory()) {
-        rmSync(latest, { recursive: true, force: true });
-      }
-    }
-    symlinkSync(targetDir, latest);
-  } catch {
-    try {
-      const mdSrc = join(targetDir, "report.md");
-      const jsonSrc = join(targetDir, "results.json");
-      const htmlSrc = join(targetDir, "report.html");
-      mkdirSync(latest, { recursive: true });
-      copyFileSync(mdSrc, join(latest, "report.md"));
-      copyFileSync(jsonSrc, join(latest, "results.json"));
-      copyFileSync(htmlSrc, join(latest, "report.html"));
-    } catch {
-      // best-effort
-    }
-  }
-}
-
 export type WriteRunArtifactsInput = {
   results: HandoverRunResults;
   /** Defaults to evals/results/handover */
@@ -66,8 +39,6 @@ export function writeRunArtifacts(input: WriteRunArtifactsInput): WriteRunArtifa
   writeFileSync(join(dir, "results.json"), renderJson(input.results), "utf8");
   writeFileSync(join(dir, "report.md"), renderMarkdown(input.results), "utf8");
   writeFileSync(join(dir, "report.html"), renderHtml(input.results), "utf8");
-
-  refreshLatestSymlink(baseDir, dir);
 
   return { dir };
 }

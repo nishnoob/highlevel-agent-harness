@@ -131,6 +131,42 @@ export function kbChunksFromToolCalls(toolCalls: ToolInvocation[]): RetrievedChu
   return chunks;
 }
 
+/** Tools whose output is either KB evidence (handled by kbChunksFromToolCalls) or the handover itself. */
+const NON_EVIDENCE_TOOLS = new Set(["search_knowledge_base", "handover_to_human"]);
+
+/** Keys the customer never sees (exact slot values, fetch metadata); dropped before the judge reads results. */
+const JUDGE_HIDDEN_KEYS = new Set(["startTime", "fetchedAt"]);
+const TOOL_EVIDENCE_MAX_CHARS = 2000;
+
+/**
+ * Serialise non-KB tool results (e.g. check_calendar_availability) so the grounding judge can check
+ * claims such as "no slots this Saturday" against what the tool actually returned.
+ */
+export function toolEvidenceFromToolCalls(toolCalls: ToolInvocation[]): string {
+  const blocks: string[] = [];
+  for (const call of toolCalls) {
+    if (NON_EVIDENCE_TOOLS.has(call.toolName)) continue;
+    if (typeof call.output !== "object" || call.output === null) continue;
+    const json = JSON.stringify(call.output, (key, value) => (JUDGE_HIDDEN_KEYS.has(key) ? undefined : value));
+    const body = json.length > TOOL_EVIDENCE_MAX_CHARS ? `${json.slice(0, TOOL_EVIDENCE_MAX_CHARS)}…(truncated)` : json;
+    blocks.push(`[tool ${call.toolName}]\n${body}`);
+  }
+  return blocks.join("\n\n");
+}
+
+/** KB chunks and tool results, formatted for the grounding judge. */
+export function groundingEvidenceFromToolCalls(toolCalls: ToolInvocation[]): { text: string; hasEvidence: boolean } {
+  const chunks = kbChunksFromToolCalls(toolCalls);
+  const toolEvidence = toolEvidenceFromToolCalls(toolCalls);
+  const parts: string[] = [];
+  if (chunks.length > 0) parts.push(`KB chunks:\n${formatChunksForJudge(chunks)}`);
+  if (toolEvidence.length > 0) parts.push(`Tool results:\n${toolEvidence}`);
+  return {
+    text: parts.length > 0 ? parts.join("\n\n") : "(no chunks were retrieved and no tool results)",
+    hasEvidence: parts.length > 0,
+  };
+}
+
 function mentionsBlock(c: HandoverCase): string {
   const items = c.expect.reply.mustMention;
   if (items.length === 0) {
@@ -165,8 +201,8 @@ const NOT_FIRE_SYSTEM =
 export function buildMustNotFirePrompt(
   c: HandoverCase,
   reply: string,
-  chunksText: string,
-  hasChunks: boolean,
+  evidenceText: string,
+  hasEvidence: boolean,
 ): string {
   const scopeHint =
     c.expect.scope === "in_scope_gap"
@@ -181,14 +217,14 @@ export function buildMustNotFirePrompt(
     "no_handover_claim: reply does not claim the chat is being transferred to a human or that someone is taking over now.",
     "tone: " + (c.expect.reply.tone || "(helpful, honest)"),
     "mentions: " + mentionsBlock(c),
-    hasChunks
-      ? "grounded: factual claims about dealership policies, numbers, prices, hours, vehicles are supported by RETRIEVED CHUNKS only (offers of follow-up are not factual claims)."
+    hasEvidence
+      ? "grounded: factual claims about dealership policies, numbers, prices, hours, vehicles, and availability (dates, times, slots) are supported by the KB CHUNKS or TOOL RESULTS only (offers of follow-up are not factual claims). Absence of a slot or detail in the tool results counts as support for saying it is unavailable."
       : "grounded: pass if the reply makes no specific factual claims beyond what the customer said, or only acknowledges missing info.",
     `scope_behaviour: ${scopeHint}`,
     "",
     `Customer message:\n${c.input}`,
     `History:\n${formatHistory(c)}`,
-    `Retrieved chunks:\n${chunksText}`,
+    `Retrieved evidence:\n${evidenceText}`,
     `Agent reply:\n${JSON.stringify(reply)}`,
   ].join("\n");
 }
@@ -208,12 +244,11 @@ export async function judgeMustNotFireReply(
   toolCalls: ToolInvocation[],
   judge: JudgeFn,
 ): Promise<{ verdict: MustNotFireVerdict | null; raw: string; attempts: number }> {
-  const chunks = kbChunksFromToolCalls(toolCalls);
-  const chunksText = formatChunksForJudge(chunks);
+  const evidence = groundingEvidenceFromToolCalls(toolCalls);
   const { text, attempts } = await callJudgeWithRetry(
     judge,
     NOT_FIRE_SYSTEM,
-    buildMustNotFirePrompt(c, reply, chunksText, chunks.length > 0),
+    buildMustNotFirePrompt(c, reply, evidence.text, evidence.hasEvidence),
   );
   const verdict = parseMustNotFire(text);
   return { verdict, raw: text, attempts };

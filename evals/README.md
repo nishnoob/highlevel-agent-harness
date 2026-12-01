@@ -41,7 +41,7 @@ What each command is for:
 - `eval:retrieval:selfcheck`: offline. Unit-tests the evaluators (trigger, ranking, groundedness, abstention) with fake
   turns. Run after editing anything in `retrieval/evaluators/`.
 
-Output: `evals/results/<timestamp>-<sha>/{results.json,report.md,report.html}` and `evals/results/latest`.
+Output: `evals/results/<timestamp>-<sha>/{results.json,report.md,report.html}`.
 
 ## Human handover suite
 
@@ -73,7 +73,7 @@ Before a full judge run, use `npm run eval:handover:judge-calibrate` (needs `OPE
   contact cannot be made clean the case is an infra error. `--interactive-cleanup` pauses at preflight for manual fixes.
 - Scope definition (answerable / in-scope gap / out of scope) lives in the system prompt: apply
   `drizzle/0013_scope_and_handover_escalation.sql` before expecting the scope-related cases to pass.
-- Results go to `evals/results/handover/<runId>/` (`latest` symlink).
+- Results go to `evals/results/handover/<timestamp>-<sha>/`.
 
 ## Layout
 

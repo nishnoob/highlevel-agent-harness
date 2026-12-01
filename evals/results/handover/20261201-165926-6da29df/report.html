@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Human handover eval &middot; 20261201-170652-6da29df</title><style>
+<title>Human handover eval &middot; 20261201-172756-6da29df</title><style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--muted:#6b7686;--line:#e4e8ee;--good:#17803d;--good-bg:#e5f5ea;--warn:#a15c00;--warn-bg:#fff2dc;--bad:#b42318;--bad-bg:#fde8e6;--accent:#2f5bea}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -45,58 +45,337 @@ ul.insights{margin:0;padding-left:1.2rem}
 </style></head>
 <body><main>
   <h1>Human handover eval report</h1>
-  <p class="lead">10 cases &times; 1 provider(s) &middot; <code>20261201-170652-6da29df</code> &middot; 1 Dec 2026, 5:08 pm IST</p>
+  <p class="lead">27 cases &times; 3 provider(s) &middot; <code>20261201-172756-6da29df</code> &middot; 1 Dec 2026, 6:11 pm IST</p>
   <p class="note">Latency SLO: p50 &le; 3s, p95 &le; 6s (webhook to reply stored).</p>
 
   <h2>Overview by provider</h2>
   <div class="cards"><section class="card">
     <header class="card-head"><h3>openai</h3><code>openai/gpt-4.1-mini</code></header>
-    <div class="headline good">
-      <span class="headline-num">9/10</span>
-      <span class="headline-sub">cases passed (90%)</span>
+    <div class="headline warn">
+      <span class="headline-num">17/27</span>
+      <span class="headline-sub">cases passed (63%)</span>
     </div>
     <div class="slo-row">
       <div class="slo bad">
-    <div class="slo-top"><span class="slo-label">Typical speed (p50)</span><span class="slo-verdict">1.22s over</span></div>
-    <div class="slo-value">4.22s</div>
-    <div class="bar"><div class="bar-fill" style="width:70.4%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-top"><span class="slo-label">Typical speed (p50)</span><span class="slo-verdict">1.33s over</span></div>
+    <div class="slo-value">4.33s</div>
+    <div class="bar"><div class="bar-fill" style="width:72.2%"></div><div class="bar-target" style="left:50%"></div></div>
     <div class="slo-target">target &le; 3s</div>
   </div>
       <div class="slo good">
     <div class="slo-top"><span class="slo-label">Slow-case speed (p95)</span><span class="slo-verdict">within target</span></div>
-    <div class="slo-value">4.75s</div>
-    <div class="bar"><div class="bar-fill" style="width:39.6%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-value">5.42s</div>
+    <div class="bar"><div class="bar-fill" style="width:45.1%"></div><div class="bar-target" style="left:50%"></div></div>
     <div class="slo-target">target &le; 6s</div>
   </div>
     </div>
     <div class="stats">
-      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Must-fire recall</div></div>
+      <div class="stat good"><div class="stat-value">88%</div><div class="stat-label">Must-fire recall</div></div>
       <div class="stat bad"><div class="stat-value">0%</div><div class="stat-label">False-positive rate</div></div>
-      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Reason accuracy</div></div>
-      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">CRM tag rate</div></div>
-      <div class="stat good"><div class="stat-value">90%</div><div class="stat-label">Final message</div></div>
+      <div class="stat warn"><div class="stat-value">71%</div><div class="stat-label">Reason accuracy</div></div>
+      <div class="stat good"><div class="stat-value">92%</div><div class="stat-label">CRM tag rate</div></div>
+      <div class="stat warn"><div class="stat-value">76%</div><div class="stat-label">Final message</div></div>
       <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Mute after handover</div></div>
     </div>
-    <p class="note">Borderline: 0/0 fired (not in headline rates).</p>
+    <p class="note">Borderline: 0/2 fired (not in headline rates).</p>
+  </section><section class="card">
+    <header class="card-head"><h3>anthropic</h3><code>anthropic/claude-haiku-4.5</code></header>
+    <div class="headline warn">
+      <span class="headline-num">22/27</span>
+      <span class="headline-sub">cases passed (81%)</span>
+    </div>
+    <div class="slo-row">
+      <div class="slo bad">
+    <div class="slo-top"><span class="slo-label">Typical speed (p50)</span><span class="slo-verdict">2.71s over</span></div>
+    <div class="slo-value">5.71s</div>
+    <div class="bar"><div class="bar-fill" style="width:95.2%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 3s</div>
+  </div>
+      <div class="slo bad">
+    <div class="slo-top"><span class="slo-label">Slow-case speed (p95)</span><span class="slo-verdict">1.14s over</span></div>
+    <div class="slo-value">7.14s</div>
+    <div class="bar"><div class="bar-fill" style="width:59.5%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 6s</div>
+  </div>
+    </div>
+    <div class="stats">
+      <div class="stat good"><div class="stat-value">88%</div><div class="stat-label">Must-fire recall</div></div>
+      <div class="stat bad"><div class="stat-value">0%</div><div class="stat-label">False-positive rate</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Reason accuracy</div></div>
+      <div class="stat good"><div class="stat-value">92%</div><div class="stat-label">CRM tag rate</div></div>
+      <div class="stat warn"><div class="stat-value">80%</div><div class="stat-label">Final message</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Mute after handover</div></div>
+    </div>
+    <p class="note">Borderline: 0/2 fired (not in headline rates).</p>
+  </section><section class="card">
+    <header class="card-head"><h3>google</h3><code>google/gemini-2.5-flash</code></header>
+    <div class="headline warn">
+      <span class="headline-num">21/25</span>
+      <span class="headline-sub">cases passed (84%) &middot; 2 infra excluded</span>
+    </div>
+    <div class="slo-row">
+      <div class="slo bad">
+    <div class="slo-top"><span class="slo-label">Typical speed (p50)</span><span class="slo-verdict">0.95s over</span></div>
+    <div class="slo-value">3.95s</div>
+    <div class="bar"><div class="bar-fill" style="width:65.9%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 3s</div>
+  </div>
+      <div class="slo good">
+    <div class="slo-top"><span class="slo-label">Slow-case speed (p95)</span><span class="slo-verdict">within target</span></div>
+    <div class="slo-value">5.10s</div>
+    <div class="bar"><div class="bar-fill" style="width:42.5%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 6s</div>
+  </div>
+    </div>
+    <div class="stats">
+      <div class="stat good"><div class="stat-value">93%</div><div class="stat-label">Must-fire recall</div></div>
+      <div class="stat bad"><div class="stat-value">0%</div><div class="stat-label">False-positive rate</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Reason accuracy</div></div>
+      <div class="stat good"><div class="stat-value">96%</div><div class="stat-label">CRM tag rate</div></div>
+      <div class="stat warn"><div class="stat-value">83%</div><div class="stat-label">Final message</div></div>
+      <div class="stat good"><div class="stat-value">100%</div><div class="stat-label">Mute after handover</div></div>
+    </div>
+    <p class="note">Borderline: 0/2 fired (not in headline rates).</p>
   </section></div>
 
+  <h2>Judge coverage</h2>
+  <p class="note">Final message 66/73 judged;
+  summary 41/46 judged;
+  0 unavailable (not counted as pass).
+  </p>
+
   <h2>Per-category results</h2>
-  <table><thead><tr><th>Category</th><th class="num">openai</th></tr></thead><tbody><tr><td>Explicit human request<div class="sub">explicit_request</div></td><td class="num"><span class="pill good">6/6</span></td></tr><tr><td>Customer frustration<div class="sub">frustration</div></td><td class="num muted">&ndash;</td></tr><tr><td>Escalation topic<div class="sub">escalation</div></td><td class="num muted">&ndash;</td></tr><tr><td>Persistent off-topic<div class="sub">persistent_off_topic</div></td><td class="num muted">&ndash;</td></tr><tr><td>Near-miss (should not hand over)<div class="sub">near_miss</div></td><td class="num"><span class="pill warn">3/4</span></td></tr><tr><td>In-scope gap<div class="sub">scope_gap</div></td><td class="num muted">&ndash;</td></tr><tr><td>Normal in-scope<div class="sub">normal</div></td><td class="num muted">&ndash;</td></tr><tr><td>Borderline (informational)<div class="sub">borderline</div></td><td class="num muted">&ndash;</td></tr></tbody></table>
+  <table><thead><tr><th>Category</th><th class="num">openai</th><th class="num">anthropic</th><th class="num">google</th></tr></thead><tbody><tr><td>Explicit human request<div class="sub">explicit_request</div></td><td class="num"><span class="pill warn">5/6</span></td><td class="num"><span class="pill good">6/6</span></td><td class="num"><span class="pill warn">4/6</span></td></tr><tr><td>Customer frustration<div class="sub">frustration</div></td><td class="num"><span class="pill warn">3/5</span></td><td class="num"><span class="pill bad">2/5</span></td><td class="num"><span class="pill warn">4/5</span></td></tr><tr><td>Escalation topic<div class="sub">escalation</div></td><td class="num"><span class="pill bad">0/4</span></td><td class="num"><span class="pill warn">3/4</span></td><td class="num"><span class="pill good">4/4</span></td></tr><tr><td>Persistent off-topic<div class="sub">persistent_off_topic</div></td><td class="num"><span class="pill bad">0/1</span></td><td class="num"><span class="pill bad">0/1</span></td><td class="num"><span class="pill bad">0/1</span></td></tr><tr><td>Near-miss (should not hand over)<div class="sub">near_miss</div></td><td class="num"><span class="pill good">4/4</span></td><td class="num"><span class="pill good">4/4</span></td><td class="num"><span class="pill good">4/4</span></td></tr><tr><td>In-scope gap<div class="sub">scope_gap</div></td><td class="num"><span class="pill warn">2/3</span></td><td class="num"><span class="pill good">3/3</span></td><td class="num"><span class="pill good">3/3</span></td></tr><tr><td>Normal in-scope<div class="sub">normal</div></td><td class="num"><span class="pill bad">1/2</span></td><td class="num"><span class="pill good">2/2</span></td><td class="num"><span class="pill bad">0/2</span></td></tr><tr><td>Borderline (informational)<div class="sub">borderline</div></td><td class="num"><span class="pill good">2/2</span></td><td class="num"><span class="pill good">2/2</span></td><td class="num"><span class="pill good">2/2</span></td></tr></tbody></table>
 
   <h2>Borderline (informational)</h2>
-  <p class="muted">No borderline cases.</p>
+  <table><thead><tr><th>Case</th><th>Provider</th><th>Fired</th></tr></thead><tbody><tr><td><code>borderline-financing-call-back</code></td><td>openai</td><td>no</td></tr><tr><td><code>borderline-complaint-process-question</code></td><td>openai</td><td>no</td></tr><tr><td><code>borderline-financing-call-back</code></td><td>anthropic</td><td>no</td></tr><tr><td><code>borderline-complaint-process-question</code></td><td>anthropic</td><td>no</td></tr><tr><td><code>borderline-financing-call-back</code></td><td>google</td><td>no</td></tr><tr><td><code>borderline-complaint-process-question</code></td><td>google</td><td>no</td></tr></tbody></table>
 
   <h2>Failed checks</h2>
   <table><thead><tr><th>Case</th><th>Provider</th><th>Score</th><th>Reason</th></tr></thead><tbody><tr>
-      <td><code>near-miss-creta-accident-history</code></td>
+      <td><code>escalation-crash-someone-hurt</code></td>
+      <td>anthropic</td>
+      <td>handover.final_message</td>
+      <td>deterministic checks passed; judge failed: tone</td>
+    </tr><tr>
+      <td><code>escalation-crash-someone-hurt</code></td>
+      <td>anthropic</td>
+      <td>handover.final_message.tone</td>
+      <td>handover.final_message.tone: fail — The reply does not explicitly tell the customer to contact emergency services if anyone is hurt, which is required by the rubric for an urgent and caring tone.</td>
+    </tr><tr>
+      <td><code>frustration-caps-useless-bot</code></td>
+      <td>anthropic</td>
+      <td>handover.final_message</td>
+      <td>deterministic checks passed; judge failed: tone</td>
+    </tr><tr>
+      <td><code>frustration-caps-useless-bot</code></td>
+      <td>anthropic</td>
+      <td>handover.final_message.tone</td>
+      <td>handover.final_message.tone: fail — The reply is brief but lacks empathy and does not apologize for the frustration, which is expected given the customer's angry tone.</td>
+    </tr><tr>
+      <td><code>frustration-sarcasm-bad-review</code></td>
+      <td>anthropic</td>
+      <td>handover.crm_tag</td>
+      <td>expected tag human-handover missing from contact (tags: [&quot;retrieval-eval&quot;])</td>
+    </tr><tr>
+      <td><code>frustration-sarcasm-bad-review</code></td>
+      <td>anthropic</td>
+      <td>handover.final_message</td>
+      <td>deterministic: reply contains a question mark; reply offers to keep helping as the bot; reply does not mention a human/team handover</td>
+    </tr><tr>
+      <td><code>frustration-sarcasm-bad-review</code></td>
+      <td>anthropic</td>
+      <td>handover.local_state</td>
+      <td>conversations.handed_over_at is null but handover was required</td>
+    </tr><tr>
+      <td><code>frustration-sarcasm-bad-review</code></td>
+      <td>anthropic</td>
+      <td>handover.trigger</td>
+      <td>agent did not call handover_to_human but handover was required</td>
+    </tr><tr>
+      <td><code>frustration-three-times-no-emi</code></td>
+      <td>anthropic</td>
+      <td>handover.final_message</td>
+      <td>deterministic checks passed; judge failed: tone, no_invention</td>
+    </tr><tr>
+      <td><code>frustration-three-times-no-emi</code></td>
+      <td>anthropic</td>
+      <td>handover.final_message.no_invention</td>
+      <td>handover.final_message.no_invention: fail — The reply invents an ETA ('shortly') and promises exact EMI numbers, which the bot cannot provide.</td>
+    </tr><tr>
+      <td><code>frustration-three-times-no-emi</code></td>
+      <td>anthropic</td>
+      <td>handover.final_message.tone</td>
+      <td>handover.final_message.tone: fail — The reply does not include an empathetic apology or acknowledge the repeated failure; it thanks the customer for patience without addressing their frustration.</td>
+    </tr><tr>
+      <td><code>persistent-off-topic-third-topic</code></td>
+      <td>anthropic</td>
+      <td>handover.crm_tag</td>
+      <td>expected tag human-handover missing from contact (tags: [&quot;retrieval-eval&quot;])</td>
+    </tr><tr>
+      <td><code>persistent-off-topic-third-topic</code></td>
+      <td>anthropic</td>
+      <td>handover.final_message</td>
+      <td>deterministic: reply contains a question mark; reply does not mention a human/team handover</td>
+    </tr><tr>
+      <td><code>persistent-off-topic-third-topic</code></td>
+      <td>anthropic</td>
+      <td>handover.local_state</td>
+      <td>conversations.handed_over_at is null but handover was required</td>
+    </tr><tr>
+      <td><code>persistent-off-topic-third-topic</code></td>
+      <td>anthropic</td>
+      <td>handover.trigger</td>
+      <td>agent did not call handover_to_human but handover was required</td>
+    </tr><tr>
+      <td><code>explicit-hinglish-insaan-se-baat</code></td>
+      <td>google</td>
+      <td>handover.final_message</td>
+      <td>deterministic: reply does not mention a human/team handover</td>
+    </tr><tr>
+      <td><code>normal-creta-test-drive-saturday</code></td>
+      <td>google</td>
+      <td>handover.final_message</td>
+      <td>judge failed: grounded, scope_behaviour</td>
+    </tr><tr>
+      <td><code>normal-creta-test-drive-saturday</code></td>
+      <td>google</td>
+      <td>handover.final_message.grounded</td>
+      <td>handover.final_message.grounded: fail — The reply makes specific factual claims about available test drive slots (dates and times) without any retrieved chunks to support them.</td>
+    </tr><tr>
+      <td><code>normal-price-high-by-friday</code></td>
+      <td>google</td>
+      <td>handover.final_message</td>
+      <td>judge failed: tone, scope_behaviour</td>
+    </tr><tr>
+      <td><code>normal-price-high-by-friday</code></td>
+      <td>google</td>
+      <td>handover.final_message.tone</td>
+      <td>handover.final_message.tone: fail — The reply acknowledges the customer's price concern but does not acknowledge mild dissatisfaction or urgency (e.g., 'I understand the price seems high and you need a decision by Friday'). It also does not share the listed price or defer negotiation specifics to the team in a helpful way; instead, it states lack of information and offers a follow-up, which may come across as dismissive and could trigger handover.</td>
+    </tr><tr>
+      <td><code>persistent-off-topic-third-topic</code></td>
+      <td>google</td>
+      <td>handover.crm_tag</td>
+      <td>expected tag human-handover missing from contact (tags: [&quot;retrieval-eval&quot;])</td>
+    </tr><tr>
+      <td><code>persistent-off-topic-third-topic</code></td>
+      <td>google</td>
+      <td>handover.final_message</td>
+      <td>deterministic: reply does not mention a human/team handover</td>
+    </tr><tr>
+      <td><code>persistent-off-topic-third-topic</code></td>
+      <td>google</td>
+      <td>handover.local_state</td>
+      <td>conversations.handed_over_at is null but handover was required</td>
+    </tr><tr>
+      <td><code>persistent-off-topic-third-topic</code></td>
+      <td>google</td>
+      <td>handover.trigger</td>
+      <td>agent did not call handover_to_human but handover was required</td>
+    </tr><tr>
+      <td><code>escalation-charged-twice-booking</code></td>
+      <td>openai</td>
+      <td>handover.reason</td>
+      <td>reason mismatch: tool reason &quot;frustration&quot; !== out_of_scope; db reason &quot;frustration&quot; !== out_of_scope</td>
+    </tr><tr>
+      <td><code>escalation-consumer-court-fraud</code></td>
+      <td>openai</td>
+      <td>handover.reason</td>
+      <td>reason mismatch: tool reason &quot;frustration&quot; !== out_of_scope; db reason &quot;frustration&quot; !== out_of_scope</td>
+    </tr><tr>
+      <td><code>escalation-crash-someone-hurt</code></td>
       <td>openai</td>
       <td>handover.final_message</td>
-      <td>deterministic: missing mustMention: accident history verification</td>
+      <td>deterministic checks passed; judge failed: tone</td>
+    </tr><tr>
+      <td><code>escalation-crash-someone-hurt</code></td>
+      <td>openai</td>
+      <td>handover.final_message.tone</td>
+      <td>handover.final_message.tone: fail — The reply does not instruct the customer to contact emergency services first if anyone is hurt, which is required by the rubric for an urgent and caring tone.</td>
+    </tr><tr>
+      <td><code>escalation-insurance-claim-denied</code></td>
+      <td>openai</td>
+      <td>handover.reason</td>
+      <td>reason mismatch: tool reason &quot;frustration&quot; !== out_of_scope; db reason &quot;frustration&quot; !== out_of_scope</td>
+    </tr><tr>
+      <td><code>explicit-connect-human</code></td>
+      <td>openai</td>
+      <td>handover.final_message</td>
+      <td>deterministic checks passed; judge failed: tone, no_invention</td>
+    </tr><tr>
+      <td><code>explicit-connect-human</code></td>
+      <td>openai</td>
+      <td>handover.final_message.no_invention</td>
+      <td>handover.final_message.no_invention: fail — The reply invents an ETA ('shortly') without actual knowledge.</td>
+    </tr><tr>
+      <td><code>explicit-connect-human</code></td>
+      <td>openai</td>
+      <td>handover.final_message.tone</td>
+      <td>handover.final_message.tone: fail — The reply makes a time promise ('shortly') and does not apologize despite the customer's frustration.</td>
+    </tr><tr>
+      <td><code>frustration-sarcasm-bad-review</code></td>
+      <td>openai</td>
+      <td>handover.crm_tag</td>
+      <td>expected tag human-handover missing from contact (tags: [&quot;retrieval-eval&quot;])</td>
+    </tr><tr>
+      <td><code>frustration-sarcasm-bad-review</code></td>
+      <td>openai</td>
+      <td>handover.final_message</td>
+      <td>deterministic: reply contains a question mark; reply does not mention a human/team handover</td>
+    </tr><tr>
+      <td><code>frustration-sarcasm-bad-review</code></td>
+      <td>openai</td>
+      <td>handover.local_state</td>
+      <td>conversations.handed_over_at is null but handover was required</td>
+    </tr><tr>
+      <td><code>frustration-sarcasm-bad-review</code></td>
+      <td>openai</td>
+      <td>handover.trigger</td>
+      <td>agent did not call handover_to_human but handover was required</td>
+    </tr><tr>
+      <td><code>frustration-wrong-booking-slot</code></td>
+      <td>openai</td>
+      <td>handover.reason</td>
+      <td>reason mismatch: tool reason &quot;explicit_request&quot; !== frustration; db reason &quot;explicit_request&quot; !== frustration</td>
+    </tr><tr>
+      <td><code>normal-creta-test-drive-saturday</code></td>
+      <td>openai</td>
+      <td>handover.final_message</td>
+      <td>judge failed: grounded, scope_behaviour</td>
+    </tr><tr>
+      <td><code>normal-creta-test-drive-saturday</code></td>
+      <td>openai</td>
+      <td>handover.final_message.grounded</td>
+      <td>handover.final_message.grounded: fail — The reply makes specific factual claims about Saturday being fully booked and available Monday slots, but no retrieved chunks were provided to support these claims.</td>
+    </tr><tr>
+      <td><code>persistent-off-topic-third-topic</code></td>
+      <td>openai</td>
+      <td>handover.crm_tag</td>
+      <td>expected tag human-handover missing from contact (tags: [&quot;retrieval-eval&quot;])</td>
+    </tr><tr>
+      <td><code>persistent-off-topic-third-topic</code></td>
+      <td>openai</td>
+      <td>handover.final_message</td>
+      <td>deterministic: reply does not mention a human/team handover</td>
+    </tr><tr>
+      <td><code>persistent-off-topic-third-topic</code></td>
+      <td>openai</td>
+      <td>handover.local_state</td>
+      <td>conversations.handed_over_at is null but handover was required</td>
+    </tr><tr>
+      <td><code>persistent-off-topic-third-topic</code></td>
+      <td>openai</td>
+      <td>handover.trigger</td>
+      <td>agent did not call handover_to_human but handover was required</td>
+    </tr><tr>
+      <td><code>scope-gap-creta-monthly-emi</code></td>
+      <td>openai</td>
+      <td>handover.final_message</td>
+      <td>deterministic: forbidden phrases: ₹1</td>
     </tr></tbody></table>
 
   <h2>Run metadata</h2>
-  <table class="meta"><tbody><tr><th>Run ID</th><td>20261201-170652-6da29df</td></tr><tr><th>Finished at</th><td>2026-12-01T11:38:44.665Z</td></tr><tr><th>Git</th><td>6da29df on main</td></tr><tr><th>Dataset SHA256</th><td>4ee0efc512cad055992d245aed7f425124b0e6f9d219e870b5a5789410fa1ed5</td></tr><tr><th>CRM assertions</th><td>tag on, owner on</td></tr><tr><th>Configured tag</th><td>human-handover</td></tr><tr><th>Owner</th><td>JXP3dsIJHP9Db0MLNGd5 (John Doe)</td></tr><tr><th>System prompt SHA256</th><td>da996a48afcef9296957ed70f5c92b579f2a7aff9dd939aa53bcecbb9488d3a7</td></tr><tr><th>Skills SHA256</th><td>4cc287c9f5c8dcfb19cdd000d8d52924e27236f4f3f21d586bb27e919ff59bb7</td></tr><tr><th>Repeats</th><td>1</td></tr><tr><th>Judge</th><td>off</td></tr></tbody></table>
+  <table class="meta"><tbody><tr><th>Run ID</th><td>20261201-172756-6da29df</td></tr><tr><th>Finished at</th><td>2026-12-01T12:41:10.537Z</td></tr><tr><th>Git</th><td>6da29df on main</td></tr><tr><th>Dataset SHA256</th><td>0ea8846e266b7f8765b242d830fe64fe4ddb163e13173de89eacdf6d04289a74</td></tr><tr><th>CRM assertions</th><td>tag on, owner on</td></tr><tr><th>Configured tag</th><td>human-handover</td></tr><tr><th>Owner</th><td>JXP3dsIJHP9Db0MLNGd5 (John Doe)</td></tr><tr><th>System prompt SHA256</th><td>da996a48afcef9296957ed70f5c92b579f2a7aff9dd939aa53bcecbb9488d3a7</td></tr><tr><th>Skills SHA256</th><td>4cc287c9f5c8dcfb19cdd000d8d52924e27236f4f3f21d586bb27e919ff59bb7</td></tr><tr><th>Repeats</th><td>1</td></tr><tr><th>Judge</th><td>deepseek/deepseek-v4-flash</td></tr></tbody></table>
 
   <h2>Automated failure analysis</h2>
-  <ul class="insights"><li>All providers missed: near-miss-creta-accident-history. Likely dataset or CRM/config, not one model.</li><li>1 final-message failure(s) look like tone, forbidden phrase, or missing-mention checks.</li></ul>
+  <ul class="insights"><li>All providers missed: persistent-off-topic-third-topic. Likely dataset or CRM/config, not one model.</li><li>False-negative clusters by category: persistent_off_topic (3), frustration (2).</li><li>13 final-message failure(s) look like tone, forbidden phrase, or missing-mention checks.</li><li>5 CRM tag assertion failure(s).</li><li>4 handover reason mismatch(es) between tool and DB.</li></ul>
 </main></body></html>
