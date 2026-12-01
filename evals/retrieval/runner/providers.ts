@@ -29,8 +29,8 @@ export function parseProviderTargets(arg: string | undefined): ProviderTarget[] 
     }
     const resolved = model || PROVIDER_CATALOG[providerRaw].defaultModel;
     if (!isValidModelForProvider(providerRaw, resolved)) {
-      const valid = PROVIDER_CATALOG[providerRaw].models.map((m) => m.id).join(", ");
-      throw new Error(`model "${resolved}" does not belong to provider ${providerRaw} (valid: ${valid})`);
+      const prefix = PROVIDER_CATALOG[providerRaw].slugPrefix;
+      throw new Error(`model "${resolved}" does not belong to provider ${providerRaw} (expected a "${prefix}" slug)`);
     }
     return { provider: providerRaw, model: resolved };
   });

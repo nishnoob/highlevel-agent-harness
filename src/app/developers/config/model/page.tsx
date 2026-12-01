@@ -34,6 +34,12 @@ import {
   PROVIDER_CATALOG,
   type LLMProviderId,
 } from "@/lib/llm/catalog";
+import type { ProviderModelOptions } from "@/lib/llm/openrouter-models";
+
+type ModelsApiResponse = {
+  models?: ProviderModelOptions;
+  error?: string;
+};
 
 type ConfigApiResponse = {
   config?: AgentHarnessConfig & { updatedAt?: string };
@@ -46,6 +52,8 @@ export default function AgentConfigModelPage() {
   const [openRouterConfigured, setOpenRouterConfigured] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [modelOptions, setModelOptions] = useState<ProviderModelOptions | null>(null);
+  const [modelsError, setModelsError] = useState<string | null>(null);
 
   const form = useForm<AgentHarnessConfig>({
     resolver: zodResolver(agentConfigSchema),
@@ -90,8 +98,36 @@ export default function AgentConfigModelPage() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch("/api/agent/models")
+      .then(async (res) => {
+        const data = (await res.json()) as ModelsApiResponse;
+        if (!res.ok || !data.models) {
+          throw new Error(data.error ?? "Could not load models from OpenRouter");
+        }
+        if (!cancelled) setModelOptions(data.models);
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) {
+          setModelsError(e instanceof Error ? e.message : "Could not load models from OpenRouter");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const selectedProvider = form.watch("provider");
-  const activeCatalog = PROVIDER_CATALOG[selectedProvider];
+  const currentModel = form.watch("model");
+  const listedModels = modelOptions?.[selectedProvider] ?? [];
+  // Keep a saved slug visible even if OpenRouter no longer lists it, so the user can see and replace it.
+  const modelChoices =
+    modelOptions && currentModel && !listedModels.some((m) => m.id === currentModel)
+      ? [{ id: currentModel, label: `${currentModel} (not listed by OpenRouter)` }, ...listedModels]
+      : listedModels;
 
   async function onSubmit(values: AgentHarnessConfig) {
     setLoadError(null);
@@ -167,7 +203,13 @@ export default function AgentConfigModelPage() {
                           onValueChange={(val) => {
                             const nextProvider = val as LLMProviderId;
                             field.onChange(nextProvider);
-                            form.setValue("model", PROVIDER_CATALOG[nextProvider].defaultModel, {
+                            const nextListed = modelOptions?.[nextProvider] ?? [];
+                            const preferred = PROVIDER_CATALOG[nextProvider].defaultModel;
+                            const nextModel =
+                              nextListed.length === 0 || nextListed.some((m) => m.id === preferred)
+                                ? preferred
+                                : nextListed[0].id;
+                            form.setValue("model", nextModel, {
                               shouldDirty: true,
                               shouldValidate: true,
                             });
@@ -197,20 +239,21 @@ export default function AgentConfigModelPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>OpenRouter model slug</FormLabel>
-                        <Select value={field.value} onValueChange={field.onChange}>
+                        <Select value={field.value} onValueChange={field.onChange} disabled={!modelOptions}>
                           <FormControl>
                             <SelectTrigger className="w-full bg-background">
-                              <SelectValue placeholder="Select a model" />
+                              <SelectValue placeholder={modelOptions ? "Select a model" : "Loading models…"} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {activeCatalog.models.map((m) => (
+                            {modelChoices.map((m) => (
                               <SelectItem key={m.id} value={m.id}>
                                 {m.label}
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
+                        {modelsError ? <p className="text-xs text-destructive">{modelsError}</p> : null}
                         <FormMessage />
                       </FormItem>
                     )}

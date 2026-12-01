@@ -79,9 +79,11 @@ Latest production-path runs (one pass per case). Models: `openai/gpt-4.1-mini`, 
 
 | Suite | OpenAI | Anthropic | Google | Run |
 | --- | --- | --- | --- | --- |
-| Retrieval (28) | 24/28 (85.7%) | 26/28 (92.9%) | 27/28 (96.4%) | [20261201-134638](https://htmlpreview.github.io/?https://github.com/nishnoob/highlevel-agent-harness/blob/main/evals/results/20261201-135645-28f3c48/report.html) |
-| Handover (27) | 17/27 | 22/27 | 21/25, 2 infra | [20261201-165926](https://htmlpreview.github.io/?https://github.com/nishnoob/highlevel-agent-harness/blob/main/evals/results/handover/20261201-165926-6da29df/report.html) |
-| Booking (22) | 21/22 | 21/22 | 0 scored, 22 infra | [20261201-213657](https://htmlpreview.github.io/?https://github.com/nishnoob/highlevel-agent-harness/blob/main/evals/results/booking/20261201-213657-f1c5a10/report.html) |
+| Retrieval (28) | 24/28 (85.7%) | 26/28 (92.9%) | 27/28 (96.4%) | [Open retrieval report](https://nishnoob.github.io/highlevel-agent-harness/latest/retrieval/report.html) |
+| Handover (27) | 17/27 | 22/27 | 21/25, 2 infra | [Open handover report](https://nishnoob.github.io/highlevel-agent-harness/latest/handover/report.html) |
+| Booking (22) | 21/22 | 21/22 | 0 scored, 22 infra | [Open booking report](https://nishnoob.github.io/highlevel-agent-harness/latest/booking/report.html) |
+
+Report links point at `latest/` on GitHub Pages. To publish a new run, run `npm run eval:promote -- <retrieval|handover|booking> <run-id>`, update the table, and commit `evals/results/latest/`.
 
 Retrieval and handover used judge `deepseek/deepseek-v4-flash`; booking judge was off. On the OpenAI booking run: **1** `premature_booking` invariant, **0** duplicate / wrong-time / leak. p50 latency is above 3s on every suite (Google is fastest on retrieval and handover).
 

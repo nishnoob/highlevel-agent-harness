@@ -28,6 +28,7 @@
     "eval:booking:selfcheck": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/booking/evaluators/selfcheck.ts",
     "eval:booking:report-selfcheck": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/booking/report/selfcheck.ts",
     "eval:booking:judge-calibrate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/booking/judge-calibration/run.ts",
+    "eval:promote": "node scripts/promote-eval-report.mjs",
     "eval:all": "npm run eval:retrieval -- --providers openai,anthropic,google --repeats 1 && npm run eval:handover -- --providers openai,anthropic,google --repeats 1 && npm run eval:booking -- --providers openai,anthropic,google"
   },
   "dependencies": {
