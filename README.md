@@ -8,6 +8,7 @@ config persist in local **Postgres** (`docker-compose` + `pgvector`). Traces and
 
 | Doc | Contents |
 | --- | --- |
+| [docs/team-of-one.md](docs/team-of-one.md) | Ownership across Product, Design, Engineering, and QA |
 | [docs/engineering.md](docs/engineering.md) | Architecture, diagrams, data model, Langfuse, engineering trade-offs |
 | [docs/product.md](docs/product.md) | Product rules, storefront, inbox and Langfuse UX decisions |
 | [docs/phases.md](docs/phases.md) | Phase roadmap and what shipped |
@@ -160,14 +161,15 @@ Prerequisites: production build on the tunnel port, `eval:retrieval -- --setup`,
 
 Narrative: [docs/phases.md](docs/phases.md). Living build notes: [builders-log/](builders-log/).
 
-## Team of One
+## Team of One: Ownership & Execution
 
-Single owner across product, design, engineering, and QA for this submission.
+I approached this assignment as an end-to-end owner across Product, Design, Engineering, and QA—not as independent phases handed off to others.
 
-**Product** — Treated the brief as a **harness** exercise: real HighLevel widget, no custom chat UI. Chose the dealership domain and six assignment vehicles; knowledge-base content was **drafted and reviewed** (18 docs). Defined behavior: abstention on EMI/loans/refunds/exceptions, confirm-before-booking, handover on explicit request/frustration/out-of-scope. Used structured plan review before major builds. Deferred reschedule/cancel, resume-after-handover, and ingesting staff-only HighLevel replies.
+| Area | Ownership |
+| --- | --- |
+| **Product** | Scoped Open Road Dealership, core jobs (RAG, capture, booking, handover), abstention rules, and v1 boundaries around the real widget harness. |
+| **Design** | Storefront + widget CTAs, operator inbox-first UX, conversation flows, failure/handover behavior; Langfuse for deep inspection instead of a custom trace UI. |
+| **Engineering** | Harness, Postgres message store, OpenRouter tool loop, skills/KB, CRM/calendar integrations, and local Langfuse. |
+| **QA** | Production-path eval suites (retrieval, handover, booking), deterministic gates, traces for RCA, and `npm run eval:all` for regression comparison. |
 
-**Design** — Single-page storefront with widget CTAs; operator surfaces at `/developers` (inbox as the day-to-day view, KB viewer, model and skills config). Chose **Langfuse** for deep trace inspection instead of maintaining a custom trace UI; inbox shows thread, run status, and links. See [docs/product.md](docs/product.md).
-
-**Engineering** — Phased delivery with build logs per slice; shipped Drizzle migrations, webhook harness, multi-provider OpenRouter loop, skill registry, and local Langfuse. Documented real integration issues (dedupe, OAuth token scope caching, migration journal ordering, client/server split for config forms).
-
-**QA** — Three sandbox eval suites on the production webhook path; deterministic checks before LLM judge; calibration gates for handover/booking judges; baseline run + RCA for retrieval failures; `eval:all` for reproduction. Gaps: no CI, booking suite is report-only (no fail-under), and not every live widget scenario is checked off in build logs. See [docs/qa.md](docs/qa.md).
+Multi-hat trade-offs, evidence, and honest gaps: [docs/team-of-one.md](docs/team-of-one.md).
