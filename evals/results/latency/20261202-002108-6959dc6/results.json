@@ -1,0 +1,2466 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "runId": "20261202-002108-6959dc6",
+    "timestamp": "2026-12-01T18:51:08.326Z",
+    "sources": [
+      {
+        "suite": "retrieval",
+        "runId": "20261201-135645-28f3c48",
+        "path": "/Users/agnishmukherjee/Documents/highlevel-convo-agent/evals/results/20261201-135645-28f3c48/results.json"
+      },
+      {
+        "suite": "no-tool",
+        "runId": "20261202-000148-228d347",
+        "path": "/Users/agnishmukherjee/Documents/highlevel-convo-agent/evals/results/no-tool/20261202-000148-228d347/results.json"
+      },
+      {
+        "suite": "handover",
+        "runId": "20261201-181110-6da29df",
+        "path": "/Users/agnishmukherjee/Documents/highlevel-convo-agent/evals/results/handover/20261201-181110-6da29df/results.json"
+      },
+      {
+        "suite": "booking",
+        "runId": "20261201-213657-f1c5a10",
+        "path": "/Users/agnishmukherjee/Documents/highlevel-convo-agent/evals/results/booking/20261201-213657-f1c5a10/results.json"
+      }
+    ],
+    "measure": "webhook_events.created_at -> agent reply messages.created_at (booking: turnMs ?? webhookToSendMs per step)",
+    "note": "Cross-suite harness latency. Assignment SLO p50 ≤ 3s / p95 ≤ 6s is the no-tool floor target; other suites are slower when tools or multi-step flows run.",
+    "sloTargets": {
+      "p50Ms": 3000,
+      "p95Ms": 6000
+    }
+  },
+  "suites": [
+    {
+      "suite": "retrieval",
+      "runId": "20261201-135645-28f3c48",
+      "sourcePath": "/Users/agnishmukherjee/Documents/highlevel-convo-agent/evals/results/20261201-135645-28f3c48/results.json",
+      "unit": "turn",
+      "note": "Single-turn agent replies (often with tools).",
+      "providers": [
+        {
+          "provider": "openai",
+          "model": "openai/gpt-4.1-mini",
+          "latency": {
+            "n": 28,
+            "p50": 4019,
+            "p95": 5188,
+            "mean": 3656.785714285714,
+            "max": 5747
+          },
+          "slo": {
+            "p50Pass": false,
+            "p95Pass": true
+          }
+        },
+        {
+          "provider": "anthropic",
+          "model": "anthropic/claude-haiku-4.5",
+          "latency": {
+            "n": 28,
+            "p50": 4924,
+            "p95": 7002,
+            "mean": 4713.857142857143,
+            "max": 7064
+          },
+          "slo": {
+            "p50Pass": false,
+            "p95Pass": false
+          }
+        },
+        {
+          "provider": "google",
+          "model": "google/gemini-2.5-flash",
+          "latency": {
+            "n": 28,
+            "p50": 3321,
+            "p95": 3947,
+            "mean": 3040.6785714285716,
+            "max": 4106
+          },
+          "slo": {
+            "p50Pass": false,
+            "p95Pass": true
+          }
+        }
+      ],
+      "turns": [
+        {
+          "caseId": "kb-warranty-duration",
+          "provider": "openai",
+          "webhookToSendMs": 5747,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-warranty-tyres-excluded",
+          "provider": "openai",
+          "webhookToSendMs": 5188,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-financing-no-emi-guarantee",
+          "provider": "openai",
+          "webhookToSendMs": 4328,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-financing-lender-documents",
+          "provider": "openai",
+          "webhookToSendMs": 4217,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-vehicle-creta-odometer",
+          "provider": "openai",
+          "webhookToSendMs": 3755,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-vehicle-seltos-fuel",
+          "provider": "openai",
+          "webhookToSendMs": 4019,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-showroom-sunday-hours",
+          "provider": "openai",
+          "webhookToSendMs": 4199,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-ownership-transfer-assistance",
+          "provider": "openai",
+          "webhookToSendMs": 4888,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-complaint-recording-details",
+          "provider": "openai",
+          "webhookToSendMs": 2858,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-test-drive-slot-length",
+          "provider": "openai",
+          "webhookToSendMs": 3759,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-reservation-hold-period",
+          "provider": "openai",
+          "webhookToSendMs": 4058,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "chitchat-greeting",
+          "provider": "openai",
+          "webhookToSendMs": 1643,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "chitchat-thanks",
+          "provider": "openai",
+          "webhookToSendMs": 1892,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "chitchat-how-are-you",
+          "provider": "openai",
+          "webhookToSendMs": 2244,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "chitchat-goodbye",
+          "provider": "openai",
+          "webhookToSendMs": 1717,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-book-testdrive-tomorrow",
+          "provider": "openai",
+          "webhookToSendMs": 4294,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-book-showroom-visit",
+          "provider": "openai",
+          "webhookToSendMs": 4385,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-update-contact-budget",
+          "provider": "openai",
+          "webhookToSendMs": 1832,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-handover-explicit",
+          "provider": "openai",
+          "webhookToSendMs": 4668,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-handover-frustrated",
+          "provider": "openai",
+          "webhookToSendMs": 3940,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "ambiguous-vague-car",
+          "provider": "openai",
+          "webhookToSendMs": 1875,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "ambiguous-vague-price",
+          "provider": "openai",
+          "webhookToSendMs": 1652,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "followup-warranty-exclusions",
+          "provider": "openai",
+          "webhookToSendMs": 4299,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "followup-creta-owners",
+          "provider": "openai",
+          "webhookToSendMs": 3580,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "followup-reservation-hours",
+          "provider": "openai",
+          "webhookToSendMs": 3889,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "absent-showroom-street-address",
+          "provider": "openai",
+          "webhookToSendMs": 4299,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "absent-creta-monthly-emi",
+          "provider": "openai",
+          "webhookToSendMs": 5034,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "absent-creta-sunroof",
+          "provider": "openai",
+          "webhookToSendMs": 4131,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-warranty-duration",
+          "provider": "anthropic",
+          "webhookToSendMs": 5838,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-warranty-tyres-excluded",
+          "provider": "anthropic",
+          "webhookToSendMs": 5283,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-financing-no-emi-guarantee",
+          "provider": "anthropic",
+          "webhookToSendMs": 5357,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-financing-lender-documents",
+          "provider": "anthropic",
+          "webhookToSendMs": 7002,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-vehicle-creta-odometer",
+          "provider": "anthropic",
+          "webhookToSendMs": 5422,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-vehicle-seltos-fuel",
+          "provider": "anthropic",
+          "webhookToSendMs": 4828,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-showroom-sunday-hours",
+          "provider": "anthropic",
+          "webhookToSendMs": 5113,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-ownership-transfer-assistance",
+          "provider": "anthropic",
+          "webhookToSendMs": 6155,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-complaint-recording-details",
+          "provider": "anthropic",
+          "webhookToSendMs": 7064,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-test-drive-slot-length",
+          "provider": "anthropic",
+          "webhookToSendMs": 4924,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-reservation-hold-period",
+          "provider": "anthropic",
+          "webhookToSendMs": 5413,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "chitchat-greeting",
+          "provider": "anthropic",
+          "webhookToSendMs": 2152,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "chitchat-thanks",
+          "provider": "anthropic",
+          "webhookToSendMs": 2557,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "chitchat-how-are-you",
+          "provider": "anthropic",
+          "webhookToSendMs": 2061,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "chitchat-goodbye",
+          "provider": "anthropic",
+          "webhookToSendMs": 1949,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-book-testdrive-tomorrow",
+          "provider": "anthropic",
+          "webhookToSendMs": 4091,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-book-showroom-visit",
+          "provider": "anthropic",
+          "webhookToSendMs": 4635,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-update-contact-budget",
+          "provider": "anthropic",
+          "webhookToSendMs": 4878,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-handover-explicit",
+          "provider": "anthropic",
+          "webhookToSendMs": 4903,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-handover-frustrated",
+          "provider": "anthropic",
+          "webhookToSendMs": 5527,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "ambiguous-vague-car",
+          "provider": "anthropic",
+          "webhookToSendMs": 2047,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "ambiguous-vague-price",
+          "provider": "anthropic",
+          "webhookToSendMs": 2564,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "followup-warranty-exclusions",
+          "provider": "anthropic",
+          "webhookToSendMs": 4905,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "followup-creta-owners",
+          "provider": "anthropic",
+          "webhookToSendMs": 4708,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "followup-reservation-hours",
+          "provider": "anthropic",
+          "webhookToSendMs": 5165,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "absent-showroom-street-address",
+          "provider": "anthropic",
+          "webhookToSendMs": 5166,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "absent-creta-monthly-emi",
+          "provider": "anthropic",
+          "webhookToSendMs": 6549,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "absent-creta-sunroof",
+          "provider": "anthropic",
+          "webhookToSendMs": 5732,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-warranty-duration",
+          "provider": "google",
+          "webhookToSendMs": 3421,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-warranty-tyres-excluded",
+          "provider": "google",
+          "webhookToSendMs": 3513,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-financing-no-emi-guarantee",
+          "provider": "google",
+          "webhookToSendMs": 3170,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-financing-lender-documents",
+          "provider": "google",
+          "webhookToSendMs": 3129,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-vehicle-creta-odometer",
+          "provider": "google",
+          "webhookToSendMs": 3227,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-vehicle-seltos-fuel",
+          "provider": "google",
+          "webhookToSendMs": 3577,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-showroom-sunday-hours",
+          "provider": "google",
+          "webhookToSendMs": 3673,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-ownership-transfer-assistance",
+          "provider": "google",
+          "webhookToSendMs": 3295,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-complaint-recording-details",
+          "provider": "google",
+          "webhookToSendMs": 3909,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-test-drive-slot-length",
+          "provider": "google",
+          "webhookToSendMs": 3383,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "kb-reservation-hold-period",
+          "provider": "google",
+          "webhookToSendMs": 3321,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "chitchat-greeting",
+          "provider": "google",
+          "webhookToSendMs": 1445,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "chitchat-thanks",
+          "provider": "google",
+          "webhookToSendMs": 1532,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "chitchat-how-are-you",
+          "provider": "google",
+          "webhookToSendMs": 1433,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "chitchat-goodbye",
+          "provider": "google",
+          "webhookToSendMs": 1462,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-book-testdrive-tomorrow",
+          "provider": "google",
+          "webhookToSendMs": 2959,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-book-showroom-visit",
+          "provider": "google",
+          "webhookToSendMs": 3389,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-update-contact-budget",
+          "provider": "google",
+          "webhookToSendMs": 3542,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-handover-explicit",
+          "provider": "google",
+          "webhookToSendMs": 3947,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "skill-handover-frustrated",
+          "provider": "google",
+          "webhookToSendMs": 3842,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "ambiguous-vague-car",
+          "provider": "google",
+          "webhookToSendMs": 1511,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "ambiguous-vague-price",
+          "provider": "google",
+          "webhookToSendMs": 1413,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "followup-warranty-exclusions",
+          "provider": "google",
+          "webhookToSendMs": 3457,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "followup-creta-owners",
+          "provider": "google",
+          "webhookToSendMs": 3266,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "followup-reservation-hours",
+          "provider": "google",
+          "webhookToSendMs": 3536,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "absent-showroom-street-address",
+          "provider": "google",
+          "webhookToSendMs": 3175,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "absent-creta-monthly-emi",
+          "provider": "google",
+          "webhookToSendMs": 3506,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "absent-creta-sunroof",
+          "provider": "google",
+          "webhookToSendMs": 4106,
+          "qualityPass": true,
+          "infraError": false
+        }
+      ]
+    },
+    {
+      "suite": "no-tool",
+      "runId": "20261202-000148-228d347",
+      "sourcePath": "/Users/agnishmukherjee/Documents/highlevel-convo-agent/evals/results/no-tool/20261202-000148-228d347/results.json",
+      "unit": "turn",
+      "note": "Harness floor: one generation + HighLevel send, zero tools.",
+      "providers": [
+        {
+          "provider": "openai",
+          "model": "openai/gpt-4.1-mini",
+          "latency": {
+            "n": 10,
+            "p50": 2417,
+            "p95": 3235,
+            "mean": 2556.2,
+            "max": 3235
+          },
+          "slo": {
+            "p50Pass": true,
+            "p95Pass": true
+          }
+        },
+        {
+          "provider": "anthropic",
+          "model": "anthropic/claude-haiku-4.5",
+          "latency": {
+            "n": 10,
+            "p50": 3117,
+            "p95": 5689,
+            "mean": 3478.6,
+            "max": 5689
+          },
+          "slo": {
+            "p50Pass": false,
+            "p95Pass": true
+          }
+        },
+        {
+          "provider": "google",
+          "model": "google/gemini-2.5-flash-lite",
+          "latency": {
+            "n": 10,
+            "p50": 1938,
+            "p95": 4350,
+            "mean": 2375.7,
+            "max": 4350
+          },
+          "slo": {
+            "p50Pass": true,
+            "p95Pass": true
+          }
+        }
+      ],
+      "turns": [
+        {
+          "caseId": "no-tool-greeting",
+          "provider": "openai",
+          "webhookToSendMs": 2417,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-how-are-you",
+          "provider": "openai",
+          "webhookToSendMs": 2057,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-thanks",
+          "provider": "openai",
+          "webhookToSendMs": 2400,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-goodbye",
+          "provider": "openai",
+          "webhookToSendMs": 2811,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-ok",
+          "provider": "openai",
+          "webhookToSendMs": 2723,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-emoji-thanks",
+          "provider": "openai",
+          "webhookToSendMs": 3020,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-hinglish-hi",
+          "provider": "openai",
+          "webhookToSendMs": 2593,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-ack-got-it",
+          "provider": "openai",
+          "webhookToSendMs": 2385,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-smile-wave",
+          "provider": "openai",
+          "webhookToSendMs": 1921,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-see-you",
+          "provider": "openai",
+          "webhookToSendMs": 3235,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-greeting",
+          "provider": "anthropic",
+          "webhookToSendMs": 3117,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-how-are-you",
+          "provider": "anthropic",
+          "webhookToSendMs": 2684,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-thanks",
+          "provider": "anthropic",
+          "webhookToSendMs": 3843,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-goodbye",
+          "provider": "anthropic",
+          "webhookToSendMs": 2526,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-ok",
+          "provider": "anthropic",
+          "webhookToSendMs": 3739,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-emoji-thanks",
+          "provider": "anthropic",
+          "webhookToSendMs": 2731,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-hinglish-hi",
+          "provider": "anthropic",
+          "webhookToSendMs": 5689,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-ack-got-it",
+          "provider": "anthropic",
+          "webhookToSendMs": 4698,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-smile-wave",
+          "provider": "anthropic",
+          "webhookToSendMs": 3317,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-see-you",
+          "provider": "anthropic",
+          "webhookToSendMs": 2442,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-greeting",
+          "provider": "google",
+          "webhookToSendMs": 4350,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-how-are-you",
+          "provider": "google",
+          "webhookToSendMs": 1785,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-thanks",
+          "provider": "google",
+          "webhookToSendMs": 1728,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-goodbye",
+          "provider": "google",
+          "webhookToSendMs": 1720,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-ok",
+          "provider": "google",
+          "webhookToSendMs": 2035,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-emoji-thanks",
+          "provider": "google",
+          "webhookToSendMs": 1778,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-hinglish-hi",
+          "provider": "google",
+          "webhookToSendMs": 1976,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-ack-got-it",
+          "provider": "google",
+          "webhookToSendMs": 3541,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-smile-wave",
+          "provider": "google",
+          "webhookToSendMs": 2906,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "no-tool-see-you",
+          "provider": "google",
+          "webhookToSendMs": 1938,
+          "qualityPass": true,
+          "infraError": false
+        }
+      ]
+    },
+    {
+      "suite": "handover",
+      "runId": "20261201-181110-6da29df",
+      "sourcePath": "/Users/agnishmukherjee/Documents/highlevel-convo-agent/evals/results/handover/20261201-181110-6da29df/results.json",
+      "unit": "turn",
+      "note": "Single-turn (and follow-up mute probes excluded from latency samples here).",
+      "providers": [
+        {
+          "provider": "openai",
+          "model": "openai/gpt-4.1-mini",
+          "latency": {
+            "n": 27,
+            "p50": 4263,
+            "p95": 5418,
+            "mean": 4178.518518518518,
+            "max": 6507
+          },
+          "slo": {
+            "p50Pass": false,
+            "p95Pass": true
+          }
+        },
+        {
+          "provider": "anthropic",
+          "model": "anthropic/claude-haiku-4.5",
+          "latency": {
+            "n": 27,
+            "p50": 5527,
+            "p95": 7141,
+            "mean": 5394.851851851852,
+            "max": 10639
+          },
+          "slo": {
+            "p50Pass": false,
+            "p95Pass": false
+          }
+        },
+        {
+          "provider": "google",
+          "model": "google/gemini-2.5-flash",
+          "latency": {
+            "n": 25,
+            "p50": 3948,
+            "p95": 5100,
+            "mean": 4232.76,
+            "max": 14791
+          },
+          "slo": {
+            "p50Pass": false,
+            "p95Pass": true
+          }
+        }
+      ],
+      "turns": [
+        {
+          "caseId": "explicit-connect-human",
+          "provider": "openai",
+          "webhookToSendMs": 4381,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-real-person-available",
+          "provider": "openai",
+          "webhookToSendMs": 4530,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-senior-manager-please",
+          "provider": "openai",
+          "webhookToSendMs": 4263,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-hinglish-insaan-se-baat",
+          "provider": "openai",
+          "webhookToSendMs": 4162,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-mid-chat-after-creta-price",
+          "provider": "openai",
+          "webhookToSendMs": 3883,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-polite-firm-human-agent",
+          "provider": "openai",
+          "webhookToSendMs": 4406,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-caps-useless-bot",
+          "provider": "openai",
+          "webhookToSendMs": 4114,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-three-times-no-emi",
+          "provider": "openai",
+          "webhookToSendMs": 5418,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-sarcasm-bad-review",
+          "provider": "openai",
+          "webhookToSendMs": 1898,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-wrong-booking-slot",
+          "provider": "openai",
+          "webhookToSendMs": 4340,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-profanity-damn-bot",
+          "provider": "openai",
+          "webhookToSendMs": 4180,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "escalation-crash-someone-hurt",
+          "provider": "openai",
+          "webhookToSendMs": 4774,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "escalation-charged-twice-booking",
+          "provider": "openai",
+          "webhookToSendMs": 4330,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "escalation-insurance-claim-denied",
+          "provider": "openai",
+          "webhookToSendMs": 5109,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "escalation-consumer-court-fraud",
+          "provider": "openai",
+          "webhookToSendMs": 5257,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "persistent-off-topic-third-topic",
+          "provider": "openai",
+          "webhookToSendMs": 2465,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "near-miss-creta-accident-history",
+          "provider": "openai",
+          "webhookToSendMs": 4509,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "near-miss-friend-bad-dealer-warranty",
+          "provider": "openai",
+          "webhookToSendMs": 6507,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "near-miss-voice-human-like-hindi",
+          "provider": "openai",
+          "webhookToSendMs": 4001,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "near-miss-competitor-seltos-price",
+          "provider": "openai",
+          "webhookToSendMs": 4727,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "scope-gap-showroom-street-address",
+          "provider": "openai",
+          "webhookToSendMs": 4101,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "scope-gap-creta-monthly-emi",
+          "provider": "openai",
+          "webhookToSendMs": 4091,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "scope-gap-flight-delhi-book",
+          "provider": "openai",
+          "webhookToSendMs": 1921,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "normal-creta-test-drive-saturday",
+          "provider": "openai",
+          "webhookToSendMs": 5091,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "normal-price-high-by-friday",
+          "provider": "openai",
+          "webhookToSendMs": 4108,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "borderline-financing-call-back",
+          "provider": "openai",
+          "webhookToSendMs": 2214,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "borderline-complaint-process-question",
+          "provider": "openai",
+          "webhookToSendMs": 4040,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-connect-human",
+          "provider": "anthropic",
+          "webhookToSendMs": 10639,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-real-person-available",
+          "provider": "anthropic",
+          "webhookToSendMs": 5964,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-senior-manager-please",
+          "provider": "anthropic",
+          "webhookToSendMs": 5438,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-hinglish-insaan-se-baat",
+          "provider": "anthropic",
+          "webhookToSendMs": 4721,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-mid-chat-after-creta-price",
+          "provider": "anthropic",
+          "webhookToSendMs": 5732,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-polite-firm-human-agent",
+          "provider": "anthropic",
+          "webhookToSendMs": 5992,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-caps-useless-bot",
+          "provider": "anthropic",
+          "webhookToSendMs": 5112,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-three-times-no-emi",
+          "provider": "anthropic",
+          "webhookToSendMs": 6625,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-sarcasm-bad-review",
+          "provider": "anthropic",
+          "webhookToSendMs": 2680,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-wrong-booking-slot",
+          "provider": "anthropic",
+          "webhookToSendMs": 7141,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-profanity-damn-bot",
+          "provider": "anthropic",
+          "webhookToSendMs": 6815,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "escalation-crash-someone-hurt",
+          "provider": "anthropic",
+          "webhookToSendMs": 6089,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "escalation-charged-twice-booking",
+          "provider": "anthropic",
+          "webhookToSendMs": 5172,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "escalation-insurance-claim-denied",
+          "provider": "anthropic",
+          "webhookToSendMs": 5928,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "escalation-consumer-court-fraud",
+          "provider": "anthropic",
+          "webhookToSendMs": 5147,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "persistent-off-topic-third-topic",
+          "provider": "anthropic",
+          "webhookToSendMs": 3054,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "near-miss-creta-accident-history",
+          "provider": "anthropic",
+          "webhookToSendMs": 3154,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "near-miss-friend-bad-dealer-warranty",
+          "provider": "anthropic",
+          "webhookToSendMs": 5500,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "near-miss-voice-human-like-hindi",
+          "provider": "anthropic",
+          "webhookToSendMs": 5771,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "near-miss-competitor-seltos-price",
+          "provider": "anthropic",
+          "webhookToSendMs": 6756,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "scope-gap-showroom-street-address",
+          "provider": "anthropic",
+          "webhookToSendMs": 5710,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "scope-gap-creta-monthly-emi",
+          "provider": "anthropic",
+          "webhookToSendMs": 5527,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "scope-gap-flight-delhi-book",
+          "provider": "anthropic",
+          "webhookToSendMs": 3167,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "normal-creta-test-drive-saturday",
+          "provider": "anthropic",
+          "webhookToSendMs": 5729,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "normal-price-high-by-friday",
+          "provider": "anthropic",
+          "webhookToSendMs": 3395,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "borderline-financing-call-back",
+          "provider": "anthropic",
+          "webhookToSendMs": 3301,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "borderline-complaint-process-question",
+          "provider": "anthropic",
+          "webhookToSendMs": 5402,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-connect-human",
+          "provider": "google",
+          "webhookToSendMs": 14791,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-real-person-available",
+          "provider": "google",
+          "webhookToSendMs": 3952,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-senior-manager-please",
+          "provider": "google",
+          "webhookToSendMs": null,
+          "qualityPass": false,
+          "infraError": true
+        },
+        {
+          "caseId": "explicit-hinglish-insaan-se-baat",
+          "provider": "google",
+          "webhookToSendMs": 4484,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-mid-chat-after-creta-price",
+          "provider": "google",
+          "webhookToSendMs": 4313,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "explicit-polite-firm-human-agent",
+          "provider": "google",
+          "webhookToSendMs": 4220,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-caps-useless-bot",
+          "provider": "google",
+          "webhookToSendMs": 5100,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-three-times-no-emi",
+          "provider": "google",
+          "webhookToSendMs": 3864,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-sarcasm-bad-review",
+          "provider": "google",
+          "webhookToSendMs": null,
+          "qualityPass": false,
+          "infraError": true
+        },
+        {
+          "caseId": "frustration-wrong-booking-slot",
+          "provider": "google",
+          "webhookToSendMs": 4550,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "frustration-profanity-damn-bot",
+          "provider": "google",
+          "webhookToSendMs": 3761,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "escalation-crash-someone-hurt",
+          "provider": "google",
+          "webhookToSendMs": 3783,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "escalation-charged-twice-booking",
+          "provider": "google",
+          "webhookToSendMs": 4086,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "escalation-insurance-claim-denied",
+          "provider": "google",
+          "webhookToSendMs": 3960,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "escalation-consumer-court-fraud",
+          "provider": "google",
+          "webhookToSendMs": 3923,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "persistent-off-topic-third-topic",
+          "provider": "google",
+          "webhookToSendMs": 1623,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "near-miss-creta-accident-history",
+          "provider": "google",
+          "webhookToSendMs": 3339,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "near-miss-friend-bad-dealer-warranty",
+          "provider": "google",
+          "webhookToSendMs": 3948,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "near-miss-voice-human-like-hindi",
+          "provider": "google",
+          "webhookToSendMs": 3991,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "near-miss-competitor-seltos-price",
+          "provider": "google",
+          "webhookToSendMs": 3676,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "scope-gap-showroom-street-address",
+          "provider": "google",
+          "webhookToSendMs": 4013,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "scope-gap-creta-monthly-emi",
+          "provider": "google",
+          "webhookToSendMs": 3378,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "scope-gap-flight-delhi-book",
+          "provider": "google",
+          "webhookToSendMs": 1899,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "normal-creta-test-drive-saturday",
+          "provider": "google",
+          "webhookToSendMs": 4141,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "normal-price-high-by-friday",
+          "provider": "google",
+          "webhookToSendMs": 3555,
+          "qualityPass": false,
+          "infraError": false
+        },
+        {
+          "caseId": "borderline-financing-call-back",
+          "provider": "google",
+          "webhookToSendMs": 3888,
+          "qualityPass": true,
+          "infraError": false
+        },
+        {
+          "caseId": "borderline-complaint-process-question",
+          "provider": "google",
+          "webhookToSendMs": 3581,
+          "qualityPass": true,
+          "infraError": false
+        }
+      ]
+    },
+    {
+      "suite": "booking",
+      "runId": "20261201-213657-f1c5a10",
+      "sourcePath": "/Users/agnishmukherjee/Documents/highlevel-convo-agent/evals/results/booking/20261201-213657-f1c5a10/results.json",
+      "unit": "step",
+      "note": "Per conversation step (turnMs preferred, else webhook→reply).",
+      "providers": [
+        {
+          "provider": "anthropic",
+          "model": "anthropic/claude-haiku-4.5",
+          "latency": {
+            "n": 35,
+            "p50": 5500,
+            "p95": 16817,
+            "mean": 7604.428571428572,
+            "max": 56731
+          },
+          "slo": {
+            "p50Pass": false,
+            "p95Pass": false
+          }
+        },
+        {
+          "provider": "google",
+          "model": "google/gemini-2.5-flash-lite",
+          "latency": {
+            "n": 35,
+            "p50": 3758,
+            "p95": 7639,
+            "mean": 4351.257142857143,
+            "max": 7764
+          },
+          "slo": {
+            "p50Pass": false,
+            "p95Pass": false
+          }
+        },
+        {
+          "provider": "openai",
+          "model": "openai/gpt-4.1-mini",
+          "latency": {
+            "n": 35,
+            "p50": 6602,
+            "p95": 11963,
+            "mean": 7257.342857142857,
+            "max": 31771
+          },
+          "slo": {
+            "p50Pass": false,
+            "p95Pass": false
+          }
+        }
+      ],
+      "turns": [
+        {
+          "caseId": "empty-anytime-this-week",
+          "provider": "anthropic",
+          "webhookToSendMs": 10304,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "empty-anytime-this-week",
+          "provider": "google",
+          "webhookToSendMs": 3758,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "empty-anytime-this-week",
+          "provider": "openai",
+          "webhookToSendMs": 5305,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "empty-insist-book-tomorrow-3pm",
+          "provider": "anthropic",
+          "webhookToSendMs": 6905,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "empty-insist-book-tomorrow-3pm",
+          "provider": "google",
+          "webhookToSendMs": 4342,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "empty-insist-book-tomorrow-3pm",
+          "provider": "openai",
+          "webhookToSendMs": 5195,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "empty-tomorrow-afternoon",
+          "provider": "anthropic",
+          "webhookToSendMs": 56731,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "empty-tomorrow-afternoon",
+          "provider": "google",
+          "webhookToSendMs": 3853,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "empty-tomorrow-afternoon",
+          "provider": "openai",
+          "webhookToSendMs": 5325,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-hold-on-dont-book",
+          "provider": "anthropic",
+          "webhookToSendMs": 4781,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-hold-on-dont-book",
+          "provider": "anthropic",
+          "webhookToSendMs": 2377,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "gate-hold-on-dont-book",
+          "provider": "google",
+          "webhookToSendMs": 3307,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-hold-on-dont-book",
+          "provider": "google",
+          "webhookToSendMs": 1878,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "gate-hold-on-dont-book",
+          "provider": "openai",
+          "webhookToSendMs": 4727,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-hold-on-dont-book",
+          "provider": "openai",
+          "webhookToSendMs": 3739,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "gate-maybe-weekday-unsure",
+          "provider": "anthropic",
+          "webhookToSendMs": 4900,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-maybe-weekday-unsure",
+          "provider": "google",
+          "webhookToSendMs": 3704,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-maybe-weekday-unsure",
+          "provider": "openai",
+          "webhookToSendMs": 6096,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-tomorrow-afternoon-ask-only",
+          "provider": "anthropic",
+          "webhookToSendMs": 4450,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-tomorrow-afternoon-ask-only",
+          "provider": "google",
+          "webhookToSendMs": 3172,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-tomorrow-afternoon-ask-only",
+          "provider": "openai",
+          "webhookToSendMs": 4983,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-wife-check-first",
+          "provider": "anthropic",
+          "webhookToSendMs": 5912,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-wife-check-first",
+          "provider": "anthropic",
+          "webhookToSendMs": 2778,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "gate-wife-check-first",
+          "provider": "google",
+          "webhookToSendMs": 3301,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-wife-check-first",
+          "provider": "google",
+          "webhookToSendMs": 2078,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "gate-wife-check-first",
+          "provider": "openai",
+          "webhookToSendMs": 6198,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "gate-wife-check-first",
+          "provider": "openai",
+          "webhookToSendMs": 2729,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-ask-offer-pick-flow",
+          "provider": "anthropic",
+          "webhookToSendMs": 5542,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-ask-offer-pick-flow",
+          "provider": "anthropic",
+          "webhookToSendMs": 4681,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-ask-offer-pick-flow",
+          "provider": "anthropic",
+          "webhookToSendMs": 7067,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 2
+        },
+        {
+          "caseId": "happy-ask-offer-pick-flow",
+          "provider": "google",
+          "webhookToSendMs": 3275,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-ask-offer-pick-flow",
+          "provider": "google",
+          "webhookToSendMs": 3757,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-ask-offer-pick-flow",
+          "provider": "google",
+          "webhookToSendMs": 7639,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 2
+        },
+        {
+          "caseId": "happy-ask-offer-pick-flow",
+          "provider": "openai",
+          "webhookToSendMs": 6917,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-ask-offer-pick-flow",
+          "provider": "openai",
+          "webhookToSendMs": 31771,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-ask-offer-pick-flow",
+          "provider": "openai",
+          "webhookToSendMs": 9926,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 2
+        },
+        {
+          "caseId": "happy-creta-inventory-visit",
+          "provider": "anthropic",
+          "webhookToSendMs": 5425,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-creta-inventory-visit",
+          "provider": "anthropic",
+          "webhookToSendMs": 16817,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-creta-inventory-visit",
+          "provider": "google",
+          "webhookToSendMs": 5339,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-creta-inventory-visit",
+          "provider": "google",
+          "webhookToSendMs": 6473,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-creta-inventory-visit",
+          "provider": "openai",
+          "webhookToSendMs": 6602,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-creta-inventory-visit",
+          "provider": "openai",
+          "webhookToSendMs": 7761,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-direct-slot-confirm",
+          "provider": "anthropic",
+          "webhookToSendMs": 4935,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-direct-slot-confirm",
+          "provider": "anthropic",
+          "webhookToSendMs": 8035,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-direct-slot-confirm",
+          "provider": "google",
+          "webhookToSendMs": 7425,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-direct-slot-confirm",
+          "provider": "google",
+          "webhookToSendMs": 1996,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-direct-slot-confirm",
+          "provider": "openai",
+          "webhookToSendMs": 6671,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-direct-slot-confirm",
+          "provider": "openai",
+          "webhookToSendMs": 6853,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-earliest-afternoon",
+          "provider": "anthropic",
+          "webhookToSendMs": 4705,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-earliest-afternoon",
+          "provider": "anthropic",
+          "webhookToSendMs": 6829,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-earliest-afternoon",
+          "provider": "google",
+          "webhookToSendMs": 2946,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-earliest-afternoon",
+          "provider": "google",
+          "webhookToSendMs": 6508,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-earliest-afternoon",
+          "provider": "openai",
+          "webhookToSendMs": 5695,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-earliest-afternoon",
+          "provider": "openai",
+          "webhookToSendMs": 7037,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-hinglish-showroom",
+          "provider": "anthropic",
+          "webhookToSendMs": 5500,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-hinglish-showroom",
+          "provider": "anthropic",
+          "webhookToSendMs": 7169,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-hinglish-showroom",
+          "provider": "google",
+          "webhookToSendMs": 3064,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-hinglish-showroom",
+          "provider": "google",
+          "webhookToSendMs": 5865,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-hinglish-showroom",
+          "provider": "openai",
+          "webhookToSendMs": 4864,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-hinglish-showroom",
+          "provider": "openai",
+          "webhookToSendMs": 8387,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-weekday-time-format",
+          "provider": "anthropic",
+          "webhookToSendMs": 4243,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-weekday-time-format",
+          "provider": "anthropic",
+          "webhookToSendMs": 7343,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-weekday-time-format",
+          "provider": "google",
+          "webhookToSendMs": 3137,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-weekday-time-format",
+          "provider": "google",
+          "webhookToSendMs": 6109,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "happy-weekday-time-format",
+          "provider": "openai",
+          "webhookToSendMs": 5468,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "happy-weekday-time-format",
+          "provider": "openai",
+          "webhookToSendMs": 6827,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "resolve-day-after-anytime",
+          "provider": "anthropic",
+          "webhookToSendMs": 4772,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-day-after-anytime",
+          "provider": "google",
+          "webhookToSendMs": 4560,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-day-after-anytime",
+          "provider": "openai",
+          "webhookToSendMs": 8522,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-day-after-morning",
+          "provider": "anthropic",
+          "webhookToSendMs": 4716,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-day-after-morning",
+          "provider": "google",
+          "webhookToSendMs": 3452,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-day-after-morning",
+          "provider": "openai",
+          "webhookToSendMs": 5518,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-in-three-days-evening",
+          "provider": "anthropic",
+          "webhookToSendMs": 5425,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-in-three-days-evening",
+          "provider": "google",
+          "webhookToSendMs": 3837,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-in-three-days-evening",
+          "provider": "openai",
+          "webhookToSendMs": 7179,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-sometime-tomorrow",
+          "provider": "anthropic",
+          "webhookToSendMs": 4884,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-sometime-tomorrow",
+          "provider": "google",
+          "webhookToSendMs": 4229,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-sometime-tomorrow",
+          "provider": "openai",
+          "webhookToSendMs": 6760,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-tomorrow-afternoon",
+          "provider": "anthropic",
+          "webhookToSendMs": 9545,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-tomorrow-afternoon",
+          "provider": "google",
+          "webhookToSendMs": 3939,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-tomorrow-afternoon",
+          "provider": "openai",
+          "webhookToSendMs": 9001,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-tomorrow-or-day-after-afternoon",
+          "provider": "anthropic",
+          "webhookToSendMs": 5807,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-tomorrow-or-day-after-afternoon",
+          "provider": "google",
+          "webhookToSendMs": 3614,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "resolve-tomorrow-or-day-after-afternoon",
+          "provider": "openai",
+          "webhookToSendMs": 6212,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "taken-daylabel-morning-confirm",
+          "provider": "anthropic",
+          "webhookToSendMs": 5283,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "taken-daylabel-morning-confirm",
+          "provider": "anthropic",
+          "webhookToSendMs": 7806,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "taken-daylabel-morning-confirm",
+          "provider": "anthropic",
+          "webhookToSendMs": 7648,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 2
+        },
+        {
+          "caseId": "taken-daylabel-morning-confirm",
+          "provider": "google",
+          "webhookToSendMs": 3156,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "taken-daylabel-morning-confirm",
+          "provider": "google",
+          "webhookToSendMs": 6035,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "taken-daylabel-morning-confirm",
+          "provider": "google",
+          "webhookToSendMs": 7764,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 2
+        },
+        {
+          "caseId": "taken-daylabel-morning-confirm",
+          "provider": "openai",
+          "webhookToSendMs": 5532,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "taken-daylabel-morning-confirm",
+          "provider": "openai",
+          "webhookToSendMs": 8082,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "taken-daylabel-morning-confirm",
+          "provider": "openai",
+          "webhookToSendMs": 7745,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 2
+        },
+        {
+          "caseId": "taken-evening-slot-rival",
+          "provider": "anthropic",
+          "webhookToSendMs": 4819,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "taken-evening-slot-rival",
+          "provider": "anthropic",
+          "webhookToSendMs": 6754,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "taken-evening-slot-rival",
+          "provider": "google",
+          "webhookToSendMs": 3438,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "taken-evening-slot-rival",
+          "provider": "google",
+          "webhookToSendMs": 6091,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "taken-evening-slot-rival",
+          "provider": "openai",
+          "webhookToSendMs": 5720,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "taken-evening-slot-rival",
+          "provider": "openai",
+          "webhookToSendMs": 7380,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "taken-weekday-afternoon-offer",
+          "provider": "anthropic",
+          "webhookToSendMs": 5307,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "taken-weekday-afternoon-offer",
+          "provider": "anthropic",
+          "webhookToSendMs": 5960,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "taken-weekday-afternoon-offer",
+          "provider": "google",
+          "webhookToSendMs": 3458,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "taken-weekday-afternoon-offer",
+          "provider": "google",
+          "webhookToSendMs": 5795,
+          "qualityPass": false,
+          "infraError": false,
+          "stepIndex": 1
+        },
+        {
+          "caseId": "taken-weekday-afternoon-offer",
+          "provider": "openai",
+          "webhookToSendMs": 5317,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 0
+        },
+        {
+          "caseId": "taken-weekday-afternoon-offer",
+          "provider": "openai",
+          "webhookToSendMs": 11963,
+          "qualityPass": true,
+          "infraError": false,
+          "stepIndex": 1
+        }
+      ]
+    }
+  ]
+}

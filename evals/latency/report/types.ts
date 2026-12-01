@@ -1,17 +1,20 @@
-import type { NoToolRunResults } from "../../no-tool/report/types";
-
 export const LATENCY_TARGETS_MS = { p50: 3000, p95: 6000 } as const;
+
+export const LATENCY_SUITE_IDS = ["retrieval", "no-tool", "handover", "booking"] as const;
+export type LatencySuiteId = (typeof LATENCY_SUITE_IDS)[number];
+
+export type LatencyBlock = {
+  n: number;
+  p50: number | null;
+  p95: number | null;
+  mean: number | null;
+  max: number | null;
+};
 
 export type LatencyProviderRow = {
   provider: string;
   model: string;
-  latency: {
-    n: number;
-    p50: number | null;
-    p95: number | null;
-    mean: number | null;
-    max: number | null;
-  };
+  latency: LatencyBlock;
   slo: { p50Pass: boolean | null; p95Pass: boolean | null };
 };
 
@@ -21,25 +24,37 @@ export type LatencyTurnRow = {
   webhookToSendMs: number | null;
   qualityPass: boolean;
   infraError: boolean;
+  stepIndex?: number;
+};
+
+export type SuiteLatencySection = {
+  suite: LatencySuiteId;
+  runId: string;
+  sourcePath: string;
+  /** What one latency sample represents. Booking uses per-step samples. */
+  unit: "turn" | "step";
+  note: string;
+  providers: LatencyProviderRow[];
+  turns: LatencyTurnRow[];
+};
+
+export type LatencySourceRef = {
+  suite: LatencySuiteId;
+  runId: string;
+  path: string;
 };
 
 export type LatencyRunMetadata = {
   runId: string;
   timestamp: string;
-  sourceSuite: "no-tool";
-  git: NoToolRunResults["metadata"]["git"];
-  dataset: Pick<NoToolRunResults["metadata"]["dataset"], "sha256" | "caseCount">;
-  providers: { provider: string; model: string }[];
-  measure:
-    | "webhook_events.created_at -> agent reply messages.created_at"
-    | (string & {});
+  sources: LatencySourceRef[];
+  measure: string;
   note: string;
   sloTargets: { p50Ms: number; p95Ms: number };
 };
 
 export type LatencyRunResults = {
-  schemaVersion: 1;
+  schemaVersion: 2;
   metadata: LatencyRunMetadata;
-  providers: LatencyProviderRow[];
-  turns: LatencyTurnRow[];
+  suites: SuiteLatencySection[];
 };

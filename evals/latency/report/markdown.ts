@@ -1,15 +1,7 @@
-import { compareProviders } from "../../no-tool/report/aggregate";
-import type { NoToolRunResults } from "../../no-tool/report/types";
-import { buildLatencyResults } from "./build-from-no-tool";
-import type { LatencyRunResults } from "./types";
+import type { LatencyProviderRow, LatencyRunResults, SuiteLatencySection } from "./types";
 
 function escapeCell(s: string): string {
   return s.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
-}
-
-function fmtMs(n: number | null): string {
-  if (n === null || Number.isNaN(n)) return "n/a";
-  return `${Math.round(n)}`;
 }
 
 function fmtSec(n: number | null): string {
@@ -17,87 +9,75 @@ function fmtSec(n: number | null): string {
   return `${(n / 1000).toFixed(2)}s`;
 }
 
-function sloLabel(p50: boolean | null, p95: boolean | null): string {
-  if (p50 === null && p95 === null) return "n/a";
+function sloLabel(p: LatencyProviderRow): string {
+  const { p50Pass, p95Pass } = p.slo;
+  if (p50Pass === null && p95Pass === null) return "n/a";
   const parts: string[] = [];
-  if (p50 !== null) parts.push(`p50 ${p50 ? "pass" : "miss"}`);
-  if (p95 !== null) parts.push(`p95 ${p95 ? "pass" : "miss"}`);
+  if (p50Pass !== null) parts.push(`p50 ${p50Pass ? "pass" : "miss"}`);
+  if (p95Pass !== null) parts.push(`p95 ${p95Pass ? "pass" : "miss"}`);
   return parts.join(", ");
 }
 
-function boldIfBest(value: string, provider: string, best: string[]): string {
-  if (best.includes(provider) && value !== "n/a") return `**${value}**`;
-  return value;
+function providerCell(section: SuiteLatencySection, provider: string): string {
+  const p = section.providers.find((x) => x.provider === provider);
+  if (!p) return "—";
+  return `${fmtSec(p.latency.p50)} / ${fmtSec(p.latency.p95)}`;
 }
 
-function quickestTurnsFromTurns(results: LatencyRunResults) {
-  return [...results.turns]
-    .filter((t): t is typeof t & { webhookToSendMs: number } => !t.infraError && t.webhookToSendMs !== null)
-    .sort((a, b) => a.webhookToSendMs - b.webhookToSendMs);
-}
-
-export function renderMarkdown(results: LatencyRunResults, cmp?: ReturnType<typeof compareProviders>): string {
-  const m = results.metadata;
-  const comparison =
-    cmp ??
-    compareProviders(
-      results.providers.map((p) => ({
-        provider: p.provider,
-        model: p.model,
-        latency: p.latency,
-        totals: { cases: p.latency.n, scored: p.latency.n, passed: 0, infraErrors: 0 },
-        noTools: { passRate: null, n: 0 },
-        reply: { passRate: null, n: 0 },
-        byCategory: {
-          greeting: { total: 0, passed: 0, infraErrors: 0 },
-          thanks: { total: 0, passed: 0, infraErrors: 0 },
-          ack: { total: 0, passed: 0, infraErrors: 0 },
-          farewell: { total: 0, passed: 0, infraErrors: 0 },
-          small_talk: { total: 0, passed: 0, infraErrors: 0 },
-        },
-      })),
-    );
-
-  const lines: string[] = [
-    "# Harness latency report",
+function suiteTable(section: SuiteLatencySection): string[] {
+  const lines = [
+    `### ${section.suite} (\`${section.runId}\`)`,
     "",
-    "Single LLM generation + HighLevel send, **zero tools** (no-tool harness floor).",
+    section.note,
     "",
-    `Run \`${m.runId}\` · ${m.dataset.caseCount} cases × ${m.providers.length} provider(s) · ${new Date(m.timestamp).toISOString()}`,
+    `Unit: **${section.unit}**.`,
     "",
-    `Measure: ${m.measure}. Targets: **p50 ≤ 3s**, **p95 ≤ 6s**.`,
-    "",
-    "## Per provider",
-    "",
-    "| Provider | Model | p50 | p95 | Mean | Slowest | Turns | SLO |",
+    "| Provider | Model | p50 | p95 | Mean | Slowest | Samples | SLO |",
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
-
-  for (const p of results.providers) {
+  for (const p of section.providers) {
     lines.push(
-      `| ${p.provider} | ${escapeCell(p.model)} | ${boldIfBest(fmtSec(p.latency.p50), p.provider, comparison.latencyP50.bestProviders)} | ${boldIfBest(fmtSec(p.latency.p95), p.provider, comparison.latencyP95.bestProviders)} | ${fmtSec(p.latency.mean)} | ${fmtSec(p.latency.max)} | ${p.latency.n} | ${sloLabel(p.slo.p50Pass, p.slo.p95Pass)} |`,
+      `| ${p.provider} | ${escapeCell(p.model)} | ${fmtSec(p.latency.p50)} | ${fmtSec(p.latency.p95)} | ${fmtSec(p.latency.mean)} | ${fmtSec(p.latency.max)} | ${p.latency.n} | ${sloLabel(p)} |`,
     );
   }
-
-  lines.push("", "## Quickest turns", "", "| Rank | Case | Provider | Latency (ms) | Quality pass |");
-  lines.push("| --- | --- | --- | --- | --- |");
-
-  quickestTurnsFromTurns(results).forEach((row, i) => {
-    lines.push(
-      `| ${i + 1} | ${row.caseId} | ${row.provider} | ${fmtMs(row.webhookToSendMs)} | ${row.qualityPass ? "yes" : "no"} |`,
-    );
-  });
-
-  lines.push("", "## Metadata", "");
-  lines.push(`- Source: \`${m.sourceSuite}\` run`);
-  lines.push(`- Dataset SHA256: \`${m.dataset.sha256}\``);
-  lines.push(`- Git: ${m.git.commit ?? "n/a"}`);
-
-  return lines.join("\n");
+  lines.push("");
+  return lines;
 }
 
-export function renderMarkdownFromNoTool(source: NoToolRunResults): string {
-  const latency = buildLatencyResults(source);
-  const cmp = compareProviders(source.providers);
-  return renderMarkdown(latency, cmp);
+export function renderMarkdown(results: LatencyRunResults): string {
+  const m = results.metadata;
+  const providers = [...new Set(results.suites.flatMap((s) => s.providers.map((p) => p.provider)))];
+
+  const lines: string[] = [
+    "# Cross-suite harness latency report",
+    "",
+    m.note,
+    "",
+    `Run \`${m.runId}\` · ${results.suites.length} suite(s) · ${new Date(m.timestamp).toISOString()}`,
+    "",
+    `Measure: ${m.measure}. Assignment targets (floor): **p50 ≤ 3s**, **p95 ≤ 6s**.`,
+    "",
+    "## Sources",
+    "",
+  ];
+
+  for (const s of m.sources) {
+    lines.push(`- **${s.suite}**: \`${s.runId}\``);
+  }
+
+  lines.push("", "## p50 / p95 by suite × provider", "");
+  lines.push(`| Suite | ${providers.join(" | ")} |`);
+  lines.push(`| --- | ${providers.map(() => "---").join(" | ")} |`);
+  for (const section of results.suites) {
+    const cells = providers.map((p) => providerCell(section, p));
+    lines.push(`| ${section.suite} (${section.unit}) | ${cells.join(" | ")} |`);
+  }
+  lines.push("");
+
+  lines.push("## Per suite", "");
+  for (const section of results.suites) {
+    lines.push(...suiteTable(section));
+  }
+
+  return lines.join("\n");
 }

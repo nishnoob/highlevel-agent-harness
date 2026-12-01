@@ -22,11 +22,11 @@ Runs **retrieval → no-tool → handover → booking**, all cases, providers `o
 | --- | --- | --- |
 | Retrieval | `npm run eval:retrieval` | `evals/results/<timestamp>-<sha>/` |
 | No-tool | `npm run eval:no-tool` | `evals/results/no-tool/<timestamp>-<sha>/` |
-| Harness latency | (with no-tool) or `npm run eval:latency:report` | `evals/results/latency/<timestamp>-<sha>/` |
+| Harness latency | `npm run eval:latency:report` | `evals/results/latency/<timestamp>-<sha>/` |
 | Handover | `npm run eval:handover` | `evals/results/handover/<timestamp>-<sha>/` |
 | Booking | `npm run eval:booking` | `evals/results/booking/<timestamp>-<sha>/` |
 
-Each quality-suite run writes `results.json`, `report.md`, `report.html`. No-tool also emits a **latency-only** report (per-provider p50/p95 table, case matrix, quickest turns) for judging harness speed.
+Each quality-suite run writes `results.json`, `report.md`, `report.html`. `eval:latency:report` builds a **cross-suite** latency HTML (suite × provider p50/p95, per-suite tables) from those results without new agent turns.
 
 **Before any full run:** production server on the tunnel port, `npm run kb:ingest`, eval setup done, booking calendar env vars set (`EVAL_BOOKING_*` in `.env.example`). Do not use the widget or `/developers` config during a run.
 
@@ -40,7 +40,7 @@ Offline checks: `npm run eval:retrieval:validate`, `npm run eval:retrieval:selfc
 
 ### No-tool (10 cases)
 
-Greetings, thanks, acks, farewells — every turn must use **zero tools** and return a non-empty reply. Scores latency (p50/p95 vs 3s/6s SLO) and publishes a **quickest turns** ranking in `report.html`, plus a standalone **harness latency** report under `evals/results/latency/`. Deterministic only (no judge).
+Greetings, thanks, acks, farewells — every turn must use **zero tools** and return a non-empty reply. Scores latency (p50/p95 vs 3s/6s SLO) and publishes a **quickest turns** ranking in `report.html`. Included in the cross-suite latency report via `npm run eval:latency:report`. Deterministic only (no judge).
 
 Offline: `npm run eval:no-tool:validate`, `npm run eval:no-tool:selfcheck`.
 

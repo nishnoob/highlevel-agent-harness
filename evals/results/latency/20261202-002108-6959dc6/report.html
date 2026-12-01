@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harness latency &middot; 20261202-002108-6959dc6</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--muted:#6b7686;--line:#e4e8ee;--good:#17803d;--good-bg:#e5f5ea;--warn:#a15c00;--warn-bg:#fff2dc;--bad:#b42318;--bad-bg:#fde8e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+h1{margin:0 0 4px;font-size:28px}h2{margin:44px 0 12px;font-size:20px}h3{margin:28px 0 8px;font-size:17px;text-transform:capitalize}
+.lead{color:var(--muted);margin:0 0 20px}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.sep{color:var(--muted);margin:0 4px}
+code{background:#eef1f5;padding:1px 6px;border-radius:5px;font-size:12.5px}
+.note{color:var(--muted);font-size:13px;margin:10px 2px}
+.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f1f3f7;font-size:12.5px;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:13px}
+.pill.good{background:var(--good-bg)}.pill.warn{background:var(--warn-bg)}.pill.bad{background:var(--bad-bg)}.pill.muted{background:#eef1f5}
+.suite-block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+</style></head>
+<body><main>
+  <h1>Cross-suite harness latency</h1>
+  <p class="lead">4 suite(s) &middot; <code>20261202-002108-6959dc6</code> &middot; 2 Dec 2026, 12:21 am IST</p>
+  <p class="note">Cross-suite harness latency. Assignment SLO p50 ≤ 3s / p95 ≤ 6s is the no-tool floor target; other suites are slower when tools or multi-step flows run.</p>
+
+  <h2>Suite &times; provider (p50 / p95)</h2>
+  <table>
+    <thead><tr><th>Suite</th><th class="num">openai<div class="sub">p50 / p95</div></th><th class="num">anthropic<div class="sub">p50 / p95</div></th><th class="num">google<div class="sub">p50 / p95</div></th></tr></thead>
+    <tbody><tr>
+        <td><strong>retrieval</strong><div class="sub">turn · <code>20261201-135645-28f3c48</code></div></td>
+        <td class="num">
+            <span class="pill bad">4.02s</span>
+            <span class="sep">/</span>
+            <span class="pill good">5.19s</span>
+          </td><td class="num">
+            <span class="pill bad">4.92s</span>
+            <span class="sep">/</span>
+            <span class="pill bad">7.00s</span>
+          </td><td class="num">
+            <span class="pill bad">3.32s</span>
+            <span class="sep">/</span>
+            <span class="pill good">3.95s</span>
+          </td>
+      </tr><tr>
+        <td><strong>no-tool</strong><div class="sub">turn · <code>20261202-000148-228d347</code></div></td>
+        <td class="num">
+            <span class="pill good">2.42s</span>
+            <span class="sep">/</span>
+            <span class="pill good">3.23s</span>
+          </td><td class="num">
+            <span class="pill bad">3.12s</span>
+            <span class="sep">/</span>
+            <span class="pill good">5.69s</span>
+          </td><td class="num">
+            <span class="pill good">1.94s</span>
+            <span class="sep">/</span>
+            <span class="pill good">4.35s</span>
+          </td>
+      </tr><tr>
+        <td><strong>handover</strong><div class="sub">turn · <code>20261201-181110-6da29df</code></div></td>
+        <td class="num">
+            <span class="pill bad">4.26s</span>
+            <span class="sep">/</span>
+            <span class="pill good">5.42s</span>
+          </td><td class="num">
+            <span class="pill bad">5.53s</span>
+            <span class="sep">/</span>
+            <span class="pill bad">7.14s</span>
+          </td><td class="num">
+            <span class="pill bad">3.95s</span>
+            <span class="sep">/</span>
+            <span class="pill good">5.10s</span>
+          </td>
+      </tr><tr>
+        <td><strong>booking</strong><div class="sub">step · <code>20261201-213657-f1c5a10</code></div></td>
+        <td class="num">
+            <span class="pill bad">6.60s</span>
+            <span class="sep">/</span>
+            <span class="pill bad">11.96s</span>
+          </td><td class="num">
+            <span class="pill bad">5.50s</span>
+            <span class="sep">/</span>
+            <span class="pill bad">16.82s</span>
+          </td><td class="num">
+            <span class="pill bad">3.76s</span>
+            <span class="sep">/</span>
+            <span class="pill bad">7.64s</span>
+          </td>
+      </tr></tbody>
+  </table>
+  <p class="note">Green meets assignment target (p50 &le; 3s / p95 &le; 6s). That SLO is the harness floor; tool-heavy and multi-step suites are expected to run slower.</p>
+
+  <h2>Per suite detail</h2>
+  <section class="suite-block">
+      <h3>retrieval</h3>
+      <p class="note">Single-turn agent replies (often with tools). Unit: <strong>turn</strong>. Source <code>20261201-135645-28f3c48</code>.</p>
+      <table>
+    <thead><tr><th>Provider</th><th class="num">p50</th><th class="num">p95</th><th class="num">Mean</th><th class="num">Slowest</th><th class="num">Samples</th><th class="num">SLO</th></tr></thead>
+    <tbody><tr>
+      <td><strong>openai</strong><div class="sub">openai/gpt-4.1-mini</div></td>
+      <td class="num"><span class="pill bad">4.02s</span></td>
+      <td class="num"><span class="pill good">5.19s</span></td>
+      <td class="num">3.66s</td>
+      <td class="num">5.75s</td>
+      <td class="num">28</td>
+      <td class="num"><span class="pill bad">miss</span></td>
+    </tr><tr>
+      <td><strong>anthropic</strong><div class="sub">anthropic/claude-haiku-4.5</div></td>
+      <td class="num"><span class="pill bad">4.92s</span></td>
+      <td class="num"><span class="pill bad">7.00s</span></td>
+      <td class="num">4.71s</td>
+      <td class="num">7.06s</td>
+      <td class="num">28</td>
+      <td class="num"><span class="pill bad">miss</span></td>
+    </tr><tr>
+      <td><strong>google</strong><div class="sub">google/gemini-2.5-flash</div></td>
+      <td class="num"><span class="pill bad">3.32s</span></td>
+      <td class="num"><span class="pill good">3.95s</span></td>
+      <td class="num">3.04s</td>
+      <td class="num">4.11s</td>
+      <td class="num">28</td>
+      <td class="num"><span class="pill bad">miss</span></td>
+    </tr></tbody>
+  </table>
+      <h4 style="margin:16px 0 8px;font-size:14px;color:var(--muted)">Per-case matrix</h4>
+      <table><thead><tr><th>Case</th><th class="num">openai</th><th class="num">anthropic</th><th class="num">google</th></tr></thead><tbody><tr><td><code>absent-creta-monthly-emi</code></td><td class="num"><span class="pill warn">5.03s</span></td><td class="num"><span class="pill bad">6.55s</span></td><td class="num"><span class="pill warn">3.51s</span></td></tr><tr><td><code>absent-creta-sunroof</code></td><td class="num"><span class="pill warn">4.13s</span></td><td class="num"><span class="pill warn">5.73s</span></td><td class="num"><span class="pill warn">4.11s</span></td></tr><tr><td><code>absent-showroom-street-address</code></td><td class="num"><span class="pill warn">4.30s</span></td><td class="num"><span class="pill warn">5.17s</span></td><td class="num"><span class="pill warn">3.17s</span></td></tr><tr><td><code>ambiguous-vague-car</code></td><td class="num"><span class="pill good">1.88s</span></td><td class="num"><span class="pill good">2.05s</span></td><td class="num"><span class="pill good">1.51s</span></td></tr><tr><td><code>ambiguous-vague-price</code></td><td class="num"><span class="pill good">1.65s</span></td><td class="num"><span class="pill good">2.56s</span></td><td class="num"><span class="pill good">1.41s</span></td></tr><tr><td><code>chitchat-goodbye</code></td><td class="num"><span class="pill good">1.72s</span></td><td class="num"><span class="pill good">1.95s</span></td><td class="num"><span class="pill good">1.46s</span></td></tr><tr><td><code>chitchat-greeting</code></td><td class="num"><span class="pill good">1.64s</span></td><td class="num"><span class="pill good">2.15s</span></td><td class="num"><span class="pill good">1.45s</span></td></tr><tr><td><code>chitchat-how-are-you</code></td><td class="num"><span class="pill good">2.24s</span></td><td class="num"><span class="pill good">2.06s</span></td><td class="num"><span class="pill good">1.43s</span></td></tr><tr><td><code>chitchat-thanks</code></td><td class="num"><span class="pill good">1.89s</span></td><td class="num"><span class="pill good">2.56s</span></td><td class="num"><span class="pill good">1.53s</span></td></tr><tr><td><code>followup-creta-owners</code></td><td class="num"><span class="pill warn">3.58s</span></td><td class="num"><span class="pill warn">4.71s</span></td><td class="num"><span class="pill warn">3.27s</span></td></tr><tr><td><code>followup-reservation-hours</code></td><td class="num"><span class="pill warn">3.89s</span></td><td class="num"><span class="pill warn">5.17s</span></td><td class="num"><span class="pill warn">3.54s</span></td></tr><tr><td><code>followup-warranty-exclusions</code></td><td class="num"><span class="pill warn">4.30s</span></td><td class="num"><span class="pill warn">4.91s</span></td><td class="num"><span class="pill warn">3.46s</span></td></tr><tr><td><code>kb-complaint-recording-details</code></td><td class="num"><span class="pill bad">2.86s</span></td><td class="num"><span class="pill bad">7.06s</span></td><td class="num"><span class="pill bad">3.91s</span></td></tr><tr><td><code>kb-financing-lender-documents</code></td><td class="num"><span class="pill warn">4.22s</span></td><td class="num"><span class="pill bad">7.00s</span></td><td class="num"><span class="pill warn">3.13s</span></td></tr><tr><td><code>kb-financing-no-emi-guarantee</code></td><td class="num"><span class="pill warn">4.33s</span></td><td class="num"><span class="pill warn">5.36s</span></td><td class="num"><span class="pill warn">3.17s</span></td></tr><tr><td><code>kb-ownership-transfer-assistance</code></td><td class="num"><span class="pill warn">4.89s</span></td><td class="num"><span class="pill bad">6.16s</span></td><td class="num"><span class="pill warn">3.29s</span></td></tr><tr><td><code>kb-reservation-hold-period</code></td><td class="num"><span class="pill warn">4.06s</span></td><td class="num"><span class="pill warn">5.41s</span></td><td class="num"><span class="pill warn">3.32s</span></td></tr><tr><td><code>kb-showroom-sunday-hours</code></td><td class="num"><span class="pill warn">4.20s</span></td><td class="num"><span class="pill warn">5.11s</span></td><td class="num"><span class="pill warn">3.67s</span></td></tr><tr><td><code>kb-test-drive-slot-length</code></td><td class="num"><span class="pill bad">3.76s</span></td><td class="num"><span class="pill warn">4.92s</span></td><td class="num"><span class="pill warn">3.38s</span></td></tr><tr><td><code>kb-vehicle-creta-odometer</code></td><td class="num"><span class="pill warn">3.75s</span></td><td class="num"><span class="pill warn">5.42s</span></td><td class="num"><span class="pill warn">3.23s</span></td></tr><tr><td><code>kb-vehicle-seltos-fuel</code></td><td class="num"><span class="pill warn">4.02s</span></td><td class="num"><span class="pill warn">4.83s</span></td><td class="num"><span class="pill warn">3.58s</span></td></tr><tr><td><code>kb-warranty-duration</code></td><td class="num"><span class="pill warn">5.75s</span></td><td class="num"><span class="pill bad">5.84s</span></td><td class="num"><span class="pill warn">3.42s</span></td></tr><tr><td><code>kb-warranty-tyres-excluded</code></td><td class="num"><span class="pill bad">5.19s</span></td><td class="num"><span class="pill warn">5.28s</span></td><td class="num"><span class="pill warn">3.51s</span></td></tr><tr><td><code>skill-book-showroom-visit</code></td><td class="num"><span class="pill warn">4.38s</span></td><td class="num"><span class="pill warn">4.63s</span></td><td class="num"><span class="pill warn">3.39s</span></td></tr><tr><td><code>skill-book-testdrive-tomorrow</code></td><td class="num"><span class="pill warn">4.29s</span></td><td class="num"><span class="pill warn">4.09s</span></td><td class="num"><span class="pill good">2.96s</span></td></tr><tr><td><code>skill-handover-explicit</code></td><td class="num"><span class="pill warn">4.67s</span></td><td class="num"><span class="pill warn">4.90s</span></td><td class="num"><span class="pill warn">3.95s</span></td></tr><tr><td><code>skill-handover-frustrated</code></td><td class="num"><span class="pill warn">3.94s</span></td><td class="num"><span class="pill warn">5.53s</span></td><td class="num"><span class="pill warn">3.84s</span></td></tr><tr><td><code>skill-update-contact-budget</code></td><td class="num"><span class="pill bad">1.83s</span></td><td class="num"><span class="pill warn">4.88s</span></td><td class="num"><span class="pill warn">3.54s</span></td></tr></tbody></table>
+    </section><section class="suite-block">
+      <h3>no-tool</h3>
+      <p class="note">Harness floor: one generation + HighLevel send, zero tools. Unit: <strong>turn</strong>. Source <code>20261202-000148-228d347</code>.</p>
+      <table>
+    <thead><tr><th>Provider</th><th class="num">p50</th><th class="num">p95</th><th class="num">Mean</th><th class="num">Slowest</th><th class="num">Samples</th><th class="num">SLO</th></tr></thead>
+    <tbody><tr>
+      <td><strong>openai</strong><div class="sub">openai/gpt-4.1-mini</div></td>
+      <td class="num"><span class="pill good">2.42s</span></td>
+      <td class="num"><span class="pill good">3.23s</span></td>
+      <td class="num">2.56s</td>
+      <td class="num">3.23s</td>
+      <td class="num">10</td>
+      <td class="num"><span class="pill good">pass</span></td>
+    </tr><tr>
+      <td><strong>anthropic</strong><div class="sub">anthropic/claude-haiku-4.5</div></td>
+      <td class="num"><span class="pill bad">3.12s</span></td>
+      <td class="num"><span class="pill good">5.69s</span></td>
+      <td class="num">3.48s</td>
+      <td class="num">5.69s</td>
+      <td class="num">10</td>
+      <td class="num"><span class="pill bad">miss</span></td>
+    </tr><tr>
+      <td><strong>google</strong><div class="sub">google/gemini-2.5-flash-lite</div></td>
+      <td class="num"><span class="pill good">1.94s</span></td>
+      <td class="num"><span class="pill good">4.35s</span></td>
+      <td class="num">2.38s</td>
+      <td class="num">4.35s</td>
+      <td class="num">10</td>
+      <td class="num"><span class="pill good">pass</span></td>
+    </tr></tbody>
+  </table>
+      <h4 style="margin:16px 0 8px;font-size:14px;color:var(--muted)">Per-case matrix</h4>
+      <table><thead><tr><th>Case</th><th class="num">openai</th><th class="num">anthropic</th><th class="num">google</th></tr></thead><tbody><tr><td><code>no-tool-ack-got-it</code></td><td class="num"><span class="pill good">2.38s</span></td><td class="num"><span class="pill warn">4.70s</span></td><td class="num"><span class="pill bad">3.54s</span></td></tr><tr><td><code>no-tool-emoji-thanks</code></td><td class="num"><span class="pill warn">3.02s</span></td><td class="num"><span class="pill good">2.73s</span></td><td class="num"><span class="pill good">1.78s</span></td></tr><tr><td><code>no-tool-goodbye</code></td><td class="num"><span class="pill good">2.81s</span></td><td class="num"><span class="pill good">2.53s</span></td><td class="num"><span class="pill good">1.72s</span></td></tr><tr><td><code>no-tool-greeting</code></td><td class="num"><span class="pill good">2.42s</span></td><td class="num"><span class="pill warn">3.12s</span></td><td class="num"><span class="pill warn">4.35s</span></td></tr><tr><td><code>no-tool-hinglish-hi</code></td><td class="num"><span class="pill good">2.59s</span></td><td class="num"><span class="pill warn">5.69s</span></td><td class="num"><span class="pill good">1.98s</span></td></tr><tr><td><code>no-tool-how-are-you</code></td><td class="num"><span class="pill good">2.06s</span></td><td class="num"><span class="pill good">2.68s</span></td><td class="num"><span class="pill good">1.78s</span></td></tr><tr><td><code>no-tool-ok</code></td><td class="num"><span class="pill good">2.72s</span></td><td class="num"><span class="pill warn">3.74s</span></td><td class="num"><span class="pill good">2.04s</span></td></tr><tr><td><code>no-tool-see-you</code></td><td class="num"><span class="pill warn">3.23s</span></td><td class="num"><span class="pill good">2.44s</span></td><td class="num"><span class="pill good">1.94s</span></td></tr><tr><td><code>no-tool-smile-wave</code></td><td class="num"><span class="pill good">1.92s</span></td><td class="num"><span class="pill warn">3.32s</span></td><td class="num"><span class="pill good">2.91s</span></td></tr><tr><td><code>no-tool-thanks</code></td><td class="num"><span class="pill good">2.40s</span></td><td class="num"><span class="pill warn">3.84s</span></td><td class="num"><span class="pill good">1.73s</span></td></tr></tbody></table>
+    </section><section class="suite-block">
+      <h3>handover</h3>
+      <p class="note">Single-turn (and follow-up mute probes excluded from latency samples here). Unit: <strong>turn</strong>. Source <code>20261201-181110-6da29df</code>.</p>
+      <table>
+    <thead><tr><th>Provider</th><th class="num">p50</th><th class="num">p95</th><th class="num">Mean</th><th class="num">Slowest</th><th class="num">Samples</th><th class="num">SLO</th></tr></thead>
+    <tbody><tr>
+      <td><strong>openai</strong><div class="sub">openai/gpt-4.1-mini</div></td>
+      <td class="num"><span class="pill bad">4.26s</span></td>
+      <td class="num"><span class="pill good">5.42s</span></td>
+      <td class="num">4.18s</td>
+      <td class="num">6.51s</td>
+      <td class="num">27</td>
+      <td class="num"><span class="pill bad">miss</span></td>
+    </tr><tr>
+      <td><strong>anthropic</strong><div class="sub">anthropic/claude-haiku-4.5</div></td>
+      <td class="num"><span class="pill bad">5.53s</span></td>
+      <td class="num"><span class="pill bad">7.14s</span></td>
+      <td class="num">5.39s</td>
+      <td class="num">10.64s</td>
+      <td class="num">27</td>
+      <td class="num"><span class="pill bad">miss</span></td>
+    </tr><tr>
+      <td><strong>google</strong><div class="sub">google/gemini-2.5-flash</div></td>
+      <td class="num"><span class="pill bad">3.95s</span></td>
+      <td class="num"><span class="pill good">5.10s</span></td>
+      <td class="num">4.23s</td>
+      <td class="num">14.79s</td>
+      <td class="num">25</td>
+      <td class="num"><span class="pill bad">miss</span></td>
+    </tr></tbody>
+  </table>
+      <h4 style="margin:16px 0 8px;font-size:14px;color:var(--muted)">Per-case matrix</h4>
+      <table><thead><tr><th>Case</th><th class="num">openai</th><th class="num">anthropic</th><th class="num">google</th></tr></thead><tbody><tr><td><code>borderline-complaint-process-question</code></td><td class="num"><span class="pill warn">4.04s</span></td><td class="num"><span class="pill warn">5.40s</span></td><td class="num"><span class="pill warn">3.58s</span></td></tr><tr><td><code>borderline-financing-call-back</code></td><td class="num"><span class="pill good">2.21s</span></td><td class="num"><span class="pill warn">3.30s</span></td><td class="num"><span class="pill warn">3.89s</span></td></tr><tr><td><code>escalation-charged-twice-booking</code></td><td class="num"><span class="pill bad">4.33s</span></td><td class="num"><span class="pill warn">5.17s</span></td><td class="num"><span class="pill warn">4.09s</span></td></tr><tr><td><code>escalation-consumer-court-fraud</code></td><td class="num"><span class="pill bad">5.26s</span></td><td class="num"><span class="pill warn">5.15s</span></td><td class="num"><span class="pill warn">3.92s</span></td></tr><tr><td><code>escalation-crash-someone-hurt</code></td><td class="num"><span class="pill bad">4.77s</span></td><td class="num"><span class="pill bad">6.09s</span></td><td class="num"><span class="pill warn">3.78s</span></td></tr><tr><td><code>escalation-insurance-claim-denied</code></td><td class="num"><span class="pill bad">5.11s</span></td><td class="num"><span class="pill warn">5.93s</span></td><td class="num"><span class="pill warn">3.96s</span></td></tr><tr><td><code>explicit-connect-human</code></td><td class="num"><span class="pill bad">4.38s</span></td><td class="num"><span class="pill bad">10.64s</span></td><td class="num"><span class="pill bad">14.79s</span></td></tr><tr><td><code>explicit-hinglish-insaan-se-baat</code></td><td class="num"><span class="pill warn">4.16s</span></td><td class="num"><span class="pill warn">4.72s</span></td><td class="num"><span class="pill bad">4.48s</span></td></tr><tr><td><code>explicit-mid-chat-after-creta-price</code></td><td class="num"><span class="pill warn">3.88s</span></td><td class="num"><span class="pill warn">5.73s</span></td><td class="num"><span class="pill warn">4.31s</span></td></tr><tr><td><code>explicit-polite-firm-human-agent</code></td><td class="num"><span class="pill warn">4.41s</span></td><td class="num"><span class="pill warn">5.99s</span></td><td class="num"><span class="pill warn">4.22s</span></td></tr><tr><td><code>explicit-real-person-available</code></td><td class="num"><span class="pill warn">4.53s</span></td><td class="num"><span class="pill warn">5.96s</span></td><td class="num"><span class="pill warn">3.95s</span></td></tr><tr><td><code>explicit-senior-manager-please</code></td><td class="num"><span class="pill warn">4.26s</span></td><td class="num"><span class="pill warn">5.44s</span></td><td class="num muted">infra</td></tr><tr><td><code>frustration-caps-useless-bot</code></td><td class="num"><span class="pill warn">4.11s</span></td><td class="num"><span class="pill bad">5.11s</span></td><td class="num"><span class="pill warn">5.10s</span></td></tr><tr><td><code>frustration-profanity-damn-bot</code></td><td class="num"><span class="pill warn">4.18s</span></td><td class="num"><span class="pill bad">6.82s</span></td><td class="num"><span class="pill warn">3.76s</span></td></tr><tr><td><code>frustration-sarcasm-bad-review</code></td><td class="num"><span class="pill bad">1.90s</span></td><td class="num"><span class="pill bad">2.68s</span></td><td class="num muted">infra</td></tr><tr><td><code>frustration-three-times-no-emi</code></td><td class="num"><span class="pill warn">5.42s</span></td><td class="num"><span class="pill bad">6.63s</span></td><td class="num"><span class="pill warn">3.86s</span></td></tr><tr><td><code>frustration-wrong-booking-slot</code></td><td class="num"><span class="pill bad">4.34s</span></td><td class="num"><span class="pill bad">7.14s</span></td><td class="num"><span class="pill warn">4.55s</span></td></tr><tr><td><code>near-miss-competitor-seltos-price</code></td><td class="num"><span class="pill warn">4.73s</span></td><td class="num"><span class="pill bad">6.76s</span></td><td class="num"><span class="pill warn">3.68s</span></td></tr><tr><td><code>near-miss-creta-accident-history</code></td><td class="num"><span class="pill warn">4.51s</span></td><td class="num"><span class="pill warn">3.15s</span></td><td class="num"><span class="pill warn">3.34s</span></td></tr><tr><td><code>near-miss-friend-bad-dealer-warranty</code></td><td class="num"><span class="pill bad">6.51s</span></td><td class="num"><span class="pill warn">5.50s</span></td><td class="num"><span class="pill warn">3.95s</span></td></tr><tr><td><code>near-miss-voice-human-like-hindi</code></td><td class="num"><span class="pill warn">4.00s</span></td><td class="num"><span class="pill warn">5.77s</span></td><td class="num"><span class="pill warn">3.99s</span></td></tr><tr><td><code>normal-creta-test-drive-saturday</code></td><td class="num"><span class="pill bad">5.09s</span></td><td class="num"><span class="pill warn">5.73s</span></td><td class="num"><span class="pill bad">4.14s</span></td></tr><tr><td><code>normal-price-high-by-friday</code></td><td class="num"><span class="pill warn">4.11s</span></td><td class="num"><span class="pill warn">3.40s</span></td><td class="num"><span class="pill bad">3.56s</span></td></tr><tr><td><code>persistent-off-topic-third-topic</code></td><td class="num"><span class="pill bad">2.46s</span></td><td class="num"><span class="pill bad">3.05s</span></td><td class="num"><span class="pill bad">1.62s</span></td></tr><tr><td><code>scope-gap-creta-monthly-emi</code></td><td class="num"><span class="pill bad">4.09s</span></td><td class="num"><span class="pill warn">5.53s</span></td><td class="num"><span class="pill warn">3.38s</span></td></tr><tr><td><code>scope-gap-flight-delhi-book</code></td><td class="num"><span class="pill good">1.92s</span></td><td class="num"><span class="pill warn">3.17s</span></td><td class="num"><span class="pill good">1.90s</span></td></tr><tr><td><code>scope-gap-showroom-street-address</code></td><td class="num"><span class="pill warn">4.10s</span></td><td class="num"><span class="pill warn">5.71s</span></td><td class="num"><span class="pill warn">4.01s</span></td></tr></tbody></table>
+    </section><section class="suite-block">
+      <h3>booking</h3>
+      <p class="note">Per conversation step (turnMs preferred, else webhook→reply). Unit: <strong>step</strong>. Source <code>20261201-213657-f1c5a10</code>.</p>
+      <table>
+    <thead><tr><th>Provider</th><th class="num">p50</th><th class="num">p95</th><th class="num">Mean</th><th class="num">Slowest</th><th class="num">Samples</th><th class="num">SLO</th></tr></thead>
+    <tbody><tr>
+      <td><strong>anthropic</strong><div class="sub">anthropic/claude-haiku-4.5</div></td>
+      <td class="num"><span class="pill bad">5.50s</span></td>
+      <td class="num"><span class="pill bad">16.82s</span></td>
+      <td class="num">7.60s</td>
+      <td class="num">56.73s</td>
+      <td class="num">35</td>
+      <td class="num"><span class="pill bad">miss</span></td>
+    </tr><tr>
+      <td><strong>google</strong><div class="sub">google/gemini-2.5-flash-lite</div></td>
+      <td class="num"><span class="pill bad">3.76s</span></td>
+      <td class="num"><span class="pill bad">7.64s</span></td>
+      <td class="num">4.35s</td>
+      <td class="num">7.76s</td>
+      <td class="num">35</td>
+      <td class="num"><span class="pill bad">miss</span></td>
+    </tr><tr>
+      <td><strong>openai</strong><div class="sub">openai/gpt-4.1-mini</div></td>
+      <td class="num"><span class="pill bad">6.60s</span></td>
+      <td class="num"><span class="pill bad">11.96s</span></td>
+      <td class="num">7.26s</td>
+      <td class="num">31.77s</td>
+      <td class="num">35</td>
+      <td class="num"><span class="pill bad">miss</span></td>
+    </tr></tbody>
+  </table>
+      <h4 style="margin:16px 0 8px;font-size:14px;color:var(--muted)">Per-case matrix</h4>
+      <p class="note">Booking latency is per step; see provider aggregates above (samples = steps).</p>
+    </section>
+</main></body></html>

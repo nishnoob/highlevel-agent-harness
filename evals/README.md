@@ -12,11 +12,11 @@ Runs **retrieval**, then **no-tool**, then **handover**, then **booking** in one
 | --- | --- |
 | Retrieval | `evals/results/<timestamp>-<sha>/` |
 | No-tool | `evals/results/no-tool/<timestamp>-<sha>/` |
-| Harness latency | `evals/results/latency/<timestamp>-<sha>/` (from no-tool) |
+| Harness latency (cross-suite) | `evals/results/latency/<timestamp>-<sha>/` |
 | Handover | `evals/results/handover/<timestamp>-<sha>/` |
 | Booking | `evals/results/booking/<timestamp>-<sha>/` |
 
-Each quality-suite run writes `results.json`, `report.md`, and `report.html`. `npm run eval:no-tool` also writes a **latency-only** report under `evals/results/latency/` with the same timestamp directory name.
+Each quality-suite run writes `results.json`, `report.md`, and `report.html`. Build a **cross-suite latency** report from existing suite results with `npm run eval:latency:report`.
 
 ---
 
@@ -79,13 +79,21 @@ npm run eval:no-tool:validate                # dataset checks (offline)
 npm run eval:no-tool:selfcheck               # evaluator unit checks (offline)
 ```
 
-Results: `evals/results/no-tool/<timestamp>-<sha>/` plus `evals/results/latency/<timestamp>-<sha>/` (standalone harness latency HTML/MD).
+Results: `evals/results/no-tool/<timestamp>-<sha>/`.
 
-Regenerate latency artifacts from an existing no-tool run without re-executing cases:
+## Cross-suite latency report
+
+`npm run eval:latency:report` aggregates webhook→reply latency from retrieval, no-tool, handover, and booking `results.json` files into one HTML/MD under `evals/results/latency/`. No new agent turns. Booking samples are **per step**.
 
 ```
-npm run eval:latency:report -- <no-tool-run-dir-name>
-npm run eval:promote -- latency <same-dir-name>
+npm run eval:latency:report -- \
+  --retrieval 20261201-135645-28f3c48 \
+  --no-tool 20261202-000148-228d347 \
+  --handover 20261201-181110-6da29df \
+  --booking 20261201-213657-f1c5a10
+
+npm run eval:latency:report -- --latest   # newest results.json per suite
+npm run eval:promote -- latency <latency-run-dir>
 ```
 
 ## Human handover suite

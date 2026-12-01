@@ -21,7 +21,7 @@
     "eval:no-tool": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/no-tool/run.ts",
     "eval:no-tool:validate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/no-tool/dataset/validate.ts",
     "eval:no-tool:selfcheck": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/no-tool/evaluators/selfcheck.ts",
-    "eval:latency:report": "node node_modules/tsx/dist/cli.mjs evals/latency/report-from-no-tool.ts",
+    "eval:latency:report": "node node_modules/tsx/dist/cli.mjs evals/latency/report-from-runs.ts",
     "eval:handover": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/run.ts",
     "eval:handover:validate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/dataset/validate.ts",
     "eval:handover:selfcheck": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/evaluators/selfcheck.ts",

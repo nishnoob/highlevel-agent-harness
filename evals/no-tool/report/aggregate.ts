@@ -79,8 +79,8 @@ export function aggregateProvider(results: NoToolCaseResult[]): NoToolProviderMe
     },
     latency: {
       n: latencies.length,
-      p50: latencies.length > 0 ? percentile(latencies, 0.5) : null,
-      p95: latencies.length > 0 ? percentile(latencies, 0.95) : null,
+      p50: latencies.length > 0 ? percentile(latencies, 50) : null,
+      p95: latencies.length > 0 ? percentile(latencies, 95) : null,
       mean: latencies.length > 0 ? latencies.reduce((a, b) => a + b, 0) / latencies.length : null,
       max: latencies.length > 0 ? Math.max(...latencies) : null,
     },

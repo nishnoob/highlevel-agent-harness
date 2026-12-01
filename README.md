@@ -11,23 +11,24 @@ Latest production-path runs (one pass per case). Models: `openai/gpt-4.1-mini`, 
 | Suite | OpenAI | Anthropic | Google | Run |
 | --- | --- | --- | --- | --- |
 | Retrieval (28) | 24/28 (85.7%) | 26/28 (92.9%) | 27/28 (96.4%) | [Open retrieval report](https://nishnoob.github.io/highlevel-agent-harness/latest/retrieval/report.html) |
-| No-tool (10) | 10/10 (p50 1.9s) | 10/10 (p50 2.4s) | 9/10 (p50 1.7s) | [Open no-tool report](https://nishnoob.github.io/highlevel-agent-harness/latest/no-tool/report.html) |
+| No-tool (10) | 10/10 (p50 2.4s) | 10/10 (p50 3.1s) | 9/10 (p50 1.9s) | [Open no-tool report](https://nishnoob.github.io/highlevel-agent-harness/latest/no-tool/report.html) |
 | Handover (27) | 17/27 | 22/27 | 21/25, 2 infra | [Open handover report](https://nishnoob.github.io/highlevel-agent-harness/latest/handover/report.html) |
 | Booking (22) | 21/22 | 21/22 | 16/22 | [Open booking report](https://nishnoob.github.io/highlevel-agent-harness/latest/booking/report.html) |
 
-### Harness latency (no-tool floor)
+### Harness latency (all suites)
 
-Webhook → reply stored, zero tools. Targets: p50 ≤ 3s, p95 ≤ 6s. Source run `20261202-000148-228d347` (10 cases × 3 providers).
+Webhook → reply stored (booking: per step). Assignment SLO p50 ≤ 3s / p95 ≤ 6s is the **no-tool floor**; tool and multi-step suites run slower. Cross-suite HTML: [Open latency report](https://nishnoob.github.io/highlevel-agent-harness/latest/latency/report.html).
 
-| Provider | Model | p50 | p95 | Mean | Slowest | vs SLO (3s / 6s) | Report |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| OpenAI | openai/gpt-4.1-mini | 1.92s | 1.92s | 2.56s | 3.24s | pass | [latency](https://nishnoob.github.io/highlevel-agent-harness/latest/latency/report.html) |
-| Anthropic | anthropic/claude-haiku-4.5 | 2.44s | 2.44s | 3.48s | 5.69s | pass | — |
-| Google | google/gemini-2.5-flash-lite | 1.72s | 1.72s | 2.38s | 4.35s | pass | — |
+| Suite | OpenAI p50 / p95 | Anthropic p50 / p95 | Google p50 / p95 |
+| --- | --- | --- | --- |
+| No-tool (floor) | 2.42s / 3.23s | 3.12s / 5.69s | 1.94s / 4.35s |
+| Retrieval | 4.02s / 5.19s | 4.92s / 7.00s | 3.32s / 3.95s |
+| Handover | 4.26s / 5.42s | 5.53s / 7.14s | 3.95s / 5.10s |
+| Booking (per step) | 6.60s / 11.96s | 5.50s / 16.82s | 3.76s / 7.64s |
 
-Report links point at `latest/` on GitHub Pages. To publish a new run, run `npm run eval:promote -- <retrieval|no-tool|handover|booking|latency> <run-id>`, update the tables, and commit `evals/results/latest/`. After `eval:no-tool`, promote matching `latency` with the same run dir name (or `npm run eval:latency:report -- <no-tool-run-id>` then promote).
+Report links point at `latest/` on GitHub Pages. To publish a new run, run `npm run eval:promote -- <retrieval|no-tool|handover|booking|latency> <run-id>`, update the tables, and commit `evals/results/latest/`. Rebuild the cross-suite latency report with `npm run eval:latency:report -- --retrieval <id> --no-tool <id> --handover <id> --booking <id>` (or `--latest`), then `eval:promote -- latency <latency-run-id>`.
 
-Retrieval, handover, and booking used judge `deepseek/deepseek-v4-flash`; no-tool judge off. Booking invariants (merged run): **4** `premature_booking`, **1** `wrong_time` (Google `happy-direct-slot-confirm`), **0** duplicate / leak. No-tool is the harness floor (all providers under the 3s p50 target; Google fastest at 1.7s). Booking Google p50 ~3.8s after infra re-run; OpenAI and Anthropic stay above 5s.
+Retrieval, handover, and booking used judge `deepseek/deepseek-v4-flash`; no-tool judge off. Booking invariants (merged run): **4** `premature_booking`, **1** `wrong_time` (Google `happy-direct-slot-confirm`), **0** duplicate / leak. No-tool is the harness floor (Google p50 under 3s; OpenAI/Anthropic p50 sit near the 3s line). Booking Google step p50 ~3.8s; OpenAI and Anthropic stay above 5s.
 
 ### Failure analysis
 
