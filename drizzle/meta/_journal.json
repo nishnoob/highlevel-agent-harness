@@ -99,6 +99,13 @@
       "when": 1796043000000,
       "tag": "0013_scope_and_handover_escalation",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796044000000,
+      "tag": "0014_booking_check_availability_first",
+      "breakpoints": true
     }
   ]
 }

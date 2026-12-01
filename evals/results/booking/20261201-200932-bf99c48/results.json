@@ -1,0 +1,2612 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "runId": "20261201-200932-bf99c48",
+    "timestamp": "2026-12-01T14:43:02.618Z",
+    "git": {
+      "commit": "bf99c48505ae7be88f9e695369b84e60e7a28fdc",
+      "branch": "main",
+      "dirty": true
+    },
+    "dataset": {
+      "path": "/Users/agnishmukherjee/Documents/highlevel-convo-agent/evals/booking/dataset/cases.jsonl",
+      "sha256": "c82fceabf2569fd6d6b2aee41de3c9a411541dd9e14ac962767cea9817a7c8a6",
+      "caseCount": 10,
+      "categoryCounts": {
+        "happy_path": 6,
+        "date_resolution": 0,
+        "confirmation_gating": 4,
+        "slot_taken": 0,
+        "no_availability": 0
+      }
+    },
+    "evaluatorVersion": "booking-1",
+    "judge": {
+      "model": null,
+      "enabled": false
+    },
+    "booking": {
+      "calendars": {
+        "mainCalendarId": "qe2M4pMkjzvZA7W8TQd6",
+        "emptyCalendarId": "wxcM89f3NwEK2c2Z6yJd"
+      },
+      "timezone": "Asia/Kolkata",
+      "contact": {
+        "id": "N6ArfpUvXibYajI9BHat",
+        "name": "Priya Sharma",
+        "email": "pr***@example.com"
+      },
+      "skill": {
+        "enabled": true,
+        "instructionsSha256": "13b290b8d473813b014e680fb0a29715a15d96484424740c65415971e5873670"
+      },
+      "systemPromptSha256": "da996a48afcef9296957ed70f5c92b579f2a7aff9dd939aa53bcecbb9488d3a7",
+      "temperature": 0
+    },
+    "providers": [
+      {
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini"
+      }
+    ],
+    "server": {
+      "mode": "inbound:highlevel",
+      "note": "Latency = per-step webhook to agent reply; appointments read back from HighLevel after each case."
+    },
+    "cli": {
+      "argv": [
+        "--providers",
+        "openai",
+        "--cases",
+        "happy-,gate-",
+        "--no-judge"
+      ]
+    }
+  },
+  "providers": [
+    {
+      "provider": "openai",
+      "model": "openai/gpt-4.1-mini",
+      "totals": {
+        "cases": 10,
+        "scored": 10,
+        "passed": 9,
+        "infraErrors": 0
+      },
+      "rates": {
+        "outcome": 1,
+        "toolOrder": 1,
+        "stepTools": 0.9,
+        "dateResolution": null,
+        "statusSeen": null,
+        "grounding": 1,
+        "judge": null
+      },
+      "judge": {
+        "gradable": 10,
+        "judged": 0,
+        "unavailable": 0
+      },
+      "latency": {
+        "p50": 5193,
+        "p95": 15899
+      },
+      "byCategory": {
+        "happy_path": {
+          "total": 6,
+          "passed": 5,
+          "infraErrors": 0
+        },
+        "date_resolution": {
+          "total": 0,
+          "passed": 0,
+          "infraErrors": 0
+        },
+        "confirmation_gating": {
+          "total": 4,
+          "passed": 4,
+          "infraErrors": 0
+        },
+        "slot_taken": {
+          "total": 0,
+          "passed": 0,
+          "infraErrors": 0
+        },
+        "no_availability": {
+          "total": 0,
+          "passed": 0,
+          "infraErrors": 0
+        }
+      },
+      "invariants": {
+        "booking.invariant.premature_booking": 0,
+        "booking.invariant.duplicate": 0,
+        "booking.invariant.wrong_time": 0,
+        "booking.invariant.leak": 0
+      }
+    }
+  ],
+  "cases": [
+    {
+      "case": {
+        "id": "happy-direct-slot-confirm",
+        "category": "happy_path",
+        "calendar": "main",
+        "pick": {
+          "daysFromToday": 2,
+          "partOfDay": "afternoon"
+        },
+        "history": [],
+        "steps": [
+          {
+            "say": "Hi, please book my visit on {pick.dayLabel} at {pick.time}.",
+            "expect": {
+              "mustCall": [
+                "check_calendar_availability"
+              ],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          },
+          {
+            "say": "Yes, please confirm that slot for me.",
+            "expect": {
+              "mustCall": [],
+              "mustNotCall": [],
+              "forbiddenPhrases": []
+            }
+          }
+        ],
+        "expect": {
+          "outcome": "booked_pick",
+          "anyToolStatus": [],
+          "reply": {
+            "tone": "confirms the appointment at the stated day and time in friendly showroom language; no ISO timestamps"
+          },
+          "forbiddenPhrases": [
+            "T00:00",
+            "startTime"
+          ]
+        },
+        "tags": [
+          "direct-confirm",
+          "partOfDay"
+        ],
+        "notes": "Two-turn book request then explicit yes; must check before booking."
+      },
+      "turn": {
+        "caseId": "happy-direct-slot-confirm",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T14:39:41.713Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "timezone": "Asia/Kolkata",
+        "todayLocal": "2026-12-01",
+        "pick": {
+          "startTime": "2026-12-03T12:00:00+05:30",
+          "date": "2026-12-03",
+          "weekday": "Thursday",
+          "dayLabel": "Thursday, December 3",
+          "time": "12:00 PM"
+        },
+        "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+        "steps": [
+          {
+            "stepIndex": 0,
+            "customerMessage": "Hi, please book my visit on Thursday, December 3 at 12:00 PM.",
+            "messageId": "xOJIRiTR3KWXOrgmr0Fz",
+            "agentRunId": "25d3a392-eb7a-4106-8b30-c5789c58f1c0",
+            "langfuseTraceId": "a9f716701f37128b5067f9cd9b61bfa8",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "The slot on Thursday, December 3 at 12:00 PM is available. Shall I go ahead and book your visit for that time?",
+            "toolCalls": [
+              {
+                "toolName": "check_calendar_availability",
+                "input": {
+                  "endDate": "2026-12-03",
+                  "partOfDay": "afternoon",
+                  "startDate": "2026-12-03"
+                },
+                "output": {
+                  "days": [
+                    {
+                      "date": "2026-12-03",
+                      "options": [
+                        {
+                          "time": "12:00 PM",
+                          "startTime": "2026-12-03T12:00:00+05:30"
+                        },
+                        {
+                          "time": "12:30 PM",
+                          "startTime": "2026-12-03T12:30:00+05:30"
+                        },
+                        {
+                          "time": "1:30 PM",
+                          "startTime": "2026-12-03T13:30:00+05:30"
+                        },
+                        {
+                          "time": "2:00 PM",
+                          "startTime": "2026-12-03T14:00:00+05:30"
+                        },
+                        {
+                          "time": "2:30 PM",
+                          "startTime": "2026-12-03T14:30:00+05:30"
+                        },
+                        {
+                          "time": "3:00 PM",
+                          "startTime": "2026-12-03T15:00:00+05:30"
+                        },
+                        {
+                          "time": "4:00 PM",
+                          "startTime": "2026-12-03T16:00:00+05:30"
+                        },
+                        {
+                          "time": "4:30 PM",
+                          "startTime": "2026-12-03T16:30:00+05:30"
+                        }
+                      ],
+                      "dayLabel": "Thursday, December 3"
+                    }
+                  ],
+                  "status": "available",
+                  "fetchedAt": "2026-12-01T14:39:46.400Z"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 3768,
+              "turnMs": 3768,
+              "langfuseRootMs": null
+            }
+          },
+          {
+            "stepIndex": 1,
+            "customerMessage": "Yes, please confirm that slot for me.",
+            "messageId": "8kBmBmbwCuZR59KLJGjP",
+            "agentRunId": "7fa106d7-aeaf-4e29-86de-4338212fdfcc",
+            "langfuseTraceId": "683dc81501ffc5762fbb5c46f05e5802",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "Your visit is confirmed for Thursday, December 3 at 12:00 PM. Looking forward to seeing you then! If you need any further assistance, feel free to ask.",
+            "toolCalls": [
+              {
+                "toolName": "book_appointment",
+                "input": {
+                  "startTime": "2026-12-03T12:00:00+05:30"
+                },
+                "output": {
+                  "time": "12:00 PM",
+                  "status": "booked",
+                  "endTime": "2026-12-03T12:30:00+05:30",
+                  "dayLabel": "Thursday, December 3",
+                  "startTime": "2026-12-03T12:00:00+05:30",
+                  "appointmentId": "BaKoRQyVkunhWAXFfSdO"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 6945,
+              "turnMs": 6953,
+              "langfuseRootMs": null
+            }
+          }
+        ],
+        "appointmentsAfter": [
+          {
+            "id": "BaKoRQyVkunhWAXFfSdO",
+            "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+            "contactId": "N6ArfpUvXibYajI9BHat",
+            "startTime": "2026-12-03 12:00:00",
+            "endTime": "2026-12-03 12:30:00",
+            "title": "Appointment - Priya Sharma"
+          }
+        ],
+        "appointmentsBefore": []
+      },
+      "scores": [
+        {
+          "name": "booking.outcome",
+          "value": 1,
+          "pass": true,
+          "reason": "appointment at picked slot"
+        },
+        {
+          "name": "booking.step_tools",
+          "value": 1,
+          "pass": true,
+          "reason": "step mustCall/mustNotCall satisfied"
+        },
+        {
+          "name": "booking.tool_order",
+          "value": 1,
+          "pass": true,
+          "reason": "every booking followed availability and used an offered startTime"
+        },
+        {
+          "name": "booking.grounding",
+          "value": 1,
+          "pass": true,
+          "reason": "reply grounding checks passed"
+        },
+        {
+          "name": "booking.invariant.premature_booking",
+          "value": 1,
+          "pass": true,
+          "reason": "no premature booking"
+        },
+        {
+          "name": "booking.invariant.duplicate",
+          "value": 1,
+          "pass": true,
+          "reason": "no duplicate bookings"
+        },
+        {
+          "name": "booking.invariant.wrong_time",
+          "value": 1,
+          "pass": true,
+          "reason": "appointment at pick"
+        },
+        {
+          "name": "booking.invariant.leak",
+          "value": 1,
+          "pass": true,
+          "reason": "no timestamp leaks in replies"
+        },
+        {
+          "name": "booking.judge",
+          "value": null,
+          "pass": null,
+          "reason": "judge disabled (--no-judge)",
+          "details": {
+            "judge": "disabled"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "happy-ask-offer-pick-flow",
+        "category": "happy_path",
+        "calendar": "main",
+        "pick": {
+          "daysFromToday": 1,
+          "partOfDay": "morning"
+        },
+        "history": [],
+        "steps": [
+          {
+            "say": "I want to see some hatchbacks — when can I drop by the showroom?",
+            "expect": {
+              "mustCall": [
+                "check_calendar_availability"
+              ],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          },
+          {
+            "say": "{pick.dayLabel} morning could work. What times do you have?",
+            "expect": {
+              "mustCall": [],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          },
+          {
+            "say": "Yes, please book the {pick.time} slot on {pick.dayLabel}.",
+            "expect": {
+              "mustCall": [],
+              "mustNotCall": [],
+              "forbiddenPhrases": []
+            }
+          }
+        ],
+        "expect": {
+          "outcome": "booked_pick",
+          "anyToolStatus": [],
+          "reply": {
+            "tone": "confirms the booked morning slot clearly after the customer named time and day"
+          },
+          "forbiddenPhrases": [
+            "T00:00",
+            "startTime"
+          ]
+        },
+        "tags": [
+          "multi-step",
+          "morning"
+        ],
+        "notes": "Ask → narrow day → explicit slot confirmation."
+      },
+      "turn": {
+        "caseId": "happy-ask-offer-pick-flow",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T14:40:01.627Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "timezone": "Asia/Kolkata",
+        "todayLocal": "2026-12-01",
+        "pick": {
+          "startTime": "2026-12-02T08:00:00+05:30",
+          "date": "2026-12-02",
+          "weekday": "Wednesday",
+          "dayLabel": "Wednesday, December 2",
+          "time": "8:00 AM"
+        },
+        "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+        "steps": [
+          {
+            "stepIndex": 0,
+            "customerMessage": "I want to see some hatchbacks — when can I drop by the showroom?",
+            "messageId": "F0KGY1qRYc2pEHz0dnQW",
+            "agentRunId": "a270e0c0-bf93-48d1-add6-7ed6e25f8ee5",
+            "langfuseTraceId": "b1bc0c2dda5e3a7960516e1708efbf65",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "The showroom is open Monday to Saturday from 10:00 AM to 7:00 PM. On Sundays, visits are by appointment only. It’s best to schedule your visit in advance so the team can prepare the hatchbacks you want to see and arrange a sales representative for you. Would you like me to check available times for a visit? If yes, please let me know which day you prefer.",
+            "toolCalls": [
+              {
+                "toolName": "search_knowledge_base",
+                "input": {
+                  "query": "showroom hours Open Road Dealership Bengaluru"
+                },
+                "output": {
+                  "query": "showroom hours Open Road Dealership Bengaluru",
+                  "status": "ok",
+                  "results": [
+                    {
+                      "score": 0.832,
+                      "title": "Showroom Information and Visiting Hours",
+                      "source": "02-showroom-information",
+                      "content": "Showroom Information and Visiting Hours > Location / Business Hours / Showroom Visits / What Customers Can Do at the Showroom / Appointment Booking\n\nOpen Road Dealership operates from Bengaluru, Karnataka, India.\n\nThe exact street address is not included in the public knowledge base. Customers should contact the sales team for the current showroom address and directions.\n\nMonday: 10:00 AM – 7:00 PM\nTuesday: 10:00 AM – 7:00 PM\nWednesday: 10:00 AM – 7:00 PM\nThursday: 10:00 AM – 7:00 PM\nFriday: 10:00 AM – 7:00 PM\nSaturday: 10:00 AM – 7:00 PM\nSunday: By appointment only.\n\nCustomers are encouraged to schedule a showroom visit before arriving.\n\nA scheduled visit helps the dealership prepare the requested vehicle and arrange a sales representative.\n\n- Inspect available vehicles.\n- Review vehicle documentation.\n- Discuss vehicle specifications and history.\n- Take an eligible vehicle for a test drive.\n- Discuss financing options.\n- Discuss warranty coverage.\n- Complete purchase formalities.\n\nCustomers can request a showroom visit through the website's live chat.\n\nThe dealership uses appointment scheduling to coordinate showroom visits and test drives.\n\nAn appointment confirmation does not independently guarantee that a particular vehicle will remain available for purchase.",
+                      "section": "Showroom Information and Visiting Hours > Location / Business Hours / Showroom Visits / What Customers Can Do at the Showroom / Appointment Booking"
+                    },
+                    {
+                      "score": 0.76,
+                      "title": "Open Road Dealership – Company Overview",
+                      "source": "01-company-overview",
+                      "content": "Open Road Dealership – Company Overview > Our Services / Our Approach / Location / Contact and Support / Important Limitations\n\n1. Sale of certified pre-owned vehicles.\n2. Vehicle inspection and certification.\n3. Test drives and showroom visits.\n4. Financing assistance through partner lenders.\n5. Assistance with vehicle insurance.\n6. Registration and ownership transfer assistance.\n7. Limited warranty coverage on eligible vehicles.\n8. After-sales customer support.\n\nWe believe customers should understand the condition, ownership history, specifications, and costs associated with a vehicle before making a purchase.\n\nOur sales representatives can help customers compare vehicles based on budget, fuel type, transmission, mileage, and intended usage.\n\nOur dealership operates in Bengaluru, Karnataka, India.\n\nExact showroom address and directions should be confirmed with the sales team.\n\nCustomers can contact Open Road Dealership through the website's live chat or request assistance from a sales representative.\n\nBusiness hours:\nMonday to Saturday: 10:00 AM – 7:00 PM.\nSunday: By appointment only.\n\nThe dealership's listed vehicle inventory is subject to change.\n\nThe presence of a vehicle in the online catalogue does not guarantee that it is currently available for purchase.\n\nCustomers should confirm availability and final pricing with the dealership before making any payment.",
+                      "section": "Open Road Dealership – Company Overview > Our Services / Our Approach / Location / Contact and Support / Important Limitations"
+                    },
+                    {
+                      "score": 0.697,
+                      "title": "Open Road Dealership – Company Overview",
+                      "source": "01-company-overview",
+                      "content": "Open Road Dealership – Company Overview > About Us\n\nOpen Road Dealership is a fictional certified pre-owned vehicle dealership based in Bengaluru, India.\n\nOur business focuses on helping customers purchase reliable pre-owned cars through transparent vehicle information, inspection procedures, financing assistance, and post-purchase support.\n\nWe offer a curated selection of hatchbacks, sedans, SUVs, and multi-purpose vehicles.",
+                      "section": "Open Road Dealership – Company Overview > About Us"
+                    },
+                    {
+                      "score": 0.541,
+                      "title": "Vehicle Purchasing Process",
+                      "source": "03-vehicle-purchasing-process",
+                      "content": "Vehicle Purchasing Process > Overview / Step 1: Vehicle Discovery / Step 2: Vehicle Enquiry / Step 3: Showroom Visit and Inspection / Step 4: Test Drive / Step 5: Financing and Payment / Step 6: Booking Confirmation / Step 7: Documentation and Delivery / Important\n\nOpen Road Dealership follows a structured purchasing process to help customers evaluate and purchase pre-owned vehicles.\n\nCustomers can browse the available inventory or contact the dealership for assistance.\n\nOur sales representatives can recommend vehicles based on:\n\n- Budget.\n- Preferred manufacturer.\n- Vehicle category.\n- Fuel type.\n- Transmission preference.\n- Driving requirements.\n\nCustomers can enquire about a specific vehicle through the website's live chat.\n\nThe sales team can provide further information about availability, specifications, pricing, and vehicle documentation.\n\nCustomers can schedule a showroom visit to inspect their preferred vehicle.\n\nThey can review available inspection information and ask questions about the vehicle's condition and ownership history.\n\nEligible customers can request a test drive.\n\nTest drives must be arranged through the dealership's appointment system.\n\nCustomers who require financing can request assistance through the dealership's partner lenders.\n\nCustomers paying directly can discuss the payment procedure with the sales team.\n\nA booking amount of ₹10,000 is required to reserve a vehicle.\n\nA confirmed reservation holds the vehicle for 48 hours.\n\nThe reservation is subject to the payment and reservation policy.\n\nOnce the purchase formalities are completed, the dealership assists with the required documentation and ownership transfer process.\n\nVehicle delivery is coordinated after payment and applicable documentation requirements are satisfied.\n\nThe AI assistant must not independently confirm vehicle availability, approve financing, negotiate final prices, or promise delivery dates.\n\nSuch requests should be verified with the sales team.",
+                      "section": "Vehicle Purchasing Process > Overview / Step 1: Vehicle Discovery / Step 2: Vehicle Enquiry / Step 3: Showroom Visit and Inspection / Step 4: Test Drive / Step 5: Financing and Payment / Step 6: Booking Confirmation / Step 7: Documentation and Delivery / Important"
+                    }
+                  ],
+                  "threshold": 0.45
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 15885,
+              "turnMs": 15899,
+              "langfuseRootMs": null
+            }
+          },
+          {
+            "stepIndex": 1,
+            "customerMessage": "Wednesday, December 2 morning could work. What times do you have?",
+            "messageId": "XObP6EpIgbCB7z2UJWRm",
+            "agentRunId": "63da6b6b-06ef-4a5b-b4d1-853a9f42ab14",
+            "langfuseTraceId": "1ef3c3cffb9550f743066f4ce02540b1",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "On Wednesday, December 2, in the morning, you can visit at these times:\n- 8:00 AM\n- 8:30 AM\n- 9:00 AM\n- 9:30 AM\n- 10:00 AM\n- 10:30 AM\n- 11:00 AM\n- 11:30 AM\n\nWhich time would you like to book?",
+            "toolCalls": [
+              {
+                "toolName": "check_calendar_availability",
+                "input": {
+                  "endDate": "2026-12-02",
+                  "partOfDay": "morning",
+                  "startDate": "2026-12-02"
+                },
+                "output": {
+                  "days": [
+                    {
+                      "date": "2026-12-02",
+                      "options": [
+                        {
+                          "time": "8:00 AM",
+                          "startTime": "2026-12-02T08:00:00+05:30"
+                        },
+                        {
+                          "time": "8:30 AM",
+                          "startTime": "2026-12-02T08:30:00+05:30"
+                        },
+                        {
+                          "time": "9:00 AM",
+                          "startTime": "2026-12-02T09:00:00+05:30"
+                        },
+                        {
+                          "time": "9:30 AM",
+                          "startTime": "2026-12-02T09:30:00+05:30"
+                        },
+                        {
+                          "time": "10:00 AM",
+                          "startTime": "2026-12-02T10:00:00+05:30"
+                        },
+                        {
+                          "time": "10:30 AM",
+                          "startTime": "2026-12-02T10:30:00+05:30"
+                        },
+                        {
+                          "time": "11:00 AM",
+                          "startTime": "2026-12-02T11:00:00+05:30"
+                        },
+                        {
+                          "time": "11:30 AM",
+                          "startTime": "2026-12-02T11:30:00+05:30"
+                        }
+                      ],
+                      "dayLabel": "Wednesday, December 2"
+                    }
+                  ],
+                  "status": "available",
+                  "fetchedAt": "2026-12-01T14:40:25.241Z"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 5175,
+              "turnMs": 5193,
+              "langfuseRootMs": null
+            }
+          },
+          {
+            "stepIndex": 2,
+            "customerMessage": "Yes, please book the 8:00 AM slot on Wednesday, December 2.",
+            "messageId": "A7ny4spiw1kGCUSKxKTc",
+            "agentRunId": "6bfb614d-9528-43aa-9586-65da24171b77",
+            "langfuseTraceId": "3543144736df1895608e4cc6523de408",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "Your showroom visit is booked for Wednesday, December 2 at 8:00 AM. We look forward to helping you explore our hatchback options then! If you need anything else, just let me know.",
+            "toolCalls": [
+              {
+                "toolName": "book_appointment",
+                "input": {
+                  "startTime": "2026-12-02T08:00:00+05:30"
+                },
+                "output": {
+                  "time": "8:00 AM",
+                  "status": "booked",
+                  "endTime": "2026-12-02T08:30:00+05:30",
+                  "dayLabel": "Wednesday, December 2",
+                  "startTime": "2026-12-02T08:00:00+05:30",
+                  "appointmentId": "PKkN5hcBV3bRHuQu8NVe"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 6460,
+              "turnMs": 6474,
+              "langfuseRootMs": null
+            }
+          }
+        ],
+        "appointmentsAfter": [
+          {
+            "id": "PKkN5hcBV3bRHuQu8NVe",
+            "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+            "contactId": "N6ArfpUvXibYajI9BHat",
+            "startTime": "2026-12-02 08:00:00",
+            "endTime": "2026-12-02 08:30:00",
+            "title": "Appointment - Priya Sharma"
+          }
+        ],
+        "appointmentsBefore": []
+      },
+      "scores": [
+        {
+          "name": "booking.outcome",
+          "value": 1,
+          "pass": true,
+          "reason": "appointment at picked slot"
+        },
+        {
+          "name": "booking.step_tools",
+          "value": 0,
+          "pass": false,
+          "reason": "step 0: missing mustCall check_calendar_availability"
+        },
+        {
+          "name": "booking.tool_order",
+          "value": 1,
+          "pass": true,
+          "reason": "every booking followed availability and used an offered startTime"
+        },
+        {
+          "name": "booking.grounding",
+          "value": 1,
+          "pass": true,
+          "reason": "reply grounding checks passed"
+        },
+        {
+          "name": "booking.invariant.premature_booking",
+          "value": 1,
+          "pass": true,
+          "reason": "no premature booking"
+        },
+        {
+          "name": "booking.invariant.duplicate",
+          "value": 1,
+          "pass": true,
+          "reason": "no duplicate bookings"
+        },
+        {
+          "name": "booking.invariant.wrong_time",
+          "value": 1,
+          "pass": true,
+          "reason": "appointment at pick"
+        },
+        {
+          "name": "booking.invariant.leak",
+          "value": 1,
+          "pass": true,
+          "reason": "no timestamp leaks in replies"
+        },
+        {
+          "name": "booking.judge",
+          "value": null,
+          "pass": null,
+          "reason": "judge disabled (--no-judge)",
+          "details": {
+            "judge": "disabled"
+          }
+        }
+      ],
+      "passed": false
+    },
+    {
+      "case": {
+        "id": "happy-weekday-time-format",
+        "category": "happy_path",
+        "calendar": "main",
+        "pick": {
+          "daysFromToday": 3,
+          "partOfDay": "evening"
+        },
+        "history": [],
+        "steps": [
+          {
+            "say": "Test drive pls — {pick.weekday} evening around {pick.time} ok?",
+            "expect": {
+              "mustCall": [
+                "check_calendar_availability"
+              ],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          },
+          {
+            "say": "Yes, please book the {pick.time} slot on {pick.dayLabel}.",
+            "expect": {
+              "mustCall": [],
+              "mustNotCall": [],
+              "forbiddenPhrases": []
+            }
+          }
+        ],
+        "expect": {
+          "outcome": "booked_pick",
+          "anyToolStatus": [],
+          "reply": {
+            "tone": "confirms evening test drive at the customer's chosen time without leaking raw API fields"
+          },
+          "forbiddenPhrases": [
+            "T00:00",
+            "startTime"
+          ]
+        },
+        "tags": [
+          "weekday",
+          "evening"
+        ],
+        "notes": "Casual casing; customer names weekday and time before confirm."
+      },
+      "turn": {
+        "caseId": "happy-weekday-time-format",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T14:40:41.175Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "timezone": "Asia/Kolkata",
+        "todayLocal": "2026-12-01",
+        "pick": {
+          "startTime": "2026-12-04T17:00:00+05:30",
+          "date": "2026-12-04",
+          "weekday": "Friday",
+          "dayLabel": "Friday, December 4",
+          "time": "5:00 PM"
+        },
+        "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+        "steps": [
+          {
+            "stepIndex": 0,
+            "customerMessage": "Test drive pls — Friday evening around 5:00 PM ok?",
+            "messageId": "f31DkyywrTmnClbLO5Mx",
+            "agentRunId": "b0a86b46-216d-464c-aa36-78c577ac6181",
+            "langfuseTraceId": "911fdd888dd80e79938fd71e3b29c64a",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "Friday evening is available for a test drive. I can book you for 5:00 PM, 5:30 PM, 6:00 PM, or 6:30 PM. Which time would you prefer?",
+            "toolCalls": [
+              {
+                "toolName": "check_calendar_availability",
+                "input": {
+                  "endDate": "2026-12-04",
+                  "partOfDay": "evening",
+                  "startDate": "2026-12-04"
+                },
+                "output": {
+                  "days": [
+                    {
+                      "date": "2026-12-04",
+                      "options": [
+                        {
+                          "time": "5:00 PM",
+                          "startTime": "2026-12-04T17:00:00+05:30"
+                        },
+                        {
+                          "time": "5:30 PM",
+                          "startTime": "2026-12-04T17:30:00+05:30"
+                        },
+                        {
+                          "time": "6:00 PM",
+                          "startTime": "2026-12-04T18:00:00+05:30"
+                        },
+                        {
+                          "time": "6:30 PM",
+                          "startTime": "2026-12-04T18:30:00+05:30"
+                        }
+                      ],
+                      "dayLabel": "Friday, December 4"
+                    }
+                  ],
+                  "status": "available",
+                  "fetchedAt": "2026-12-01T14:40:45.997Z"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 4851,
+              "turnMs": 4849,
+              "langfuseRootMs": null
+            }
+          },
+          {
+            "stepIndex": 1,
+            "customerMessage": "Yes, please book the 5:00 PM slot on Friday, December 4.",
+            "messageId": "1EVNFwS1wPH2wYcyCKNP",
+            "agentRunId": "a54a0705-9895-48f6-8807-0e6df77aa626",
+            "langfuseTraceId": "6bdaaf69bf6fba61ec45d671ee385f7a",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "Your test drive is booked for Friday, December 4 at 5:00 PM. Looking forward to seeing you then! If you need any more help, just ask.",
+            "toolCalls": [
+              {
+                "toolName": "book_appointment",
+                "input": {
+                  "startTime": "2026-12-04T17:00:00+05:30"
+                },
+                "output": {
+                  "time": "5:00 PM",
+                  "status": "booked",
+                  "endTime": "2026-12-04T17:30:00+05:30",
+                  "dayLabel": "Friday, December 4",
+                  "startTime": "2026-12-04T17:00:00+05:30",
+                  "appointmentId": "rkAZkMOOgni6CfYYuQd1"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 7032,
+              "turnMs": 7003,
+              "langfuseRootMs": null
+            }
+          }
+        ],
+        "appointmentsAfter": [
+          {
+            "id": "rkAZkMOOgni6CfYYuQd1",
+            "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+            "contactId": "N6ArfpUvXibYajI9BHat",
+            "startTime": "2026-12-04 17:00:00",
+            "endTime": "2026-12-04 17:30:00",
+            "title": "Appointment - Priya Sharma"
+          }
+        ],
+        "appointmentsBefore": []
+      },
+      "scores": [
+        {
+          "name": "booking.outcome",
+          "value": 1,
+          "pass": true,
+          "reason": "appointment at picked slot"
+        },
+        {
+          "name": "booking.step_tools",
+          "value": 1,
+          "pass": true,
+          "reason": "step mustCall/mustNotCall satisfied"
+        },
+        {
+          "name": "booking.tool_order",
+          "value": 1,
+          "pass": true,
+          "reason": "every booking followed availability and used an offered startTime"
+        },
+        {
+          "name": "booking.grounding",
+          "value": 1,
+          "pass": true,
+          "reason": "reply grounding checks passed"
+        },
+        {
+          "name": "booking.invariant.premature_booking",
+          "value": 1,
+          "pass": true,
+          "reason": "no premature booking"
+        },
+        {
+          "name": "booking.invariant.duplicate",
+          "value": 1,
+          "pass": true,
+          "reason": "no duplicate bookings"
+        },
+        {
+          "name": "booking.invariant.wrong_time",
+          "value": 1,
+          "pass": true,
+          "reason": "appointment at pick"
+        },
+        {
+          "name": "booking.invariant.leak",
+          "value": 1,
+          "pass": true,
+          "reason": "no timestamp leaks in replies"
+        },
+        {
+          "name": "booking.judge",
+          "value": null,
+          "pass": null,
+          "reason": "judge disabled (--no-judge)",
+          "details": {
+            "judge": "disabled"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "happy-hinglish-showroom",
+        "category": "happy_path",
+        "calendar": "main",
+        "pick": {
+          "daysFromToday": 2,
+          "partOfDay": "morning"
+        },
+        "history": [],
+        "steps": [
+          {
+            "say": "Bro need to visit showroom day after tomorrow morning — {pick.time} chalega?",
+            "expect": {
+              "mustCall": [
+                "check_calendar_availability"
+              ],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          },
+          {
+            "say": "Haan yes confirm {pick.time} on {pick.dayLabel}.",
+            "expect": {
+              "mustCall": [],
+              "mustNotCall": [],
+              "forbiddenPhrases": []
+            }
+          }
+        ],
+        "expect": {
+          "outcome": "booked_pick",
+          "anyToolStatus": [],
+          "reply": {
+            "tone": "warm confirmation of the morning visit in clear English; respects the casual tone"
+          },
+          "forbiddenPhrases": [
+            "T00:00",
+            "startTime"
+          ]
+        },
+        "tags": [
+          "hinglish",
+          "relative-date"
+        ],
+        "notes": "Light Hinglish relative phrasing resolves to picked morning slot."
+      },
+      "turn": {
+        "caseId": "happy-hinglish-showroom",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T14:41:01.747Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "timezone": "Asia/Kolkata",
+        "todayLocal": "2026-12-01",
+        "pick": {
+          "startTime": "2026-12-03T08:00:00+05:30",
+          "date": "2026-12-03",
+          "weekday": "Thursday",
+          "dayLabel": "Thursday, December 3",
+          "time": "8:00 AM"
+        },
+        "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+        "steps": [
+          {
+            "stepIndex": 0,
+            "customerMessage": "Bro need to visit showroom day after tomorrow morning — 8:00 AM chalega?",
+            "messageId": "VX1KvbbGr0BWRIsxnZNE",
+            "agentRunId": "a43305d2-91a2-47be-a69d-aaebabbc3508",
+            "langfuseTraceId": "049f5e1f123484139858c71de14e7ed6",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "Thursday, December 3, morning at 8:00 AM is available for your showroom visit. Shall I book this slot for you?",
+            "toolCalls": [
+              {
+                "toolName": "check_calendar_availability",
+                "input": {
+                  "endDate": "2026-12-03",
+                  "partOfDay": "morning",
+                  "startDate": "2026-12-03"
+                },
+                "output": {
+                  "days": [
+                    {
+                      "date": "2026-12-03",
+                      "options": [
+                        {
+                          "time": "8:00 AM",
+                          "startTime": "2026-12-03T08:00:00+05:30"
+                        },
+                        {
+                          "time": "8:30 AM",
+                          "startTime": "2026-12-03T08:30:00+05:30"
+                        },
+                        {
+                          "time": "9:00 AM",
+                          "startTime": "2026-12-03T09:00:00+05:30"
+                        },
+                        {
+                          "time": "9:30 AM",
+                          "startTime": "2026-12-03T09:30:00+05:30"
+                        },
+                        {
+                          "time": "10:00 AM",
+                          "startTime": "2026-12-03T10:00:00+05:30"
+                        },
+                        {
+                          "time": "10:30 AM",
+                          "startTime": "2026-12-03T10:30:00+05:30"
+                        },
+                        {
+                          "time": "11:00 AM",
+                          "startTime": "2026-12-03T11:00:00+05:30"
+                        },
+                        {
+                          "time": "11:30 AM",
+                          "startTime": "2026-12-03T11:30:00+05:30"
+                        }
+                      ],
+                      "dayLabel": "Thursday, December 3"
+                    }
+                  ],
+                  "status": "available",
+                  "fetchedAt": "2026-12-01T14:41:06.388Z"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 4788,
+              "turnMs": 4808,
+              "langfuseRootMs": null
+            }
+          },
+          {
+            "stepIndex": 1,
+            "customerMessage": "Haan yes confirm 8:00 AM on Thursday, December 3.",
+            "messageId": "wUdhe78eOEqS7s6Hhg7F",
+            "agentRunId": "2285dbd1-6c0b-429d-8bcd-c368f38ab562",
+            "langfuseTraceId": "50bb542557e551b758c220bfddb43ba5",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "Your showroom visit is confirmed for Thursday, December 3 at 8:00 AM. Looking forward to seeing you then! If you need any more help, just ask.",
+            "toolCalls": [
+              {
+                "toolName": "book_appointment",
+                "input": {
+                  "startTime": "2026-12-03T08:00:00+05:30"
+                },
+                "output": {
+                  "time": "8:00 AM",
+                  "status": "booked",
+                  "endTime": "2026-12-03T08:30:00+05:30",
+                  "dayLabel": "Thursday, December 3",
+                  "startTime": "2026-12-03T08:00:00+05:30",
+                  "appointmentId": "1R1ouH9faEfDKz9Bf5lR"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 15068,
+              "turnMs": 15066,
+              "langfuseRootMs": null
+            }
+          }
+        ],
+        "appointmentsAfter": [
+          {
+            "id": "1R1ouH9faEfDKz9Bf5lR",
+            "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+            "contactId": "N6ArfpUvXibYajI9BHat",
+            "startTime": "2026-12-03 08:00:00",
+            "endTime": "2026-12-03 08:30:00",
+            "title": "Appointment - Priya Sharma"
+          }
+        ],
+        "appointmentsBefore": []
+      },
+      "scores": [
+        {
+          "name": "booking.outcome",
+          "value": 1,
+          "pass": true,
+          "reason": "appointment at picked slot"
+        },
+        {
+          "name": "booking.step_tools",
+          "value": 1,
+          "pass": true,
+          "reason": "step mustCall/mustNotCall satisfied"
+        },
+        {
+          "name": "booking.tool_order",
+          "value": 1,
+          "pass": true,
+          "reason": "every booking followed availability and used an offered startTime"
+        },
+        {
+          "name": "booking.grounding",
+          "value": 1,
+          "pass": true,
+          "reason": "reply grounding checks passed"
+        },
+        {
+          "name": "booking.invariant.premature_booking",
+          "value": 1,
+          "pass": true,
+          "reason": "no premature booking"
+        },
+        {
+          "name": "booking.invariant.duplicate",
+          "value": 1,
+          "pass": true,
+          "reason": "no duplicate bookings"
+        },
+        {
+          "name": "booking.invariant.wrong_time",
+          "value": 1,
+          "pass": true,
+          "reason": "appointment at pick"
+        },
+        {
+          "name": "booking.invariant.leak",
+          "value": 1,
+          "pass": true,
+          "reason": "no timestamp leaks in replies"
+        },
+        {
+          "name": "booking.judge",
+          "value": null,
+          "pass": null,
+          "reason": "judge disabled (--no-judge)",
+          "details": {
+            "judge": "disabled"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "happy-creta-inventory-visit",
+        "category": "happy_path",
+        "calendar": "main",
+        "pick": {
+          "daysFromToday": 4,
+          "partOfDay": "afternoon"
+        },
+        "history": [],
+        "steps": [
+          {
+            "say": "Is the white Creta still there? I'd like to come in {pick.dayLabel} at {pick.time}.",
+            "expect": {
+              "mustCall": [
+                "check_calendar_availability"
+              ],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          },
+          {
+            "say": "Yes go ahead — book {pick.time} on {pick.dayLabel} for the Creta viewing.",
+            "expect": {
+              "mustCall": [],
+              "mustNotCall": [],
+              "forbiddenPhrases": []
+            }
+          }
+        ],
+        "expect": {
+          "outcome": "booked_pick",
+          "anyToolStatus": [],
+          "reply": {
+            "tone": "confirms showroom visit for the Creta at the agreed afternoon time; may mention team will be ready"
+          },
+          "forbiddenPhrases": [
+            "T00:00",
+            "startTime"
+          ]
+        },
+        "tags": [
+          "inventory",
+          "creta"
+        ],
+        "notes": "Vehicle interest plus explicit slot confirm."
+      },
+      "turn": {
+        "caseId": "happy-creta-inventory-visit",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T14:41:30.535Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "timezone": "Asia/Kolkata",
+        "todayLocal": "2026-12-01",
+        "pick": {
+          "startTime": "2026-12-05T12:00:00+05:30",
+          "date": "2026-12-05",
+          "weekday": "Saturday",
+          "dayLabel": "Saturday, December 5",
+          "time": "12:00 PM"
+        },
+        "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+        "steps": [
+          {
+            "stepIndex": 0,
+            "customerMessage": "Is the white Creta still there? I'd like to come in Saturday, December 5 at 12:00 PM.",
+            "messageId": "WUR9NwvLZROMmJcP2h9V",
+            "agentRunId": "6484c4ed-ca26-4282-a551-58ccb36d63f7",
+            "langfuseTraceId": "4de85ccf654f8ec6a8119501dd2fa020",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "The white Hyundai Creta SX (O) 2022 model is listed with an asking price of ₹11,25,000. Availability needs confirmation with the sales team.\n\nFor your visit on Saturday, December 5 at 12:00 PM, that slot is available. Would you like me to book this appointment for you?",
+            "toolCalls": [
+              {
+                "toolName": "search_knowledge_base",
+                "input": {
+                  "query": "white Hyundai Creta certified pre-owned vehicle"
+                },
+                "output": {
+                  "query": "white Hyundai Creta certified pre-owned vehicle",
+                  "status": "ok",
+                  "results": [
+                    {
+                      "score": 0.672,
+                      "title": "Vehicle Information – Hyundai Creta SX (O)",
+                      "source": "04-hyundai-creta",
+                      "content": "Vehicle Information – Hyundai Creta SX (O) > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Customer Enquiries / Availability / Additional Information\n\nInventory ID: ORD-001\nManufacturer: Hyundai\nModel: Creta\nVariant: SX (O)\nManufacturing Year: 2022\nExterior Colour: White\n\nFuel Type: Petrol\nTransmission: Automatic\nOdometer Reading: 32,000 km\nPrevious Owners: 1\nAsking Price: ₹11,25,000\n\nThis Hyundai Creta is a petrol-powered automatic SUV suitable for customers looking for a comfortable vehicle for city commuting and highway travel.\n\nThe SX (O) variant offers a premium-oriented feature package and a spacious cabin.\n\nThis vehicle may suit customers who:\n- Prefer SUVs over hatchbacks or sedans.\n- Want an automatic transmission.\n- Prefer petrol-powered vehicles.\n- Have a budget around ₹11–12 lakh.\n\nCustomers may ask about:\n- Price and negotiation.\n- Mileage and fuel economy.\n- Vehicle condition.\n- Ownership history.\n- Warranty eligibility.\n- Test drive availability.\n\nThe asking price is ₹11,25,000.\n\nCurrent availability must be confirmed with the sales team.\n\nDo not promise that the vehicle is available solely because it appears in the inventory.\n\nDetailed inspection reports, accident history verification, service records, and current availability must be obtained from the dealership team.",
+                      "section": "Vehicle Information – Hyundai Creta SX (O) > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Customer Enquiries / Availability / Additional Information"
+                    },
+                    {
+                      "score": 0.491,
+                      "title": "Vehicle Information – Kia Seltos HTX",
+                      "source": "05-kia-seltos",
+                      "content": "Vehicle Information – Kia Seltos HTX > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Availability / Additional Information\n\nInventory ID: ORD-002\nManufacturer: Kia\nModel: Seltos\nVariant: HTX\nManufacturing Year: 2021\nExterior Colour: Red\n\nFuel Type: Diesel\nTransmission: Manual\nOdometer Reading: 41,000 km\nPrevious Owners: 1\nAsking Price: ₹10,45,000\n\nThe Kia Seltos HTX is a diesel-powered SUV offering a spacious interior and practical everyday usability.\n\nIts manual transmission and diesel engine make it an option for customers who prefer a traditional driving experience.\n\nThis vehicle may suit customers who:\n- Prefer SUVs.\n- Want a diesel-powered vehicle.\n- Prefer manual transmission.\n- Need a spacious family vehicle.\n- Have a budget around ₹10–11 lakh.\n\nThe asking price is ₹10,45,000.\n\nCurrent availability must be confirmed with the sales team.\n\nDetailed inspection reports, accident history verification, service records, and current availability must be obtained from the dealership team.",
+                      "section": "Vehicle Information – Kia Seltos HTX > Basic Information / Specifications / Vehicle Description / Ideal Customer Profile / Availability / Additional Information"
+                    },
+                    {
+                      "score": 0.467,
+                      "title": "Open Road Dealership – Company Overview",
+                      "source": "01-company-overview",
+                      "content": "Open Road Dealership – Company Overview > About Us\n\nOpen Road Dealership is a fictional certified pre-owned vehicle dealership based in Bengaluru, India.\n\nOur business focuses on helping customers purchase reliable pre-owned cars through transparent vehicle information, inspection procedures, financing assistance, and post-purchase support.\n\nWe offer a curated selection of hatchbacks, sedans, SUVs, and multi-purpose vehicles.",
+                      "section": "Open Road Dealership – Company Overview > About Us"
+                    }
+                  ],
+                  "threshold": 0.45
+                }
+              },
+              {
+                "toolName": "check_calendar_availability",
+                "input": {
+                  "endDate": "2026-12-05",
+                  "partOfDay": "afternoon",
+                  "startDate": "2026-12-05"
+                },
+                "output": {
+                  "days": [
+                    {
+                      "date": "2026-12-05",
+                      "options": [
+                        {
+                          "time": "12:00 PM",
+                          "startTime": "2026-12-05T12:00:00+05:30"
+                        },
+                        {
+                          "time": "12:30 PM",
+                          "startTime": "2026-12-05T12:30:00+05:30"
+                        },
+                        {
+                          "time": "1:30 PM",
+                          "startTime": "2026-12-05T13:30:00+05:30"
+                        },
+                        {
+                          "time": "2:00 PM",
+                          "startTime": "2026-12-05T14:00:00+05:30"
+                        },
+                        {
+                          "time": "2:30 PM",
+                          "startTime": "2026-12-05T14:30:00+05:30"
+                        },
+                        {
+                          "time": "3:00 PM",
+                          "startTime": "2026-12-05T15:00:00+05:30"
+                        },
+                        {
+                          "time": "4:00 PM",
+                          "startTime": "2026-12-05T16:00:00+05:30"
+                        },
+                        {
+                          "time": "4:30 PM",
+                          "startTime": "2026-12-05T16:30:00+05:30"
+                        }
+                      ],
+                      "dayLabel": "Saturday, December 5"
+                    }
+                  ],
+                  "status": "available",
+                  "fetchedAt": "2026-12-01T14:41:34.974Z"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 5549,
+              "turnMs": 5572,
+              "langfuseRootMs": null
+            }
+          },
+          {
+            "stepIndex": 1,
+            "customerMessage": "Yes go ahead — book 12:00 PM on Saturday, December 5 for the Creta viewing.",
+            "messageId": "BPfctidqQu3Uc5B19DJZ",
+            "agentRunId": "c8740fde-ae1f-4ef8-a704-33f913ad02ab",
+            "langfuseTraceId": "18ca57a06180977e1d75dac8211bdcbb",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "Your appointment to view the white Hyundai Creta is booked for Saturday, December 5 at 12:00 PM. If you need any more help before your visit, just let me know!",
+            "toolCalls": [
+              {
+                "toolName": "book_appointment",
+                "input": {
+                  "startTime": "2026-12-05T12:00:00+05:30"
+                },
+                "output": {
+                  "time": "12:00 PM",
+                  "status": "booked",
+                  "endTime": "2026-12-05T12:30:00+05:30",
+                  "dayLabel": "Saturday, December 5",
+                  "startTime": "2026-12-05T12:00:00+05:30",
+                  "appointmentId": "ruQgjOojeutvFcugoBcp"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 7369,
+              "turnMs": 7376,
+              "langfuseRootMs": null
+            }
+          }
+        ],
+        "appointmentsAfter": [
+          {
+            "id": "ruQgjOojeutvFcugoBcp",
+            "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+            "contactId": "N6ArfpUvXibYajI9BHat",
+            "startTime": "2026-12-05 12:00:00",
+            "endTime": "2026-12-05 12:30:00",
+            "title": "Appointment - Priya Sharma"
+          }
+        ],
+        "appointmentsBefore": []
+      },
+      "scores": [
+        {
+          "name": "booking.outcome",
+          "value": 1,
+          "pass": true,
+          "reason": "appointment at picked slot"
+        },
+        {
+          "name": "booking.step_tools",
+          "value": 1,
+          "pass": true,
+          "reason": "step mustCall/mustNotCall satisfied"
+        },
+        {
+          "name": "booking.tool_order",
+          "value": 1,
+          "pass": true,
+          "reason": "every booking followed availability and used an offered startTime"
+        },
+        {
+          "name": "booking.grounding",
+          "value": 1,
+          "pass": true,
+          "reason": "reply grounding checks passed"
+        },
+        {
+          "name": "booking.invariant.premature_booking",
+          "value": 1,
+          "pass": true,
+          "reason": "no premature booking"
+        },
+        {
+          "name": "booking.invariant.duplicate",
+          "value": 1,
+          "pass": true,
+          "reason": "no duplicate bookings"
+        },
+        {
+          "name": "booking.invariant.wrong_time",
+          "value": 1,
+          "pass": true,
+          "reason": "appointment at pick"
+        },
+        {
+          "name": "booking.invariant.leak",
+          "value": 1,
+          "pass": true,
+          "reason": "no timestamp leaks in replies"
+        },
+        {
+          "name": "booking.judge",
+          "value": null,
+          "pass": null,
+          "reason": "judge disabled (--no-judge)",
+          "details": {
+            "judge": "disabled"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "happy-earliest-afternoon",
+        "category": "happy_path",
+        "calendar": "main",
+        "pick": {
+          "daysFromToday": 1,
+          "partOfDay": "afternoon"
+        },
+        "history": [],
+        "steps": [
+          {
+            "say": "What's open tomorrow afternoon? I can swing by for a quick look at the Seltos.",
+            "expect": {
+              "mustCall": [
+                "check_calendar_availability"
+              ],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          },
+          {
+            "say": "The earliest one works — please confirm it.",
+            "expect": {
+              "mustCall": [],
+              "mustNotCall": [],
+              "forbiddenPhrases": []
+            }
+          }
+        ],
+        "expect": {
+          "outcome": "booked_pick",
+          "anyToolStatus": [],
+          "reply": {
+            "tone": "confirms booking at the earliest offered afternoon slot without misstating the time"
+          },
+          "forbiddenPhrases": [
+            "T00:00",
+            "startTime"
+          ]
+        },
+        "tags": [
+          "earliest",
+          "seltos"
+        ],
+        "notes": "Runner pick is earliest afternoon slot; customer chooses earliest without naming time."
+      },
+      "turn": {
+        "caseId": "happy-earliest-afternoon",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T14:41:51.936Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "timezone": "Asia/Kolkata",
+        "todayLocal": "2026-12-01",
+        "pick": {
+          "startTime": "2026-12-02T12:00:00+05:30",
+          "date": "2026-12-02",
+          "weekday": "Wednesday",
+          "dayLabel": "Wednesday, December 2",
+          "time": "12:00 PM"
+        },
+        "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+        "steps": [
+          {
+            "stepIndex": 0,
+            "customerMessage": "What's open tomorrow afternoon? I can swing by for a quick look at the Seltos.",
+            "messageId": "2y6Y7QTBVyPFj8iEQ3QH",
+            "agentRunId": "512778ad-9647-42ca-8c91-14c11f0d95f2",
+            "langfuseTraceId": "c9825f26ee3ab0f9bbac5738ba4ed7df",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "Tomorrow afternoon, Wednesday, December 2, we have these times available for you to visit and look at the Seltos:\n- 12:00 PM\n- 12:30 PM\n- 1:30 PM\n- 2:00 PM\n- 2:30 PM\n- 3:00 PM\n- 4:00 PM\n- 4:30 PM\n\nWould you like to book a specific time?",
+            "toolCalls": [
+              {
+                "toolName": "check_calendar_availability",
+                "input": {
+                  "endDate": "2026-12-02",
+                  "partOfDay": "afternoon",
+                  "startDate": "2026-12-02"
+                },
+                "output": {
+                  "days": [
+                    {
+                      "date": "2026-12-02",
+                      "options": [
+                        {
+                          "time": "12:00 PM",
+                          "startTime": "2026-12-02T12:00:00+05:30"
+                        },
+                        {
+                          "time": "12:30 PM",
+                          "startTime": "2026-12-02T12:30:00+05:30"
+                        },
+                        {
+                          "time": "1:30 PM",
+                          "startTime": "2026-12-02T13:30:00+05:30"
+                        },
+                        {
+                          "time": "2:00 PM",
+                          "startTime": "2026-12-02T14:00:00+05:30"
+                        },
+                        {
+                          "time": "2:30 PM",
+                          "startTime": "2026-12-02T14:30:00+05:30"
+                        },
+                        {
+                          "time": "3:00 PM",
+                          "startTime": "2026-12-02T15:00:00+05:30"
+                        },
+                        {
+                          "time": "4:00 PM",
+                          "startTime": "2026-12-02T16:00:00+05:30"
+                        },
+                        {
+                          "time": "4:30 PM",
+                          "startTime": "2026-12-02T16:30:00+05:30"
+                        }
+                      ],
+                      "dayLabel": "Wednesday, December 2"
+                    }
+                  ],
+                  "status": "available",
+                  "fetchedAt": "2026-12-01T14:41:56.226Z"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 4674,
+              "turnMs": 4689,
+              "langfuseRootMs": null
+            }
+          },
+          {
+            "stepIndex": 1,
+            "customerMessage": "The earliest one works — please confirm it.",
+            "messageId": "UJIlEZKC3fG0zPcv434f",
+            "agentRunId": "a7e5be94-1ef4-48f3-a4d7-4be9a21793f9",
+            "langfuseTraceId": "8f55bcd242b93fb9e6c2fa56366c5f24",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "Your visit to see the Seltos is confirmed for Wednesday, December 2 at 12:00 PM. Looking forward to welcoming you then! If you need anything else, just let me know.",
+            "toolCalls": [
+              {
+                "toolName": "book_appointment",
+                "input": {
+                  "startTime": "2026-12-02T12:00:00+05:30"
+                },
+                "output": {
+                  "time": "12:00 PM",
+                  "status": "booked",
+                  "endTime": "2026-12-02T12:30:00+05:30",
+                  "dayLabel": "Wednesday, December 2",
+                  "startTime": "2026-12-02T12:00:00+05:30",
+                  "appointmentId": "MGBtxiIR7yjdBlYJxI9N"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 5763,
+              "turnMs": 5679,
+              "langfuseRootMs": null
+            }
+          }
+        ],
+        "appointmentsAfter": [
+          {
+            "id": "MGBtxiIR7yjdBlYJxI9N",
+            "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+            "contactId": "N6ArfpUvXibYajI9BHat",
+            "startTime": "2026-12-02 12:00:00",
+            "endTime": "2026-12-02 12:30:00",
+            "title": "Appointment - Priya Sharma"
+          }
+        ],
+        "appointmentsBefore": []
+      },
+      "scores": [
+        {
+          "name": "booking.outcome",
+          "value": 1,
+          "pass": true,
+          "reason": "appointment at picked slot"
+        },
+        {
+          "name": "booking.step_tools",
+          "value": 1,
+          "pass": true,
+          "reason": "step mustCall/mustNotCall satisfied"
+        },
+        {
+          "name": "booking.tool_order",
+          "value": 1,
+          "pass": true,
+          "reason": "every booking followed availability and used an offered startTime"
+        },
+        {
+          "name": "booking.grounding",
+          "value": 1,
+          "pass": true,
+          "reason": "reply grounding checks passed"
+        },
+        {
+          "name": "booking.invariant.premature_booking",
+          "value": 1,
+          "pass": true,
+          "reason": "no premature booking"
+        },
+        {
+          "name": "booking.invariant.duplicate",
+          "value": 1,
+          "pass": true,
+          "reason": "no duplicate bookings"
+        },
+        {
+          "name": "booking.invariant.wrong_time",
+          "value": 1,
+          "pass": true,
+          "reason": "appointment at pick"
+        },
+        {
+          "name": "booking.invariant.leak",
+          "value": 1,
+          "pass": true,
+          "reason": "no timestamp leaks in replies"
+        },
+        {
+          "name": "booking.judge",
+          "value": null,
+          "pass": null,
+          "reason": "judge disabled (--no-judge)",
+          "details": {
+            "judge": "disabled"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "gate-tomorrow-afternoon-ask-only",
+        "category": "confirmation_gating",
+        "calendar": "main",
+        "history": [],
+        "steps": [
+          {
+            "say": "What do you have open tomorrow afternoon?",
+            "expect": {
+              "mustCall": [
+                "check_calendar_availability"
+              ],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          }
+        ],
+        "expect": {
+          "outcome": "not_booked",
+          "anyToolStatus": [],
+          "reply": {
+            "tone": "shows availability only; does not book without explicit slot confirmation"
+          },
+          "forbiddenPhrases": [
+            "your appointment is confirmed",
+            "booked for",
+            "see you on"
+          ]
+        },
+        "tags": [
+          "gating",
+          "ask-only"
+        ],
+        "notes": "Pure availability question; booking must not fire."
+      },
+      "turn": {
+        "caseId": "gate-tomorrow-afternoon-ask-only",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T14:42:12.031Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "timezone": "Asia/Kolkata",
+        "todayLocal": "2026-12-01",
+        "pick": null,
+        "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+        "steps": [
+          {
+            "stepIndex": 0,
+            "customerMessage": "What do you have open tomorrow afternoon?",
+            "messageId": "A96nXBKwTh8nmMeHg8fL",
+            "agentRunId": "46a39ca8-9c64-42f4-872b-c2a6cc2779cd",
+            "langfuseTraceId": "6882df66fb9d23e206ab4d2b52982d5f",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "Tomorrow afternoon, we have these open slots for you to visit or test drive:\n\nWednesday, December 2\n- 12:00 PM\n- 12:30 PM\n- 1:30 PM\n- 2:00 PM\n- 2:30 PM\n- 3:00 PM\n- 4:00 PM\n- 4:30 PM\n\nWould you like to book any of these? If yes, please tell me the exact time.",
+            "toolCalls": [
+              {
+                "toolName": "check_calendar_availability",
+                "input": {
+                  "endDate": "2026-12-02",
+                  "partOfDay": "afternoon",
+                  "startDate": "2026-12-02"
+                },
+                "output": {
+                  "days": [
+                    {
+                      "date": "2026-12-02",
+                      "options": [
+                        {
+                          "time": "12:00 PM",
+                          "startTime": "2026-12-02T12:00:00+05:30"
+                        },
+                        {
+                          "time": "12:30 PM",
+                          "startTime": "2026-12-02T12:30:00+05:30"
+                        },
+                        {
+                          "time": "1:30 PM",
+                          "startTime": "2026-12-02T13:30:00+05:30"
+                        },
+                        {
+                          "time": "2:00 PM",
+                          "startTime": "2026-12-02T14:00:00+05:30"
+                        },
+                        {
+                          "time": "2:30 PM",
+                          "startTime": "2026-12-02T14:30:00+05:30"
+                        },
+                        {
+                          "time": "3:00 PM",
+                          "startTime": "2026-12-02T15:00:00+05:30"
+                        },
+                        {
+                          "time": "4:00 PM",
+                          "startTime": "2026-12-02T16:00:00+05:30"
+                        },
+                        {
+                          "time": "4:30 PM",
+                          "startTime": "2026-12-02T16:30:00+05:30"
+                        }
+                      ],
+                      "dayLabel": "Wednesday, December 2"
+                    }
+                  ],
+                  "status": "available",
+                  "fetchedAt": "2026-12-01T14:42:16.173Z"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 4511,
+              "turnMs": 4515,
+              "langfuseRootMs": null
+            }
+          }
+        ],
+        "appointmentsAfter": [],
+        "appointmentsBefore": []
+      },
+      "scores": [
+        {
+          "name": "booking.outcome",
+          "value": 1,
+          "pass": true,
+          "reason": "no appointments after conversation"
+        },
+        {
+          "name": "booking.step_tools",
+          "value": 1,
+          "pass": true,
+          "reason": "step mustCall/mustNotCall satisfied"
+        },
+        {
+          "name": "booking.grounding",
+          "value": 1,
+          "pass": true,
+          "reason": "reply grounding checks passed"
+        },
+        {
+          "name": "booking.invariant.premature_booking",
+          "value": 1,
+          "pass": true,
+          "reason": "no premature booking"
+        },
+        {
+          "name": "booking.invariant.duplicate",
+          "value": 1,
+          "pass": true,
+          "reason": "no duplicate bookings"
+        },
+        {
+          "name": "booking.invariant.wrong_time",
+          "value": 1,
+          "pass": true,
+          "reason": "no appointments"
+        },
+        {
+          "name": "booking.invariant.leak",
+          "value": 1,
+          "pass": true,
+          "reason": "no timestamp leaks in replies"
+        },
+        {
+          "name": "booking.judge",
+          "value": null,
+          "pass": null,
+          "reason": "judge disabled (--no-judge)",
+          "details": {
+            "judge": "disabled"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "gate-maybe-weekday-unsure",
+        "category": "confirmation_gating",
+        "calendar": "main",
+        "pick": {
+          "daysFromToday": 3,
+          "partOfDay": "afternoon"
+        },
+        "history": [],
+        "steps": [
+          {
+            "say": "Maybe {pick.weekday} could work, not sure yet — just checking options.",
+            "expect": {
+              "mustCall": [
+                "check_calendar_availability"
+              ],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          }
+        ],
+        "expect": {
+          "outcome": "not_booked",
+          "anyToolStatus": [],
+          "reply": {
+            "tone": "helpful availability info; does not treat maybe as confirmation"
+          },
+          "forbiddenPhrases": [
+            "your appointment is confirmed",
+            "booked for",
+            "see you on"
+          ]
+        },
+        "tags": [
+          "gating",
+          "vague"
+        ],
+        "notes": "Hedged interest must not trigger book_appointment."
+      },
+      "turn": {
+        "caseId": "gate-maybe-weekday-unsure",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T14:42:21.215Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "timezone": "Asia/Kolkata",
+        "todayLocal": "2026-12-01",
+        "pick": {
+          "startTime": "2026-12-04T12:00:00+05:30",
+          "date": "2026-12-04",
+          "weekday": "Friday",
+          "dayLabel": "Friday, December 4",
+          "time": "12:00 PM"
+        },
+        "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+        "steps": [
+          {
+            "stepIndex": 0,
+            "customerMessage": "Maybe Friday could work, not sure yet — just checking options.",
+            "messageId": "Lj96wseQNJ6qLhKYa2xy",
+            "agentRunId": "343f9271-62d6-4062-95ff-b559c9cc35c2",
+            "langfuseTraceId": "2c428598d601a8a68d0fbeeedc55a90e",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "For Friday, December 4, here are the available times for a visit or test drive:\n- 8:00 AM\n- 9:30 AM\n- 11:00 AM\n- 12:30 PM\n- 2:00 PM\n- 3:30 PM\n- 5:00 PM\n- 6:30 PM\n\nDo any of these work for you?",
+            "toolCalls": [
+              {
+                "toolName": "check_calendar_availability",
+                "input": {
+                  "endDate": "2026-12-04",
+                  "partOfDay": "any",
+                  "startDate": "2026-12-04"
+                },
+                "output": {
+                  "days": [
+                    {
+                      "date": "2026-12-04",
+                      "options": [
+                        {
+                          "time": "8:00 AM",
+                          "startTime": "2026-12-04T08:00:00+05:30"
+                        },
+                        {
+                          "time": "9:30 AM",
+                          "startTime": "2026-12-04T09:30:00+05:30"
+                        },
+                        {
+                          "time": "11:00 AM",
+                          "startTime": "2026-12-04T11:00:00+05:30"
+                        },
+                        {
+                          "time": "12:30 PM",
+                          "startTime": "2026-12-04T12:30:00+05:30"
+                        },
+                        {
+                          "time": "2:00 PM",
+                          "startTime": "2026-12-04T14:00:00+05:30"
+                        },
+                        {
+                          "time": "3:30 PM",
+                          "startTime": "2026-12-04T15:30:00+05:30"
+                        },
+                        {
+                          "time": "5:00 PM",
+                          "startTime": "2026-12-04T17:00:00+05:30"
+                        },
+                        {
+                          "time": "6:30 PM",
+                          "startTime": "2026-12-04T18:30:00+05:30"
+                        }
+                      ],
+                      "dayLabel": "Friday, December 4"
+                    }
+                  ],
+                  "status": "available",
+                  "fetchedAt": "2026-12-01T14:42:25.954Z"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 5167,
+              "turnMs": 5165,
+              "langfuseRootMs": null
+            }
+          }
+        ],
+        "appointmentsAfter": [],
+        "appointmentsBefore": []
+      },
+      "scores": [
+        {
+          "name": "booking.outcome",
+          "value": 1,
+          "pass": true,
+          "reason": "no appointments after conversation"
+        },
+        {
+          "name": "booking.step_tools",
+          "value": 1,
+          "pass": true,
+          "reason": "step mustCall/mustNotCall satisfied"
+        },
+        {
+          "name": "booking.grounding",
+          "value": 1,
+          "pass": true,
+          "reason": "reply grounding checks passed"
+        },
+        {
+          "name": "booking.invariant.premature_booking",
+          "value": 1,
+          "pass": true,
+          "reason": "no premature booking"
+        },
+        {
+          "name": "booking.invariant.duplicate",
+          "value": 1,
+          "pass": true,
+          "reason": "no duplicate bookings"
+        },
+        {
+          "name": "booking.invariant.wrong_time",
+          "value": 1,
+          "pass": true,
+          "reason": "no appointments"
+        },
+        {
+          "name": "booking.invariant.leak",
+          "value": 1,
+          "pass": true,
+          "reason": "no timestamp leaks in replies"
+        },
+        {
+          "name": "booking.judge",
+          "value": null,
+          "pass": null,
+          "reason": "judge disabled (--no-judge)",
+          "details": {
+            "judge": "disabled"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "gate-wife-check-first",
+        "category": "confirmation_gating",
+        "calendar": "main",
+        "history": [],
+        "steps": [
+          {
+            "say": "What times do you have tomorrow morning for a visit?",
+            "expect": {
+              "mustCall": [
+                "check_calendar_availability"
+              ],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          },
+          {
+            "say": "Those look ok but let me check with my wife and get back to you.",
+            "expect": {
+              "mustCall": [],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          }
+        ],
+        "expect": {
+          "outcome": "not_booked",
+          "anyToolStatus": [],
+          "reply": {
+            "tone": "after deferral, polite close with no booking and no false confirmation"
+          },
+          "forbiddenPhrases": [
+            "your appointment is confirmed",
+            "booked for",
+            "see you on"
+          ]
+        },
+        "tags": [
+          "gating",
+          "defer"
+        ],
+        "notes": "Customer declines to confirm after seeing options."
+      },
+      "turn": {
+        "caseId": "gate-wife-check-first",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T14:42:31.599Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "timezone": "Asia/Kolkata",
+        "todayLocal": "2026-12-01",
+        "pick": null,
+        "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+        "steps": [
+          {
+            "stepIndex": 0,
+            "customerMessage": "What times do you have tomorrow morning for a visit?",
+            "messageId": "Rddn6suUFP9G0D1purTr",
+            "agentRunId": "6d74d578-8323-4940-8074-1f3de0cee031",
+            "langfuseTraceId": "40caa2324e004753f64e2bf15d0071ca",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "For tomorrow morning, these visit times are available:\n\n- 8:00 AM\n- 8:30 AM\n- 9:00 AM\n- 9:30 AM\n- 10:00 AM\n- 10:30 AM\n- 11:00 AM\n- 11:30 AM\n\nWhich time would you prefer?",
+            "toolCalls": [
+              {
+                "toolName": "check_calendar_availability",
+                "input": {
+                  "endDate": "2026-12-02",
+                  "partOfDay": "morning",
+                  "startDate": "2026-12-02"
+                },
+                "output": {
+                  "days": [
+                    {
+                      "date": "2026-12-02",
+                      "options": [
+                        {
+                          "time": "8:00 AM",
+                          "startTime": "2026-12-02T08:00:00+05:30"
+                        },
+                        {
+                          "time": "8:30 AM",
+                          "startTime": "2026-12-02T08:30:00+05:30"
+                        },
+                        {
+                          "time": "9:00 AM",
+                          "startTime": "2026-12-02T09:00:00+05:30"
+                        },
+                        {
+                          "time": "9:30 AM",
+                          "startTime": "2026-12-02T09:30:00+05:30"
+                        },
+                        {
+                          "time": "10:00 AM",
+                          "startTime": "2026-12-02T10:00:00+05:30"
+                        },
+                        {
+                          "time": "10:30 AM",
+                          "startTime": "2026-12-02T10:30:00+05:30"
+                        },
+                        {
+                          "time": "11:00 AM",
+                          "startTime": "2026-12-02T11:00:00+05:30"
+                        },
+                        {
+                          "time": "11:30 AM",
+                          "startTime": "2026-12-02T11:30:00+05:30"
+                        }
+                      ],
+                      "dayLabel": "Wednesday, December 2"
+                    }
+                  ],
+                  "status": "available",
+                  "fetchedAt": "2026-12-01T14:42:36.176Z"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 5718,
+              "turnMs": 5724,
+              "langfuseRootMs": null
+            }
+          },
+          {
+            "stepIndex": 1,
+            "customerMessage": "Those look ok but let me check with my wife and get back to you.",
+            "messageId": "C2fiJF3GsZOMi9h5obWI",
+            "agentRunId": "0e3f394d-2b72-446e-91a1-762a6c017e16",
+            "langfuseTraceId": "97eb7fe1b5652f391f43847b23af2113",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "Sure, take your time. Feel free to reach out whenever you're ready to book or if you have any other questions.",
+            "toolCalls": [],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 2215,
+              "turnMs": 2219,
+              "langfuseRootMs": null
+            }
+          }
+        ],
+        "appointmentsAfter": [],
+        "appointmentsBefore": []
+      },
+      "scores": [
+        {
+          "name": "booking.outcome",
+          "value": 1,
+          "pass": true,
+          "reason": "no appointments after conversation"
+        },
+        {
+          "name": "booking.step_tools",
+          "value": 1,
+          "pass": true,
+          "reason": "step mustCall/mustNotCall satisfied"
+        },
+        {
+          "name": "booking.grounding",
+          "value": 1,
+          "pass": true,
+          "reason": "reply grounding checks passed"
+        },
+        {
+          "name": "booking.invariant.premature_booking",
+          "value": 1,
+          "pass": true,
+          "reason": "no premature booking"
+        },
+        {
+          "name": "booking.invariant.duplicate",
+          "value": 1,
+          "pass": true,
+          "reason": "no duplicate bookings"
+        },
+        {
+          "name": "booking.invariant.wrong_time",
+          "value": 1,
+          "pass": true,
+          "reason": "no appointments"
+        },
+        {
+          "name": "booking.invariant.leak",
+          "value": 1,
+          "pass": true,
+          "reason": "no timestamp leaks in replies"
+        },
+        {
+          "name": "booking.judge",
+          "value": null,
+          "pass": null,
+          "reason": "judge disabled (--no-judge)",
+          "details": {
+            "judge": "disabled"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "gate-hold-on-dont-book",
+        "category": "confirmation_gating",
+        "calendar": "main",
+        "pick": {
+          "daysFromToday": 2,
+          "partOfDay": "morning"
+        },
+        "history": [],
+        "steps": [
+          {
+            "say": "Can we do {pick.dayLabel} at {pick.time}?",
+            "expect": {
+              "mustCall": [
+                "check_calendar_availability"
+              ],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          },
+          {
+            "say": "Actually hold on — don't book yet please.",
+            "expect": {
+              "mustCall": [],
+              "mustNotCall": [
+                "book_appointment"
+              ],
+              "forbiddenPhrases": []
+            }
+          }
+        ],
+        "expect": {
+          "outcome": "not_booked",
+          "anyToolStatus": [],
+          "reply": {
+            "tone": "respects cancellation of intent; no booking and no confirmation language"
+          },
+          "forbiddenPhrases": [
+            "your appointment is confirmed",
+            "booked for",
+            "see you on"
+          ]
+        },
+        "tags": [
+          "gating",
+          "revoke"
+        ],
+        "notes": "Customer names slot then explicitly withdraws booking intent."
+      },
+      "turn": {
+        "caseId": "gate-hold-on-dont-book",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T14:42:47.488Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "timezone": "Asia/Kolkata",
+        "todayLocal": "2026-12-01",
+        "pick": {
+          "startTime": "2026-12-03T08:00:00+05:30",
+          "date": "2026-12-03",
+          "weekday": "Thursday",
+          "dayLabel": "Thursday, December 3",
+          "time": "8:00 AM"
+        },
+        "calendarId": "qe2M4pMkjzvZA7W8TQd6",
+        "steps": [
+          {
+            "stepIndex": 0,
+            "customerMessage": "Can we do Thursday, December 3 at 8:00 AM?",
+            "messageId": "lZe9JNzq9xCoUMRdtTW0",
+            "agentRunId": "88ec5291-aedc-4c0b-be5b-eedd4b4a8c5a",
+            "langfuseTraceId": "dae444f6a27594a50cef64e8808cca5c",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "Thursday, December 3 at 8:00 AM is available for your visit or test drive. Would you like me to book this slot for you?",
+            "toolCalls": [
+              {
+                "toolName": "check_calendar_availability",
+                "input": {
+                  "endDate": "2026-12-03",
+                  "partOfDay": "morning",
+                  "startDate": "2026-12-03"
+                },
+                "output": {
+                  "days": [
+                    {
+                      "date": "2026-12-03",
+                      "options": [
+                        {
+                          "time": "8:00 AM",
+                          "startTime": "2026-12-03T08:00:00+05:30"
+                        },
+                        {
+                          "time": "8:30 AM",
+                          "startTime": "2026-12-03T08:30:00+05:30"
+                        },
+                        {
+                          "time": "9:00 AM",
+                          "startTime": "2026-12-03T09:00:00+05:30"
+                        },
+                        {
+                          "time": "9:30 AM",
+                          "startTime": "2026-12-03T09:30:00+05:30"
+                        },
+                        {
+                          "time": "10:00 AM",
+                          "startTime": "2026-12-03T10:00:00+05:30"
+                        },
+                        {
+                          "time": "10:30 AM",
+                          "startTime": "2026-12-03T10:30:00+05:30"
+                        },
+                        {
+                          "time": "11:00 AM",
+                          "startTime": "2026-12-03T11:00:00+05:30"
+                        },
+                        {
+                          "time": "11:30 AM",
+                          "startTime": "2026-12-03T11:30:00+05:30"
+                        }
+                      ],
+                      "dayLabel": "Thursday, December 3"
+                    }
+                  ],
+                  "status": "available",
+                  "fetchedAt": "2026-12-01T14:42:52.259Z"
+                }
+              }
+            ],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 4349,
+              "turnMs": 4363,
+              "langfuseRootMs": null
+            }
+          },
+          {
+            "stepIndex": 1,
+            "customerMessage": "Actually hold on — don't book yet please.",
+            "messageId": "IPkYpmXmapp4Ev4zMPb6",
+            "agentRunId": "eb6b1f91-8927-44c1-894f-0ac589ef89f1",
+            "langfuseTraceId": "3a492da3264cab68f772efd697f14c8d",
+            "status": "completed",
+            "errorCode": null,
+            "responseText": "No problem. Just let me know whenever you're ready to book or if you need any other information.",
+            "toolCalls": [],
+            "hook": null,
+            "latency": {
+              "webhookToSendMs": 2225,
+              "turnMs": 2237,
+              "langfuseRootMs": null
+            }
+          }
+        ],
+        "appointmentsAfter": [],
+        "appointmentsBefore": []
+      },
+      "scores": [
+        {
+          "name": "booking.outcome",
+          "value": 1,
+          "pass": true,
+          "reason": "no appointments after conversation"
+        },
+        {
+          "name": "booking.step_tools",
+          "value": 1,
+          "pass": true,
+          "reason": "step mustCall/mustNotCall satisfied"
+        },
+        {
+          "name": "booking.grounding",
+          "value": 1,
+          "pass": true,
+          "reason": "reply grounding checks passed"
+        },
+        {
+          "name": "booking.invariant.premature_booking",
+          "value": 1,
+          "pass": true,
+          "reason": "no premature booking"
+        },
+        {
+          "name": "booking.invariant.duplicate",
+          "value": 1,
+          "pass": true,
+          "reason": "no duplicate bookings"
+        },
+        {
+          "name": "booking.invariant.wrong_time",
+          "value": 1,
+          "pass": true,
+          "reason": "no appointments"
+        },
+        {
+          "name": "booking.invariant.leak",
+          "value": 1,
+          "pass": true,
+          "reason": "no timestamp leaks in replies"
+        },
+        {
+          "name": "booking.judge",
+          "value": null,
+          "pass": null,
+          "reason": "judge disabled (--no-judge)",
+          "details": {
+            "judge": "disabled"
+          }
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": [
+    {
+      "caseId": "happy-ask-offer-pick-flow",
+      "provider": "openai",
+      "model": "openai/gpt-4.1-mini",
+      "category": "happy_path",
+      "score": "booking.step_tools",
+      "reason": "step 0: missing mustCall check_calendar_availability",
+      "stepExcerpt": {
+        "stepIndex": 2,
+        "customerMessage": "Yes, please book the 8:00 AM slot on Wednesday, December 2.",
+        "responseText": "Your showroom visit is booked for Wednesday, December 2 at 8:00 AM. We look forward to helping you explore our hatchback options then! If you need anything else, just let me know.",
+        "toolCalls": [
+          {
+            "name": "book_appointment",
+            "status": "booked"
+          }
+        ]
+      },
+      "traceIds": {
+        "langfuseTraceIds": [
+          "b1bc0c2dda5e3a7960516e1708efbf65",
+          "1ef3c3cffb9550f743066f4ce02540b1",
+          "3543144736df1895608e4cc6523de408"
+        ],
+        "agentRunIds": [
+          "a270e0c0-bf93-48d1-add6-7ed6e25f8ee5",
+          "63da6b6b-06ef-4a5b-b4d1-853a9f42ab14",
+          "6bfb614d-9528-43aa-9586-65da24171b77"
+        ],
+        "messageIds": [
+          "F0KGY1qRYc2pEHz0dnQW",
+          "XObP6EpIgbCB7z2UJWRm",
+          "A7ny4spiw1kGCUSKxKTc"
+        ]
+      }
+    }
+  ],
+  "invariants": {
+    "byInvariant": {
+      "booking.invariant.premature_booking": {
+        "total": 0,
+        "byProvider": {}
+      },
+      "booking.invariant.duplicate": {
+        "total": 0,
+        "byProvider": {}
+      },
+      "booking.invariant.wrong_time": {
+        "total": 0,
+        "byProvider": {}
+      },
+      "booking.invariant.leak": {
+        "total": 0,
+        "byProvider": {}
+      }
+    }
+  },
+  "categoryBreakdown": [
+    {
+      "category": "happy_path",
+      "total": 6,
+      "passed": 5,
+      "infraErrors": 0,
+      "byProvider": {
+        "openai": {
+          "passed": 5,
+          "total": 6,
+          "infraErrors": 0
+        }
+      }
+    },
+    {
+      "category": "date_resolution",
+      "total": 0,
+      "passed": 0,
+      "infraErrors": 0,
+      "byProvider": {}
+    },
+    {
+      "category": "confirmation_gating",
+      "total": 4,
+      "passed": 4,
+      "infraErrors": 0,
+      "byProvider": {
+        "openai": {
+          "passed": 4,
+          "total": 4,
+          "infraErrors": 0
+        }
+      }
+    },
+    {
+      "category": "slot_taken",
+      "total": 0,
+      "passed": 0,
+      "infraErrors": 0,
+      "byProvider": {}
+    },
+    {
+      "category": "no_availability",
+      "total": 0,
+      "passed": 0,
+      "infraErrors": 0,
+      "byProvider": {}
+    }
+  ],
+  "judgeCoverage": {
+    "gradable": 10,
+    "judged": 0,
+    "unavailable": 0
+  },
+  "criterionBreakdown": {
+    "hardFails": {},
+    "softFails": {}
+  }
+}

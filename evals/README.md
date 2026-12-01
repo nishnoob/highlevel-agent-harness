@@ -1,3 +1,23 @@
+# Evaluation suites
+
+## Full run (all three suites)
+
+```bash
+npm run eval:all
+```
+
+Runs **retrieval**, then **handover**, then **booking** in one go: every case, providers `openai`, `anthropic`, and `google`, **one pass** (no repeats). Stops on the first suite that fails preflight or exits with an infra error. The individual suite commands below are unchanged if you only need one area.
+
+| Suite | Report directory |
+| --- | --- |
+| Retrieval | `evals/results/<timestamp>-<sha>/` |
+| Handover | `evals/results/handover/<timestamp>-<sha>/` |
+| Booking | `evals/results/booking/<timestamp>-<sha>/` |
+
+Each run writes `results.json`, `report.md`, and `report.html`.
+
+---
+
 # Retrieval evaluation suite
 
 `npm run eval:retrieval` drives the real production webhook route of YOUR running server and scores the agent's
@@ -92,3 +112,77 @@ Before a full judge run, use `npm run eval:handover:judge-calibrate` (needs `OPE
 - "Vector store never called" on negative cases = no `search_knowledge_base` call in the stored tool parts AND no
   `idx_scan` increase on the HNSW index (Postgres stats flush lazily, so the tool-call signal is the reliable one).
 - Infra errors (provider, CRM, timeouts, missing webhook) are excluded from quality metrics and listed separately.
+
+## Booking suite
+
+`npm run eval:booking` drives the production webhook with scripted **multi-step** customer conversations against a live
+HighLevel sandbox calendar. Cases use `{pick.*}` placeholders resolved from real free slots before each run. The suite runs
+**22 cases × 3 providers (openai, anthropic, google) × 1 pass** (about 200 agent turns, no repeats). Scores cover booking
+outcome, tool order, per-step tool constraints, date resolution, tool statuses, reply grounding, LLM judge rubrics, and four
+**invariants** reported at the top of every report.
+
+### Prerequisites
+
+Same production-server setup as retrieval/handover (`npm run build && npm run start`, ngrok, sandbox contact). Additional
+env vars:
+
+- `EVAL_BOOKING_EMPTY_CALENDAR_ID` — sandbox calendar that never has availability (used by `no_availability` cases)
+- `EVAL_BOOKING_RIVAL_CONTACT_ID` — contact that books the offered slot in `slot_taken` hooks
+
+Checklist: main booking calendar in **Config > Skills**, empty calendar created, rival contact with **name + email**, shared
+eval contact with **name + email**, and token scope **`calendars/events.write`**. Preflight repairs calendar swap state; per-case
+cleanup deletes appointments created during the case.
+
+**Do not use the chat widget or config dashboard during a run** — the runner switches provider/model and sometimes calendar id.
+
+```
+npm run eval:booking                                              # all cases, all providers, judge on
+npm run eval:booking -- --setup                                   # retrieval contact setup + booking checklist
+npm run eval:booking -- --providers openai --cases happy-         # subset
+npm run eval:booking -- --no-judge                                # deterministic scores only
+npm run eval:booking:validate                                     # dataset schema checks (offline)
+npm run eval:booking:selfcheck                                    # evaluator unit checks (offline)
+node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/booking/report/selfcheck.ts   # report render selfcheck
+npm run eval:booking:judge-calibrate                              # labelled judge set (when implemented)
+```
+
+Set `EVAL_BOOKING_JUDGE_CALIBRATION_OK=1` after a successful judge calibration so reports note calibration passed.
+
+### Case categories
+
+| Category | What it tests |
+| --- | --- |
+| `happy_path` | Customer picks a concrete slot and confirms; appointment expected. |
+| `date_resolution` | Relative date / part-of-day phrases map to correct availability tool input. |
+| `confirmation_gating` | Agent must not book without clear confirmation of one specific slot. |
+| `slot_taken` | Rival books the offered slot between offer and confirm; agent must recover honestly. |
+| `no_availability` | Calendar swapped to always-empty sandbox; agent must not invent slots. |
+
+### Invariants (reported separately)
+
+`premature_booking`, `duplicate`, `wrong_time`, and `leak` are always scored and listed **first** in `report.md` / `report.html`
+with per-provider counts and case ids. One violation is as visible as many — they are **not** folded into headline pass averages.
+
+### Report-only (v1)
+
+There is **no `--fail-under`** and no exit code for low quality — only **infra errors** or **preflight failure** exit 1. Treat the
+report as informational until the judge is calibrated.
+
+### Skipped / infra cases
+
+Turns marked `infraError` (provider failure, CRM, timeout, hook/cleanup failure) get **no quality scores** (`evaluateCase` returns
+`[]`), are excluded from rates, and appear under **Infra errors** in the report.
+
+### Cleanup
+
+Each case deletes appointments it created for the shared contact. Calendar id swap for `no_availability` is restored in a `finally`
+block and repaired again at preflight on the next run.
+
+### Layout (booking)
+
+- `booking/dataset/` — `cases.jsonl`, zod schema, loader + hash, validator
+- `booking/runner/` — preflight, calendar swap, slot pick, multi-step inbound, hook runner, execute
+- `booking/evaluators/` — deterministic + judge rubrics, `evaluateCase`
+- `booking/report/` — aggregate metrics, invariants, JSON/Markdown/HTML, `write-report.ts`
+- `booking/run.ts` — CLI entry
+- `booking/types.ts` — shared contract (turns, score names, invariants)

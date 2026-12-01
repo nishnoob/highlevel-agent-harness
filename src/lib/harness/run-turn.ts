@@ -4,6 +4,7 @@ import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
 import { BUSINESS_TIMEZONE } from "@/lib/business-timezone";
 import { finalizeRun, insertPendingRun, setLangfuseTraceId, setRunAssembly } from "@/lib/db/agent-runs";
 import { isConversationHandedOver, markConversationHandedOver } from "@/lib/db/conversations";
+import { getContact } from "@/lib/crm/contacts";
 import { syncSessionUrlToContact } from "@/lib/crm/session-link";
 import {
   ensureBackfilled,
@@ -39,6 +40,26 @@ function buildDateTimeInstructionBlock(now: Date, timeZone: string): string {
     hour12: true,
   }).format(now);
   return `Current date and time: ${formatted} IST.`;
+}
+
+/**
+ * Tells the agent which name/email the CRM already has, so it does not ask the customer for details on file.
+ * Returns "" when the lookup fails; the agent then falls back to asking, which is the safe default.
+ */
+async function buildContactDetailsInstructionBlock(locationId: string, contactId: string): Promise<string> {
+  const result = await getContact(locationId, contactId);
+  if ("error" in result) {
+    log.warn("harness", "contact details lookup failed; prompt omits stored details", { error: result.error });
+    return "";
+  }
+  const name = result.contact.contactName?.trim() || "not on file";
+  const email = result.contact.contactEmail?.trim() || "not on file";
+  return [
+    "Customer details on file in the CRM:",
+    `- Name: ${name}`,
+    `- Email: ${email}`,
+    'Treat these as already known. Do not ask the customer for a field that is listed here. Ask only for a field marked "not on file", and only when booking needs it.',
+  ].join("\n");
 }
 
 function messageHasToolParts(messages: ModelMessage[]): boolean {
@@ -182,7 +203,13 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<void> {
             log.error("harness", "skill registry resolve failed", { err });
           }
 
-          const instructionsSuffix = [buildDateTimeInstructionBlock(turnNow, BUSINESS_TIMEZONE), skillInstructions]
+          const contactDetailsBlock = await buildContactDetailsInstructionBlock(locationId, contactId);
+
+          const instructionsSuffix = [
+            buildDateTimeInstructionBlock(turnNow, BUSINESS_TIMEZONE),
+            contactDetailsBlock,
+            skillInstructions,
+          ]
             .filter((block) => block.trim().length > 0)
             .join("\n\n");
 

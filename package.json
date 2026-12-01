@@ -22,7 +22,13 @@
     "eval:handover:validate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/dataset/validate.ts",
     "eval:handover:selfcheck": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/evaluators/selfcheck.ts",
     "eval:handover:crm-spike": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/runner/crm-spike.ts",
-    "eval:handover:judge-calibrate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/judge-calibration/run.ts"
+    "eval:handover:judge-calibrate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/handover/judge-calibration/run.ts",
+    "eval:booking": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/booking/run.ts",
+    "eval:booking:validate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/booking/dataset/validate.ts",
+    "eval:booking:selfcheck": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/booking/evaluators/selfcheck.ts",
+    "eval:booking:report-selfcheck": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/booking/report/selfcheck.ts",
+    "eval:booking:judge-calibrate": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs evals/booking/judge-calibration/run.ts",
+    "eval:all": "npm run eval:retrieval -- --providers openai,anthropic,google --repeats 1 && npm run eval:handover -- --providers openai,anthropic,google --repeats 1 && npm run eval:booking -- --providers openai,anthropic,google"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
