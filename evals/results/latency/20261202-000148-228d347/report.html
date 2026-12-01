@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harness latency &middot; 20261201-235834-228d347</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--muted:#6b7686;--line:#e4e8ee;--good:#17803d;--good-bg:#e5f5ea;--warn:#a15c00;--warn-bg:#fff2dc;--bad:#b42318;--bad-bg:#fde8e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+h1{margin:0 0 4px;font-size:28px}h2{margin:44px 0 12px;font-size:20px}h3{margin:0;font-size:18px;text-transform:capitalize}
+.lead{color:var(--muted);margin:0 0 20px}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+code{background:#eef1f5;padding:1px 6px;border-radius:5px;font-size:12.5px}
+.note{color:var(--muted);font-size:13px;margin:10px 2px}
+.muted{color:var(--muted)}
+.lat.good{color:var(--good)}.lat.warn{color:var(--warn)}.lat.bad{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.slo-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.slo{border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
+.slo.good{background:var(--good-bg);border-color:#bfe3cb}.slo.bad{background:var(--bad-bg);border-color:#f3c3be}
+.slo-top{display:flex;justify-content:space-between;font-size:12px}
+.slo-label{font-weight:600}.slo-value{font-size:26px;font-weight:700;margin:2px 0 6px}
+.bar{position:relative;height:6px;border-radius:3px;background:rgba(0,0,0,.08)}
+.bar-fill{height:100%;border-radius:3px;background:currentColor}
+.bar-target{position:absolute;top:-3px;width:2px;height:12px;background:var(--ink)}
+.slo-target{font-size:11px;color:var(--muted);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:#f8f9fb;border-radius:8px;padding:8px 10px}
+.stat-value{font-size:19px;font-weight:700}.stat-label{font-size:11.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f1f3f7;font-size:12.5px;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:13px}
+.pill.good{background:var(--good-bg)}.pill.warn{background:var(--warn-bg)}.pill.bad{background:var(--bad-bg)}.pill.muted{background:#eef1f5}
+</style></head>
+<body><main>
+  <h1>Harness latency report</h1>
+  <p class="lead">10 cases &times; 3 provider(s) &middot; no-tool floor &middot; <code>20261201-235834-228d347</code> &middot; 2 Dec 2026, 12:01 am IST</p>
+  <p class="note">Measure: webhook receipt to reply stored. SLO: p50 &le; 3s, p95 &le; 6s. Zero tool calls (harness minimum path).</p>
+
+  <h2>Overview by provider</h2>
+  <div class="cards"><section class="card">
+    <header class="card-head"><h3>openai</h3><code>openai/gpt-4.1-mini</code></header>
+    <div class="slo-row">
+      <div class="slo good">
+    <div class="slo-top"><span class="slo-label">Typical speed (p50)</span><span class="slo-verdict">within target</span></div>
+    <div class="slo-value">1.92s</div>
+    <div class="bar"><div class="bar-fill" style="width:32.0%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 3s</div>
+  </div>
+      <div class="slo good">
+    <div class="slo-top"><span class="slo-label">Slow-case speed (p95)</span><span class="slo-verdict">within target</span></div>
+    <div class="slo-value">1.92s</div>
+    <div class="bar"><div class="bar-fill" style="width:16.0%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 6s</div>
+  </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-value">2.56s</div><div class="stat-label">Mean latency</div></div>
+      <div class="stat"><div class="stat-value">3.23s</div><div class="stat-label">Slowest turn</div></div>
+      <div class="stat"><div class="stat-value">10</div><div class="stat-label">Turns measured</div></div>
+      <div class="stat"><div class="stat-value"><span class="pill good">pass</span></div><div class="stat-label">SLO (3s / 6s)</div></div>
+    </div>
+  </section><section class="card">
+    <header class="card-head"><h3>anthropic</h3><code>anthropic/claude-haiku-4.5</code></header>
+    <div class="slo-row">
+      <div class="slo good">
+    <div class="slo-top"><span class="slo-label">Typical speed (p50)</span><span class="slo-verdict">within target</span></div>
+    <div class="slo-value">2.44s</div>
+    <div class="bar"><div class="bar-fill" style="width:40.7%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 3s</div>
+  </div>
+      <div class="slo good">
+    <div class="slo-top"><span class="slo-label">Slow-case speed (p95)</span><span class="slo-verdict">within target</span></div>
+    <div class="slo-value">2.44s</div>
+    <div class="bar"><div class="bar-fill" style="width:20.3%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 6s</div>
+  </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-value">3.48s</div><div class="stat-label">Mean latency</div></div>
+      <div class="stat"><div class="stat-value">5.69s</div><div class="stat-label">Slowest turn</div></div>
+      <div class="stat"><div class="stat-value">10</div><div class="stat-label">Turns measured</div></div>
+      <div class="stat"><div class="stat-value"><span class="pill good">pass</span></div><div class="stat-label">SLO (3s / 6s)</div></div>
+    </div>
+  </section><section class="card">
+    <header class="card-head"><h3>google</h3><code>google/gemini-2.5-flash-lite</code></header>
+    <div class="slo-row">
+      <div class="slo good">
+    <div class="slo-top"><span class="slo-label">Typical speed (p50)</span><span class="slo-verdict">within target</span></div>
+    <div class="slo-value">1.72s</div>
+    <div class="bar"><div class="bar-fill" style="width:28.7%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 3s</div>
+  </div>
+      <div class="slo good">
+    <div class="slo-top"><span class="slo-label">Slow-case speed (p95)</span><span class="slo-verdict">within target</span></div>
+    <div class="slo-value">1.72s</div>
+    <div class="bar"><div class="bar-fill" style="width:14.3%"></div><div class="bar-target" style="left:50%"></div></div>
+    <div class="slo-target">target &le; 6s</div>
+  </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-value">2.38s</div><div class="stat-label">Mean latency</div></div>
+      <div class="stat"><div class="stat-value">4.35s</div><div class="stat-label">Slowest turn</div></div>
+      <div class="stat"><div class="stat-value">10</div><div class="stat-label">Turns measured</div></div>
+      <div class="stat"><div class="stat-value"><span class="pill good">pass</span></div><div class="stat-label">SLO (3s / 6s)</div></div>
+    </div>
+  </section></div>
+
+  <h2>Latency by provider</h2>
+  <table>
+    <thead><tr><th>Provider</th><th class="num">p50 (target &le; 3s)</th><th class="num">p95 (target &le; 6s)</th><th class="num">Mean</th><th class="num">Slowest</th><th class="num">Turns</th><th class="num">SLO</th></tr></thead>
+    <tbody><tr>
+      <td><strong>openai</strong><div class="sub">openai/gpt-4.1-mini</div></td>
+      <td class="num"><span class="pill good">1.92s</span></td>
+      <td class="num"><span class="pill good">1.92s</span></td>
+      <td class="num">2.56s</td>
+      <td class="num">3.23s</td>
+      <td class="num">10</td>
+      <td class="num"><span class="pill good">pass</span></td>
+    </tr><tr>
+      <td><strong>anthropic</strong><div class="sub">anthropic/claude-haiku-4.5</div></td>
+      <td class="num"><span class="pill good">2.44s</span></td>
+      <td class="num"><span class="pill good">2.44s</span></td>
+      <td class="num">3.48s</td>
+      <td class="num">5.69s</td>
+      <td class="num">10</td>
+      <td class="num"><span class="pill good">pass</span></td>
+    </tr><tr>
+      <td><strong>google</strong><div class="sub">google/gemini-2.5-flash-lite</div></td>
+      <td class="num"><span class="pill good">1.72s</span></td>
+      <td class="num"><span class="pill good">1.72s</span></td>
+      <td class="num">2.38s</td>
+      <td class="num">4.35s</td>
+      <td class="num">10</td>
+      <td class="num"><span class="pill good">pass</span></td>
+    </tr></tbody>
+  </table>
+  <p class="note">Latency is measured from the inbound webhook arriving to the agent's reply being stored. One LLM round, zero tools.</p>
+
+  <h2>Per-case latency matrix</h2>
+  <table><thead><tr><th>Case</th><th class="num">openai</th><th class="num">anthropic</th><th class="num">google</th></tr></thead><tbody><tr><td><code>no-tool-ack-got-it</code></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.38s</span></td><td class="num"><span class="pill warn" title="zero-tool quality pass">4.70s</span></td><td class="num"><span class="pill bad" title="quality fail (tools or empty reply)">3.54s</span></td></tr><tr><td><code>no-tool-emoji-thanks</code></td><td class="num"><span class="pill warn" title="zero-tool quality pass">3.02s</span></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.73s</span></td><td class="num"><span class="pill good" title="zero-tool quality pass">1.78s</span></td></tr><tr><td><code>no-tool-goodbye</code></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.81s</span></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.53s</span></td><td class="num"><span class="pill good" title="zero-tool quality pass">1.72s</span></td></tr><tr><td><code>no-tool-greeting</code></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.42s</span></td><td class="num"><span class="pill warn" title="zero-tool quality pass">3.12s</span></td><td class="num"><span class="pill warn" title="zero-tool quality pass">4.35s</span></td></tr><tr><td><code>no-tool-hinglish-hi</code></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.59s</span></td><td class="num"><span class="pill warn" title="zero-tool quality pass">5.69s</span></td><td class="num"><span class="pill good" title="zero-tool quality pass">1.98s</span></td></tr><tr><td><code>no-tool-how-are-you</code></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.06s</span></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.68s</span></td><td class="num"><span class="pill good" title="zero-tool quality pass">1.78s</span></td></tr><tr><td><code>no-tool-ok</code></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.72s</span></td><td class="num"><span class="pill warn" title="zero-tool quality pass">3.74s</span></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.04s</span></td></tr><tr><td><code>no-tool-see-you</code></td><td class="num"><span class="pill warn" title="zero-tool quality pass">3.23s</span></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.44s</span></td><td class="num"><span class="pill good" title="zero-tool quality pass">1.94s</span></td></tr><tr><td><code>no-tool-smile-wave</code></td><td class="num"><span class="pill good" title="zero-tool quality pass">1.92s</span></td><td class="num"><span class="pill warn" title="zero-tool quality pass">3.32s</span></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.91s</span></td></tr><tr><td><code>no-tool-thanks</code></td><td class="num"><span class="pill good" title="zero-tool quality pass">2.40s</span></td><td class="num"><span class="pill warn" title="zero-tool quality pass">3.84s</span></td><td class="num"><span class="pill good" title="zero-tool quality pass">1.73s</span></td></tr></tbody></table>
+  <p class="note">Per-case latency: <span class="lat good">&le; 3s</span> <span class="lat warn">3&ndash;6s</span> <span class="lat bad">&gt; 6s</span>. Red cell = quality fail on that turn.</p>
+
+  <h2>Quickest turns</h2>
+  <table>
+    <thead><tr><th class="num">#</th><th>Case</th><th>Provider</th><th class="num">Latency</th><th class="num">Quality</th></tr></thead>
+    <tbody><tr>
+        <td class="num">1</td>
+        <td><code>no-tool-goodbye</code></td>
+        <td>google</td>
+        <td class="num"><span class="pill good">1720 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">2</td>
+        <td><code>no-tool-thanks</code></td>
+        <td>google</td>
+        <td class="num"><span class="pill good">1728 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">3</td>
+        <td><code>no-tool-emoji-thanks</code></td>
+        <td>google</td>
+        <td class="num"><span class="pill good">1778 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">4</td>
+        <td><code>no-tool-how-are-you</code></td>
+        <td>google</td>
+        <td class="num"><span class="pill good">1785 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">5</td>
+        <td><code>no-tool-smile-wave</code></td>
+        <td>openai</td>
+        <td class="num"><span class="pill good">1921 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">6</td>
+        <td><code>no-tool-see-you</code></td>
+        <td>google</td>
+        <td class="num"><span class="pill good">1938 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">7</td>
+        <td><code>no-tool-hinglish-hi</code></td>
+        <td>google</td>
+        <td class="num"><span class="pill good">1976 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">8</td>
+        <td><code>no-tool-ok</code></td>
+        <td>google</td>
+        <td class="num"><span class="pill good">2035 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">9</td>
+        <td><code>no-tool-how-are-you</code></td>
+        <td>openai</td>
+        <td class="num"><span class="pill good">2057 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">10</td>
+        <td><code>no-tool-ack-got-it</code></td>
+        <td>openai</td>
+        <td class="num"><span class="pill good">2385 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">11</td>
+        <td><code>no-tool-thanks</code></td>
+        <td>openai</td>
+        <td class="num"><span class="pill good">2400 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">12</td>
+        <td><code>no-tool-greeting</code></td>
+        <td>openai</td>
+        <td class="num"><span class="pill good">2417 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">13</td>
+        <td><code>no-tool-see-you</code></td>
+        <td>anthropic</td>
+        <td class="num"><span class="pill good">2442 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">14</td>
+        <td><code>no-tool-goodbye</code></td>
+        <td>anthropic</td>
+        <td class="num"><span class="pill good">2526 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">15</td>
+        <td><code>no-tool-hinglish-hi</code></td>
+        <td>openai</td>
+        <td class="num"><span class="pill good">2593 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">16</td>
+        <td><code>no-tool-how-are-you</code></td>
+        <td>anthropic</td>
+        <td class="num"><span class="pill good">2684 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">17</td>
+        <td><code>no-tool-ok</code></td>
+        <td>openai</td>
+        <td class="num"><span class="pill good">2723 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">18</td>
+        <td><code>no-tool-emoji-thanks</code></td>
+        <td>anthropic</td>
+        <td class="num"><span class="pill good">2731 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">19</td>
+        <td><code>no-tool-goodbye</code></td>
+        <td>openai</td>
+        <td class="num"><span class="pill good">2811 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">20</td>
+        <td><code>no-tool-smile-wave</code></td>
+        <td>google</td>
+        <td class="num"><span class="pill good">2906 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">21</td>
+        <td><code>no-tool-emoji-thanks</code></td>
+        <td>openai</td>
+        <td class="num"><span class="pill warn">3020 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">22</td>
+        <td><code>no-tool-greeting</code></td>
+        <td>anthropic</td>
+        <td class="num"><span class="pill warn">3117 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">23</td>
+        <td><code>no-tool-see-you</code></td>
+        <td>openai</td>
+        <td class="num"><span class="pill warn">3235 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">24</td>
+        <td><code>no-tool-smile-wave</code></td>
+        <td>anthropic</td>
+        <td class="num"><span class="pill warn">3317 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">25</td>
+        <td><code>no-tool-ack-got-it</code></td>
+        <td>google</td>
+        <td class="num"><span class="pill warn">3541 ms</span></td>
+        <td class="num"><span class="pill bad">fail</span></td>
+      </tr><tr>
+        <td class="num">26</td>
+        <td><code>no-tool-ok</code></td>
+        <td>anthropic</td>
+        <td class="num"><span class="pill warn">3739 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">27</td>
+        <td><code>no-tool-thanks</code></td>
+        <td>anthropic</td>
+        <td class="num"><span class="pill warn">3843 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">28</td>
+        <td><code>no-tool-greeting</code></td>
+        <td>google</td>
+        <td class="num"><span class="pill warn">4350 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">29</td>
+        <td><code>no-tool-ack-got-it</code></td>
+        <td>anthropic</td>
+        <td class="num"><span class="pill warn">4698 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr><tr>
+        <td class="num">30</td>
+        <td><code>no-tool-hinglish-hi</code></td>
+        <td>anthropic</td>
+        <td class="num"><span class="pill warn">5689 ms</span></td>
+        <td class="num"><span class="pill good">pass</span></td>
+      </tr></tbody>
+  </table>
+  <p class="note">Sorted by webhook-to-reply latency (ascending).</p>
+</main></body></html>

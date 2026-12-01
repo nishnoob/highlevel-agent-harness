@@ -12,10 +12,11 @@ Runs **retrieval**, then **no-tool**, then **handover**, then **booking** in one
 | --- | --- |
 | Retrieval | `evals/results/<timestamp>-<sha>/` |
 | No-tool | `evals/results/no-tool/<timestamp>-<sha>/` |
+| Harness latency | `evals/results/latency/<timestamp>-<sha>/` (from no-tool) |
 | Handover | `evals/results/handover/<timestamp>-<sha>/` |
 | Booking | `evals/results/booking/<timestamp>-<sha>/` |
 
-Each run writes `results.json`, `report.md`, and `report.html`.
+Each quality-suite run writes `results.json`, `report.md`, and `report.html`. `npm run eval:no-tool` also writes a **latency-only** report under `evals/results/latency/` with the same timestamp directory name.
 
 ---
 
@@ -78,7 +79,14 @@ npm run eval:no-tool:validate                # dataset checks (offline)
 npm run eval:no-tool:selfcheck               # evaluator unit checks (offline)
 ```
 
-Results: `evals/results/no-tool/<timestamp>-<sha>/`.
+Results: `evals/results/no-tool/<timestamp>-<sha>/` plus `evals/results/latency/<timestamp>-<sha>/` (standalone harness latency HTML/MD).
+
+Regenerate latency artifacts from an existing no-tool run without re-executing cases:
+
+```
+npm run eval:latency:report -- <no-tool-run-dir-name>
+npm run eval:promote -- latency <same-dir-name>
+```
 
 ## Human handover suite
 

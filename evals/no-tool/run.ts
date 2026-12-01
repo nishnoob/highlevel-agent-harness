@@ -14,6 +14,7 @@ import { aggregateProvider, casePassed, categoryCounts, groupByProvider } from "
 import { buildFailures } from "./report/failure-analysis";
 import type { NoToolCaseResult } from "./types";
 import type { NoToolRunMetadata, NoToolRunResults } from "./report/types";
+import { writeLatencyArtifactsFromNoTool } from "../latency/report/write-report";
 import { writeRunArtifacts } from "./report/write-report";
 import { EVAL_TEMPERATURE, executeNoToolRun, PreflightError } from "./runner/execute";
 
@@ -146,7 +147,9 @@ async function main(): Promise<number> {
   };
 
   const { dir } = writeRunArtifacts({ results });
+  const { dir: latencyDir } = writeLatencyArtifactsFromNoTool({ source: results });
   printSummary(results, dir);
+  console.log(`latency report: ${latencyDir}/report.html`);
 
   const infra = results.providers.reduce((n, p) => n + p.totals.infraErrors, 0);
   if (infra > 0) {

@@ -15,7 +15,17 @@ Latest production-path runs (one pass per case). Models: `openai/gpt-4.1-mini`, 
 | Handover (27) | 17/27 | 22/27 | 21/25, 2 infra | [Open handover report](https://nishnoob.github.io/highlevel-agent-harness/latest/handover/report.html) |
 | Booking (22) | 21/22 | 21/22 | 16/22 | [Open booking report](https://nishnoob.github.io/highlevel-agent-harness/latest/booking/report.html) |
 
-Report links point at `latest/` on GitHub Pages. To publish a new run, run `npm run eval:promote -- <retrieval|no-tool|handover|booking> <run-id>`, update the table, and commit `evals/results/latest/`.
+### Harness latency (no-tool floor)
+
+Webhook → reply stored, zero tools. Targets: p50 ≤ 3s, p95 ≤ 6s. Source run `20261202-000148-228d347` (10 cases × 3 providers).
+
+| Provider | Model | p50 | p95 | Mean | Slowest | vs SLO (3s / 6s) | Report |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| OpenAI | openai/gpt-4.1-mini | 1.92s | 1.92s | 2.56s | 3.24s | pass | [latency](https://nishnoob.github.io/highlevel-agent-harness/latest/latency/report.html) |
+| Anthropic | anthropic/claude-haiku-4.5 | 2.44s | 2.44s | 3.48s | 5.69s | pass | — |
+| Google | google/gemini-2.5-flash-lite | 1.72s | 1.72s | 2.38s | 4.35s | pass | — |
+
+Report links point at `latest/` on GitHub Pages. To publish a new run, run `npm run eval:promote -- <retrieval|no-tool|handover|booking|latency> <run-id>`, update the tables, and commit `evals/results/latest/`. After `eval:no-tool`, promote matching `latency` with the same run dir name (or `npm run eval:latency:report -- <no-tool-run-id>` then promote).
 
 Retrieval, handover, and booking used judge `deepseek/deepseek-v4-flash`; no-tool judge off. Booking invariants (merged run): **4** `premature_booking`, **1** `wrong_time` (Google `happy-direct-slot-confirm`), **0** duplicate / leak. No-tool is the harness floor (all providers under the 3s p50 target; Google fastest at 1.7s). Booking Google p50 ~3.8s after infra re-run; OpenAI and Anthropic stay above 5s.
 

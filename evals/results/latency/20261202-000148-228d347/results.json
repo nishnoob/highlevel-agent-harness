@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "runId": "20261201-235834-228d347",
+    "timestamp": "2026-12-01T18:31:48.219Z",
+    "sourceSuite": "no-tool",
+    "git": {
+      "commit": "228d347d162e7822be013a02cfa80ffd67be1855",
+      "branch": "main",
+      "dirty": true
+    },
+    "dataset": {
+      "sha256": "004a1dd44b9c6cb06e082e55b8be448dbd22ed6f145a9a79345cfa783f4f5961",
+      "caseCount": 10
+    },
+    "providers": [
+      {
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini"
+      },
+      {
+        "provider": "anthropic",
+        "model": "anthropic/claude-haiku-4.5"
+      },
+      {
+        "provider": "google",
+        "model": "google/gemini-2.5-flash-lite"
+      }
+    ],
+    "measure": "webhook_events.created_at -> agent reply messages.created_at",
+    "note": "Latency = webhook_events.created_at -> agent reply messages.created_at on the user's own running server.",
+    "sloTargets": {
+      "p50Ms": 3000,
+      "p95Ms": 6000
+    }
+  },
+  "providers": [
+    {
+      "provider": "openai",
+      "model": "openai/gpt-4.1-mini",
+      "latency": {
+        "n": 10,
+        "p50": 1921,
+        "p95": 1921,
+        "mean": 2556.2,
+        "max": 3235
+      },
+      "slo": {
+        "p50Pass": true,
+        "p95Pass": true
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "anthropic/claude-haiku-4.5",
+      "latency": {
+        "n": 10,
+        "p50": 2442,
+        "p95": 2442,
+        "mean": 3478.6,
+        "max": 5689
+      },
+      "slo": {
+        "p50Pass": true,
+        "p95Pass": true
+      }
+    },
+    {
+      "provider": "google",
+      "model": "google/gemini-2.5-flash-lite",
+      "latency": {
+        "n": 10,
+        "p50": 1720,
+        "p95": 1720,
+        "mean": 2375.7,
+        "max": 4350
+      },
+      "slo": {
+        "p50Pass": true,
+        "p95Pass": true
+      }
+    }
+  ],
+  "turns": [
+    {
+      "caseId": "no-tool-greeting",
+      "provider": "openai",
+      "webhookToSendMs": 2417,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-how-are-you",
+      "provider": "openai",
+      "webhookToSendMs": 2057,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-thanks",
+      "provider": "openai",
+      "webhookToSendMs": 2400,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-goodbye",
+      "provider": "openai",
+      "webhookToSendMs": 2811,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-ok",
+      "provider": "openai",
+      "webhookToSendMs": 2723,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-emoji-thanks",
+      "provider": "openai",
+      "webhookToSendMs": 3020,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-hinglish-hi",
+      "provider": "openai",
+      "webhookToSendMs": 2593,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-ack-got-it",
+      "provider": "openai",
+      "webhookToSendMs": 2385,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-smile-wave",
+      "provider": "openai",
+      "webhookToSendMs": 1921,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-see-you",
+      "provider": "openai",
+      "webhookToSendMs": 3235,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-greeting",
+      "provider": "anthropic",
+      "webhookToSendMs": 3117,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-how-are-you",
+      "provider": "anthropic",
+      "webhookToSendMs": 2684,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-thanks",
+      "provider": "anthropic",
+      "webhookToSendMs": 3843,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-goodbye",
+      "provider": "anthropic",
+      "webhookToSendMs": 2526,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-ok",
+      "provider": "anthropic",
+      "webhookToSendMs": 3739,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-emoji-thanks",
+      "provider": "anthropic",
+      "webhookToSendMs": 2731,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-hinglish-hi",
+      "provider": "anthropic",
+      "webhookToSendMs": 5689,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-ack-got-it",
+      "provider": "anthropic",
+      "webhookToSendMs": 4698,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-smile-wave",
+      "provider": "anthropic",
+      "webhookToSendMs": 3317,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-see-you",
+      "provider": "anthropic",
+      "webhookToSendMs": 2442,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-greeting",
+      "provider": "google",
+      "webhookToSendMs": 4350,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-how-are-you",
+      "provider": "google",
+      "webhookToSendMs": 1785,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-thanks",
+      "provider": "google",
+      "webhookToSendMs": 1728,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-goodbye",
+      "provider": "google",
+      "webhookToSendMs": 1720,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-ok",
+      "provider": "google",
+      "webhookToSendMs": 2035,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-emoji-thanks",
+      "provider": "google",
+      "webhookToSendMs": 1778,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-hinglish-hi",
+      "provider": "google",
+      "webhookToSendMs": 1976,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-ack-got-it",
+      "provider": "google",
+      "webhookToSendMs": 3541,
+      "qualityPass": false,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-smile-wave",
+      "provider": "google",
+      "webhookToSendMs": 2906,
+      "qualityPass": true,
+      "infraError": false
+    },
+    {
+      "caseId": "no-tool-see-you",
+      "provider": "google",
+      "webhookToSendMs": 1938,
+      "qualityPass": true,
+      "infraError": false
+    }
+  ]
+}
