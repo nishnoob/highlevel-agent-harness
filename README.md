@@ -4,6 +4,75 @@
 OpenRouter-backed agent reply delivered with `POST /conversations/messages`. OAuth tokens, webhook dedupe, conversations, and harness
 config persist in local **Postgres** (`docker-compose` + `pgvector`). Traces and prompts live in optional **local Langfuse**.
 
+## Run the agent end to end
+
+Use a HighLevel **sandbox sub-account** (location) for install, webhooks, and chat.
+
+**Prerequisites:** Docker, Node.js, a HighLevel agency account with a sandbox sub-account, an [OpenRouter](https://openrouter.ai) API key, and a public tunnel (ngrok, Cloudflare Tunnel, etc.) so HighLevel can reach your app.
+
+```bash
+npm install
+cp .env.example .env.local
+# Fill variables (see Environment variables below)
+npm run dev   # Docker: Postgres up, migrations, Next.js on :3000
+```
+
+1. Copy [.env.example](.env.example) to `.env.local` and fill the **Required** variables in [Environment variables](#environment-variables).
+2. Start **Docker**, then `npm run dev`.
+3. Expose port **3000** with your tunnel. Configure the Marketplace app (below): **Redirect URL**, **InboundMessage** webhook, then **Install** on the sandbox location.
+4. Open the app **Install Link**, pick the sandbox sub-account, and authorize (tokens land in `oauth_tokens`).
+5. Run `npm run kb:ingest`.
+6. Open [http://localhost:3000/](http://localhost:3000/), chat from the widget, and confirm the reply in HighLevel and on [`/developers/inbox`](http://localhost:3000/developers/inbox).
+
+### HighLevel Marketplace app setup
+
+[marketplace.gohighlevel.com](https://marketplace.gohighlevel.com) → **My Apps** → your app (create one if needed).
+
+Optional per sandbox location: contact custom field **Langfuse Session URL** (type URL, key `contact.langfuse_session_url`) if you use session URL sync on contacts.
+
+#### Auth
+
+Register **Redirect URL** exactly as `HIGHLEVEL_REDIRECT_URI` (e.g. `https://YOUR-TUNNEL/api/oauth/callback`).
+
+**Scopes** (reinstall the app on the location after you change scopes):
+
+| Scope | Why |
+| --- | --- |
+| `conversations/message.write` | Send agent replies |
+| `conversations/message.readonly` | InboundMessage webhook + history |
+| `conversations.readonly` | Conversation search when webhook omits `conversationId` |
+| `contacts.readonly`, `contacts.write` | Widget form, handover tags and owner |
+| `users.readonly` | Handover owner on Skills config |
+| `calendars.readonly`, `calendars/events.readonly`, `calendars/events.write` | Booking |
+| `locations/customFields.readonly` | Budget / preferred time fields |
+| `locations.readonly` | Optional legacy (business time is IST) |
+| `oauth.write` | Agency → location token exchange |
+
+#### Webhook and install
+
+- Webhook URL: `https://YOUR-TUNNEL/api/webhooks/highlevel`, event **InboundMessage** enabled.
+- **Install Link** → choose sandbox sub-account → OAuth completes into the app database.
+
+### Environment variables
+
+Copy from [.env.example](.env.example). Set each value using the **Where to get it** column.
+
+| Variable | Required | Where to get it |
+| --- | --- | --- |
+| `HIGHLEVEL_CLIENT_ID` | Yes | Marketplace app → **Advanced Settings** → **Auth** → **Client Keys** |
+| `HIGHLEVEL_CLIENT_SECRET` | Yes | Same screen (shown once; regenerate if lost) |
+| `HIGHLEVEL_REDIRECT_URI` | Yes | Your callback URL, e.g. `https://YOUR-TUNNEL/api/oauth/callback`; must match a **Redirect URL** on the app |
+| `HIGHLEVEL_LOCATION_ID` | Yes | Sandbox sub-account id from the location URL (`/v2/location/<id>/...`) or **Settings** → **Business Profile** |
+| `OPENROUTER_API_KEY` | Yes | [openrouter.ai/keys](https://openrouter.ai/keys) |
+| `DATABASE_URL` | Yes | Default in `.env.example` matches [docker-compose.yml](docker-compose.yml); no change for local dev |
+| `NEXT_PUBLIC_HIGHLEVEL_WIDGET_ID` | Yes | Sub-account **Sites** → **Chat Widget** → **Get Code** → `data-widget-id` in the embed snippet |
+| `SKIP_WEBHOOK_VERIFY` | No | Default `false`; only `true` for local synthetic webhook POSTs (not real HighLevel traffic) |
+| `DEBUG_LOGS` | No | Set `true` for verbose server logs |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | No | Local dev: values in `.env.example` after `npm run langfuse:up` |
+| `NEXT_PUBLIC_LANGFUSE_BASE_URL`, `NEXT_PUBLIC_LANGFUSE_PROJECT_ID` | No | Same; used for inbox trace links |
+
+Eval-only variables are listed under [Evaluation](#evaluation).
+
 ## Documentation
 
 | Doc | Contents |
@@ -52,28 +121,6 @@ query last 50 messages → LLM with enabled skills → send reply → `agent_run
 
 Full notes: [docs/engineering.md#observability-and-langfuse](docs/engineering.md#observability-and-langfuse).
 
-## Setup
-
-```bash
-npm install
-cp .env.example .env.local
-# Fill HIGHLEVEL_*, OPENROUTER_API_KEY, DATABASE_URL, NEXT_PUBLIC_HIGHLEVEL_WIDGET_ID
-npm run dev   # starts Postgres (Docker must be running), migrates, then starts Next.js
-```
-
-Expose the app publicly so HighLevel can reach the webhook (ngrok, Cloudflare Tunnel, etc.).
-
-## Run the agent end to end
-
-Use a HighLevel **sandbox sub-account** (location) for install, webhooks, and chat:
-
-1. Start **Docker**, `npm install`, copy `.env.example` to `.env.local`, and fill `HIGHLEVEL_CLIENT_ID`, `HIGHLEVEL_CLIENT_SECRET`, `HIGHLEVEL_REDIRECT_URI`, sandbox `HIGHLEVEL_LOCATION_ID`, `OPENROUTER_API_KEY`, `DATABASE_URL`, and `NEXT_PUBLIC_HIGHLEVEL_WIDGET_ID`.
-2. Run `npm run dev`.
-3. Expose port 3000 with a tunnel. Register **`https://YOUR-TUNNEL/api/oauth/callback`** as the Marketplace **Redirect URL** (must match `HIGHLEVEL_REDIRECT_URI`) and **`https://YOUR-TUNNEL/api/webhooks/highlevel`** for **InboundMessage**. See [HighLevel Marketplace setup](#highlevel-marketplace-setup).
-4. Open the app **Install Link**, choose the sandbox sub-account, and authorize.
-5. Run `npm run kb:ingest`.
-6. Open [http://localhost:3000/](http://localhost:3000/), chat from the widget, confirm the reply in HighLevel and on [`/developers/inbox`](http://localhost:3000/developers/inbox).
-
 ## Local database and KB
 
 | Command | Purpose |
@@ -93,46 +140,6 @@ Default `DATABASE_URL`: `postgresql://convo_agent:convo_agent@localhost:5432/con
 
 **Operators:** [`/developers`](http://localhost:3000/developers) — **Inbox**, **Knowledge base**, **Model & Prompt**, **Skills** (not linked from the public storefront). Agent messages show run status and tool summary; links open Langfuse when configured.
 
-## HighLevel Marketplace setup
-
-[marketplace.gohighlevel.com](https://marketplace.gohighlevel.com) → **My Apps** → your app.
-
-Create contact custom field **Langfuse Session URL** (type URL, key `contact.langfuse_session_url`) in each sandbox location if you use session URL sync.
-
-### Auth
-
-**Redirect URL** must match `HIGHLEVEL_REDIRECT_URI` exactly (including `/api/oauth/callback`).
-
-**Scopes** (reinstall after changes):
-
-| Scope | Why |
-| --- | --- |
-| `conversations/message.write` | Send agent replies |
-| `conversations/message.readonly` | InboundMessage webhook + history |
-| `conversations.readonly` | Conversation search when webhook omits `conversationId` |
-| `contacts.readonly`, `contacts.write` | Widget form, handover tags and owner |
-| `users.readonly` | Handover owner on Skills config |
-| `calendars.readonly`, `calendars/events.readonly`, `calendars/events.write` | Booking |
-| `locations/customFields.readonly` | Budget / preferred time fields |
-| `locations.readonly` | Optional legacy (business time is IST) |
-| `oauth.write` | Agency → location token exchange |
-
-### Webhook and install
-
-- Webhook URL: `https://YOUR-TUNNEL/api/webhooks/highlevel`, event **InboundMessage** on.
-- **Install Link** → sub-account → tokens in `oauth_tokens`.
-
-### Environment variables
-
-Copy from [.env.example](.env.example) (grouped there with comments).
-
-| Group | Variables |
-| --- | --- |
-| **Required** | `HIGHLEVEL_CLIENT_ID`, `HIGHLEVEL_CLIENT_SECRET`, `HIGHLEVEL_REDIRECT_URI`, `HIGHLEVEL_LOCATION_ID`, `OPENROUTER_API_KEY`, `DATABASE_URL`, `NEXT_PUBLIC_HIGHLEVEL_WIDGET_ID` |
-| **Webhook / debug** | `SKIP_WEBHOOK_VERIFY` (default `false`), optional `DEBUG_LOGS` |
-| **Langfuse** | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `NEXT_PUBLIC_LANGFUSE_BASE_URL`, `NEXT_PUBLIC_LANGFUSE_PROJECT_ID` |
-| **Evals** | Optional `EVAL_*` and `EVAL_BOOKING_*` — see [evals/README.md](evals/README.md) |
-
 ## Webhook signatures and dedupe test
 
 Signatures use HighLevel public keys in `src/lib/verify.ts`. `SKIP_WEBHOOK_VERIFY=true` only for local synthetic POSTs.
@@ -145,7 +152,24 @@ With dev server running and verify skipped, POST the same body twice to `/api/we
 npm run eval:all
 ```
 
-Prerequisites: production build on the tunnel port, `eval:retrieval -- --setup`, no widget/config UI during the run. See [docs/qa.md](docs/qa.md) and [evals/README.md](evals/README.md).
+Prerequisites: production build on the tunnel port (`npm run build && npm run start`), `npm run eval:retrieval -- --setup`, no widget or config UI during the run. Details: [docs/qa.md](docs/qa.md) and [evals/README.md](evals/README.md).
+
+### Eval environment variables
+
+Add these to `.env.local` when running suites (see [evals/README.md](evals/README.md)).
+
+| Variable | When needed | Where to get it |
+| --- | --- | --- |
+| `EVAL_BOOKING_EMPTY_CALENDAR_ID` | **Required** for `eval:booking` | Sandbox: create a calendar with **no** availability; id from Calendars → calendar settings or URL |
+| `EVAL_BOOKING_RIVAL_CONTACT_ID` | **Required** for `eval:booking` | Second sandbox contact (name + email) for slot-taking cases; id from contact URL (`/contacts/detail/<id>`) |
+| `EVAL_HIGHLEVEL_CONVERSATION_PROVIDER_ID` | If HighLevel inbound API requires `conversationProviderId` | Conversation Provider id tied to your Marketplace app (see app conversation / provider settings); needs `conversations/message.write` |
+| `EVAL_HIGHLEVEL_CONTACT_ID`, `EVAL_HIGHLEVEL_CONVERSATION_ID` | Optional | Usually from `npm run eval:retrieval -- --setup` (cached in `evals/.eval-state.json`); set only to reuse an existing eval contact |
+| `EVAL_INBOUND_MODE` | Optional | Default `highlevel`; use `direct` + `SKIP_WEBHOOK_VERIFY=true` on server if inbound API is unavailable |
+| `EVAL_SERVER_URL` | Optional | Default `http://localhost:3000` (direct mode only) |
+| `EVAL_JUDGE_MODEL` | Optional | OpenRouter model id for LLM judge (default in eval runner) |
+| `EVAL_JUDGE_CONCURRENCY` | Optional | Default `6` |
+| `EVAL_HANDOVER_JUDGE_CALIBRATION_OK` | Optional | Set `1` after `eval:handover:judge-calibrate` passes |
+| `EVAL_BOOKING_JUDGE_CALIBRATION_OK` | Optional | Set `1` after `eval:booking:judge-calibrate` passes |
 
 ## Phase roadmap
 
