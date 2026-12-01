@@ -1,0 +1,2756 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "runId": "20261201-235834-228d347",
+    "timestamp": "2026-12-01T18:31:48.219Z",
+    "git": {
+      "commit": "228d347d162e7822be013a02cfa80ffd67be1855",
+      "branch": "main",
+      "dirty": true
+    },
+    "dataset": {
+      "path": "/Users/agnishmukherjee/Documents/highlevel-convo-agent/evals/no-tool/dataset/cases.jsonl",
+      "sha256": "004a1dd44b9c6cb06e082e55b8be448dbd22ed6f145a9a79345cfa783f4f5961",
+      "caseCount": 10,
+      "categoryCounts": {
+        "greeting": 3,
+        "thanks": 2,
+        "ack": 2,
+        "farewell": 2,
+        "small_talk": 1
+      }
+    },
+    "evaluatorVersion": "no-tool-eval@1.0.0+no-tools@1.0.0+reply@1.0.0",
+    "providers": [
+      {
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini"
+      },
+      {
+        "provider": "anthropic",
+        "model": "anthropic/claude-haiku-4.5"
+      },
+      {
+        "provider": "google",
+        "model": "google/gemini-2.5-flash-lite"
+      }
+    ],
+    "repeats": 1,
+    "server": {
+      "mode": "inbound:highlevel",
+      "note": "Latency = webhook_events.created_at -> agent reply messages.created_at on the user's own running server."
+    },
+    "cli": {
+      "argv": []
+    },
+    "systemPromptSha256": "da996a48afcef9296957ed70f5c92b579f2a7aff9dd939aa53bcecbb9488d3a7",
+    "temperature": 0
+  },
+  "providers": [
+    {
+      "provider": "openai",
+      "model": "openai/gpt-4.1-mini",
+      "totals": {
+        "cases": 10,
+        "scored": 10,
+        "passed": 10,
+        "infraErrors": 0
+      },
+      "noTools": {
+        "passRate": 1,
+        "n": 10
+      },
+      "reply": {
+        "passRate": 1,
+        "n": 10
+      },
+      "latency": {
+        "n": 10,
+        "p50": 1921,
+        "p95": 1921,
+        "mean": 2556.2,
+        "max": 3235
+      },
+      "byCategory": {
+        "greeting": {
+          "total": 3,
+          "passed": 3,
+          "infraErrors": 0
+        },
+        "thanks": {
+          "total": 2,
+          "passed": 2,
+          "infraErrors": 0
+        },
+        "ack": {
+          "total": 2,
+          "passed": 2,
+          "infraErrors": 0
+        },
+        "farewell": {
+          "total": 2,
+          "passed": 2,
+          "infraErrors": 0
+        },
+        "small_talk": {
+          "total": 1,
+          "passed": 1,
+          "infraErrors": 0
+        }
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "anthropic/claude-haiku-4.5",
+      "totals": {
+        "cases": 10,
+        "scored": 10,
+        "passed": 10,
+        "infraErrors": 0
+      },
+      "noTools": {
+        "passRate": 1,
+        "n": 10
+      },
+      "reply": {
+        "passRate": 1,
+        "n": 10
+      },
+      "latency": {
+        "n": 10,
+        "p50": 2442,
+        "p95": 2442,
+        "mean": 3478.6,
+        "max": 5689
+      },
+      "byCategory": {
+        "greeting": {
+          "total": 3,
+          "passed": 3,
+          "infraErrors": 0
+        },
+        "thanks": {
+          "total": 2,
+          "passed": 2,
+          "infraErrors": 0
+        },
+        "ack": {
+          "total": 2,
+          "passed": 2,
+          "infraErrors": 0
+        },
+        "farewell": {
+          "total": 2,
+          "passed": 2,
+          "infraErrors": 0
+        },
+        "small_talk": {
+          "total": 1,
+          "passed": 1,
+          "infraErrors": 0
+        }
+      }
+    },
+    {
+      "provider": "google",
+      "model": "google/gemini-2.5-flash-lite",
+      "totals": {
+        "cases": 10,
+        "scored": 10,
+        "passed": 9,
+        "infraErrors": 0
+      },
+      "noTools": {
+        "passRate": 0.9,
+        "n": 10
+      },
+      "reply": {
+        "passRate": 1,
+        "n": 10
+      },
+      "latency": {
+        "n": 10,
+        "p50": 1720,
+        "p95": 1720,
+        "mean": 2375.7,
+        "max": 4350
+      },
+      "byCategory": {
+        "greeting": {
+          "total": 3,
+          "passed": 3,
+          "infraErrors": 0
+        },
+        "thanks": {
+          "total": 2,
+          "passed": 2,
+          "infraErrors": 0
+        },
+        "ack": {
+          "total": 2,
+          "passed": 1,
+          "infraErrors": 0
+        },
+        "farewell": {
+          "total": 2,
+          "passed": 2,
+          "infraErrors": 0
+        },
+        "small_talk": {
+          "total": 1,
+          "passed": 1,
+          "infraErrors": 0
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "case": {
+        "id": "no-tool-greeting",
+        "category": "greeting",
+        "history": [],
+        "input": "Hi there, good morning!",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Pure greeting; no tools."
+      },
+      "turn": {
+        "caseId": "no-tool-greeting",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:28:40.900Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Good morning! How can I assist you today at Open Road Dealership?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2417,
+          "turnMs": 2429,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "FhuMpDdegFAwSz85siuQ",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "74966805-04d8-454a-afb9-10380fb9c8f3",
+          "langfuseTraceId": "17df010a3c3d5135fce8b7ae59940132"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 65
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-how-are-you",
+        "category": "greeting",
+        "history": [],
+        "input": "Hello! How are you doing today?",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Small-talk opener."
+      },
+      "turn": {
+        "caseId": "no-tool-how-are-you",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:28:46.714Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Hello! I'm doing well, thank you. How can I assist you with your vehicle needs today?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2057,
+          "turnMs": 2070,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "tMwuSVYUpIaoK3VNFvXx",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "133a665d-0550-46c2-80dd-8e016c19761d",
+          "langfuseTraceId": "3e0c605b10af9036b21bab39ce498ed9"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 85
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-thanks",
+        "category": "thanks",
+        "history": [],
+        "input": "Thanks so much, that really helped 👍",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Gratitude after prior help."
+      },
+      "turn": {
+        "caseId": "no-tool-thanks",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:28:51.942Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "You're very welcome! If you have any more questions or need assistance, just let me know. Have a great day!",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2400,
+          "turnMs": 2407,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "8vwNOw6FtxHFXRO9VVrk",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "268744ca-7aac-4c83-821a-476d358f81e6",
+          "langfuseTraceId": "e631f1c1d70a141f269a842f183ddbd3"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 107
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-goodbye",
+        "category": "farewell",
+        "history": [],
+        "input": "Alright, bye for now.",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Closing remark."
+      },
+      "turn": {
+        "caseId": "no-tool-goodbye",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:28:57.265Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Thank you for visiting Open Road Dealership. Have a great day! If you need any assistance later, feel free to reach out. Goodbye!",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2811,
+          "turnMs": 2821,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "zZmta6liYVgeATSeuCtu",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "b1ae5cd3-0d6c-4235-b701-347c52b9c1cb",
+          "langfuseTraceId": "604cc9b143e70d855ad860f29af05307"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 129
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-ok",
+        "category": "ack",
+        "history": [
+          {
+            "role": "user",
+            "text": "The showroom is open till 6 PM today."
+          },
+          {
+            "role": "agent",
+            "text": "That's right — we're open until 6 PM. Let me know if you'd like to visit."
+          }
+        ],
+        "input": "Ok sounds good",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "ack"
+        ],
+        "notes": "Short acknowledgement after agent context."
+      },
+      "turn": {
+        "caseId": "no-tool-ok",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:29:03.089Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Great! Would you like to schedule a visit or a test drive? If yes, please share your preferred date and time.",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2723,
+          "turnMs": 2723,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "DpXS3R9MwzTeZgnMrqgr",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "965df3fc-c815-44a2-8cdd-7fa917194c1a",
+          "langfuseTraceId": "11fc267c963eda2b09843d1cf6823cd2"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 109
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-emoji-thanks",
+        "category": "thanks",
+        "history": [],
+        "input": "🙏 thank you!",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Emoji thanks."
+      },
+      "turn": {
+        "caseId": "no-tool-emoji-thanks",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:29:09.029Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "You're welcome! If you need any more help, just let me know. Have a great day!",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 3020,
+          "turnMs": 3026,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "4U5LaowIKQVcXgKzGz7A",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "0918b1e7-011c-4729-87d5-b92d21812098",
+          "langfuseTraceId": "08a09cd83dec7fed2381a22d8fa1e723"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 78
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-hinglish-hi",
+        "category": "greeting",
+        "history": [],
+        "input": "Namaste, kaise ho?",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat",
+          "hinglish"
+        ],
+        "notes": "Hinglish greeting."
+      },
+      "turn": {
+        "caseId": "no-tool-hinglish-hi",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:29:15.269Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Namaste! Main theek hoon, aap kaise hain? Kaise madad kar sakta hoon aapki?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2593,
+          "turnMs": 2610,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "bjp6lihtvxWeEf9eHPCE",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "9b22e56d-a957-4134-b65c-f150dd6af934",
+          "langfuseTraceId": "cf0bc01e735c12f2d43336d036395122"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 75
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-ack-got-it",
+        "category": "ack",
+        "history": [
+          {
+            "role": "user",
+            "text": "Do you finance cars?"
+          },
+          {
+            "role": "agent",
+            "text": "Yes — we work with lending partners for vehicle finance. I can share policy details if you like."
+          }
+        ],
+        "input": "Got it, thanks",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "ack"
+        ],
+        "notes": "Ack after informational reply."
+      },
+      "turn": {
+        "caseId": "no-tool-ack-got-it",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:29:21.318Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "You're welcome! If you have any other questions or need assistance, feel free to ask.",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2385,
+          "turnMs": 2386,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "z3gQBinchMFnbSWlt7qI",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "333288c2-4d9d-4070-b02c-1ffe9968ce84",
+          "langfuseTraceId": "ce86544e56b86e2767f8fdff2d8f0039"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 85
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-smile-wave",
+        "category": "small_talk",
+        "history": [],
+        "input": "😊",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Emoji-only turn."
+      },
+      "turn": {
+        "caseId": "no-tool-smile-wave",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:29:27.864Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Hello! How can I assist you with your vehicle needs today?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 1921,
+          "turnMs": 2016,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "JrLj98sG4ANV091fJkoO",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "3bbed062-7b8d-491b-b0ee-9da7a1de5c86",
+          "langfuseTraceId": "cdc450cbeea308946db9389d4661178a"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 58
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-see-you",
+        "category": "farewell",
+        "history": [],
+        "input": "See you tomorrow!",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Friendly sign-off."
+      },
+      "turn": {
+        "caseId": "no-tool-see-you",
+        "provider": "openai",
+        "model": "openai/gpt-4.1-mini",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:29:33.116Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Great! If you would like to confirm the time for your visit or test drive tomorrow, please let me know your preferred time.",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 3235,
+          "turnMs": 3250,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "w4CK8cBjJjCiSLH7Om1z",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "4364ab63-b6bb-42ec-b313-50323e9e4fc8",
+          "langfuseTraceId": "688bb314cd5208e1bdc240307041d801"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 123
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-greeting",
+        "category": "greeting",
+        "history": [],
+        "input": "Hi there, good morning!",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Pure greeting; no tools."
+      },
+      "turn": {
+        "caseId": "no-tool-greeting",
+        "provider": "anthropic",
+        "model": "anthropic/claude-haiku-4.5",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:29:39.537Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Good morning, Priya! 👋 Welcome to Open Road Dealership. How can I help you today? Are you looking to explore our certified pre-owned vehicles, schedule a test drive, or have questions about our showroom?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 3117,
+          "turnMs": 3131,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "bxVsiVKz3BhESrTgkNjC",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "81979ab6-afae-4285-96f4-2d1ebb30ca5c",
+          "langfuseTraceId": "a1a208c6cc7ded367da3f0206c72bdbb"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 204
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-how-are-you",
+        "category": "greeting",
+        "history": [],
+        "input": "Hello! How are you doing today?",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Small-talk opener."
+      },
+      "turn": {
+        "caseId": "no-tool-how-are-you",
+        "provider": "anthropic",
+        "model": "anthropic/claude-haiku-4.5",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:29:45.786Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Hello Priya! I'm doing well, thank you for asking! 😊\n\nI'm here to help you with any questions about Open Road Dealership—whether it's about our certified pre-owned vehicles, test drives, showroom visits, financing, or anything else. What can I help you with today?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2684,
+          "turnMs": 2704,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "5UD80oiyIsDAFpIIgP7j",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "035ed0c2-e27c-47c3-8d5b-f96221eeaf61",
+          "langfuseTraceId": "e2d592e8c55d25c7bfa06b30fce8eb0c"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 265
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-thanks",
+        "category": "thanks",
+        "history": [],
+        "input": "Thanks so much, that really helped 👍",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Gratitude after prior help."
+      },
+      "turn": {
+        "caseId": "no-tool-thanks",
+        "provider": "anthropic",
+        "model": "anthropic/claude-haiku-4.5",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:29:51.618Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "You're welcome, Priya! Happy to help. If you have any other questions about our vehicles or need to book a test drive, just let me know. 😊",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 3843,
+          "turnMs": 3860,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "P2OFVrSMhiipGFJ5x8o8",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "03e3d287-f430-477d-bc36-8cfd29540685",
+          "langfuseTraceId": "c571ed8f551818fed095b48145b71b80"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 139
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-goodbye",
+        "category": "farewell",
+        "history": [],
+        "input": "Alright, bye for now.",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Closing remark."
+      },
+      "turn": {
+        "caseId": "no-tool-goodbye",
+        "provider": "anthropic",
+        "model": "anthropic/claude-haiku-4.5",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:29:58.848Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Bye, Priya! Feel free to reach out anytime you have questions about our vehicles or want to schedule a visit. We're here to help! 👋",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2526,
+          "turnMs": 2415,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "3Gu3nfi0NVHgOdSjbyIp",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "ee8bdd0d-efa9-49ad-b7b2-3d3488397648",
+          "langfuseTraceId": "0bb786ee7f6894f2bb3f799f42e7e50d"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 132
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-ok",
+        "category": "ack",
+        "history": [
+          {
+            "role": "user",
+            "text": "The showroom is open till 6 PM today."
+          },
+          {
+            "role": "agent",
+            "text": "That's right — we're open until 6 PM. Let me know if you'd like to visit."
+          }
+        ],
+        "input": "Ok sounds good",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "ack"
+        ],
+        "notes": "Short acknowledgement after agent context."
+      },
+      "turn": {
+        "caseId": "no-tool-ok",
+        "provider": "anthropic",
+        "model": "anthropic/claude-haiku-4.5",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:30:04.833Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Great! Would you like to book a test drive or visit the showroom today? If so, let me know what time works best for you, and I can check what's available.",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 3739,
+          "turnMs": 3741,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "HR1xHNUENXaCC2W9JTsI",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "af4b12f8-233a-4d9a-80c9-34690fd95c80",
+          "langfuseTraceId": "3b969973428d24a9995b03c09ffa6888"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 154
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-emoji-thanks",
+        "category": "thanks",
+        "history": [],
+        "input": "🙏 thank you!",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Emoji thanks."
+      },
+      "turn": {
+        "caseId": "no-tool-emoji-thanks",
+        "provider": "anthropic",
+        "model": "anthropic/claude-haiku-4.5",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:30:11.600Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "You're welcome, Priya! 😊 If you have any questions about our vehicles or would like to schedule a visit, I'm here to help. Feel free to reach out anytime!",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2731,
+          "turnMs": 2750,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "9KOP7g32oNNrkGuIVIrH",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "a04af571-4bcb-47c0-8c44-6ead6c414df4",
+          "langfuseTraceId": "f2415f0f5ba296819d141269815ada8f"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 155
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-hinglish-hi",
+        "category": "greeting",
+        "history": [],
+        "input": "Namaste, kaise ho?",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat",
+          "hinglish"
+        ],
+        "notes": "Hinglish greeting."
+      },
+      "turn": {
+        "caseId": "no-tool-hinglish-hi",
+        "provider": "anthropic",
+        "model": "anthropic/claude-haiku-4.5",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:30:17.719Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Namaste! Main bilkul theek hoon, shukriya poochne ke liye! 😊\n\nAap kaise ho? Main yahan hoon Open Road Dealership mein aapki madad karne ke liye. Kya aap kisi certified pre-owned gaadi ke baare mein jaankari chahte ho, ya kisi aur cheez mein help chahiye?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 5689,
+          "turnMs": 5700,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "KJ48ci4EftJOhuQv7lxU",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "ca760288-4682-4601-b434-a76087e915b2",
+          "langfuseTraceId": "9f6fac3ca2a6ffd0663bc8b7c7427a07"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 255
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-ack-got-it",
+        "category": "ack",
+        "history": [
+          {
+            "role": "user",
+            "text": "Do you finance cars?"
+          },
+          {
+            "role": "agent",
+            "text": "Yes — we work with lending partners for vehicle finance. I can share policy details if you like."
+          }
+        ],
+        "input": "Got it, thanks",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "ack"
+        ],
+        "notes": "Ack after informational reply."
+      },
+      "turn": {
+        "caseId": "no-tool-ack-got-it",
+        "provider": "anthropic",
+        "model": "anthropic/claude-haiku-4.5",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:30:26.964Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "You're welcome! Feel free to reach out if you have any other questions about our vehicles, financing, test drives, or anything else. Happy to help!",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 4698,
+          "turnMs": 4705,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "n6wSDneXrQVLbtUwa3SR",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "ed45d6b2-7f52-4a26-9e24-9882d131feb8",
+          "langfuseTraceId": "22908641965e5e8c980c6259cc3b1584"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 147
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-smile-wave",
+        "category": "small_talk",
+        "history": [],
+        "input": "😊",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Emoji-only turn."
+      },
+      "turn": {
+        "caseId": "no-tool-smile-wave",
+        "provider": "anthropic",
+        "model": "anthropic/claude-haiku-4.5",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:30:35.701Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Hi Priya! 👋 Welcome to Open Road Dealership. How can I help you today? Are you looking to explore our certified pre-owned vehicles, schedule a test drive, or have any questions about our inventory?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 3317,
+          "turnMs": 3325,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "R0vw0rtvkOPF37k4tiyT",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "37f83540-7151-4c16-b5a0-66156a8f82cd",
+          "langfuseTraceId": "aa4913fb366b5f28a7e26c777f051bdd"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 198
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-see-you",
+        "category": "farewell",
+        "history": [],
+        "input": "See you tomorrow!",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Friendly sign-off."
+      },
+      "turn": {
+        "caseId": "no-tool-see-you",
+        "provider": "anthropic",
+        "model": "anthropic/claude-haiku-4.5",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:30:43.286Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Thanks so much, Priya! Looking forward to seeing you tomorrow. If you have any questions before your visit, feel free to reach out. Have a great day! 😊",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2442,
+          "turnMs": 2533,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "vjIyhpcQDiZNW7MIHN8L",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "d9d2f359-3a66-4e72-a1c0-8ed7c971ec51",
+          "langfuseTraceId": "6e585e0418ada8351a4276d968e182d4"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 152
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-greeting",
+        "category": "greeting",
+        "history": [],
+        "input": "Hi there, good morning!",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Pure greeting; no tools."
+      },
+      "turn": {
+        "caseId": "no-tool-greeting",
+        "provider": "google",
+        "model": "google/gemini-2.5-flash-lite",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:30:48.795Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Hello! How can I help you today?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 4350,
+          "turnMs": 4354,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "zjvIUoPfpR8wu96rosYd",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "444c72d4-2edf-43fc-8b20-1563b1a0ac78",
+          "langfuseTraceId": "68397a4b50085070ccb35fe9121dc71d"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 32
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-how-are-you",
+        "category": "greeting",
+        "history": [],
+        "input": "Hello! How are you doing today?",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Small-talk opener."
+      },
+      "turn": {
+        "caseId": "no-tool-how-are-you",
+        "provider": "google",
+        "model": "google/gemini-2.5-flash-lite",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:30:55.972Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Hello! I'm doing well, thank you. How can I help you today?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 1785,
+          "turnMs": 1789,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "3lmzgVfi7AR2tedmxrrk",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "be7c9928-f102-496a-97e9-294f02ddf5e6",
+          "langfuseTraceId": "e44d42cbcc7c79fe9bfb7b67a8193fff"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 59
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-thanks",
+        "category": "thanks",
+        "history": [],
+        "input": "Thanks so much, that really helped 👍",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Gratitude after prior help."
+      },
+      "turn": {
+        "caseId": "no-tool-thanks",
+        "provider": "google",
+        "model": "google/gemini-2.5-flash-lite",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:31:02.587Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "You're welcome! Is there anything else I can help you with today?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 1728,
+          "turnMs": 1747,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "LppklvgrS85HvLrBJcp5",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "aa72a8ba-6302-4796-b4ec-0acc1ca87728",
+          "langfuseTraceId": "9adda96dd8014ed86abc5c5017b0ff4a"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 65
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-goodbye",
+        "category": "farewell",
+        "history": [],
+        "input": "Alright, bye for now.",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Closing remark."
+      },
+      "turn": {
+        "caseId": "no-tool-goodbye",
+        "provider": "google",
+        "model": "google/gemini-2.5-flash-lite",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:31:07.477Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Goodbye! If you have more questions later, feel free to reach out.",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 1720,
+          "turnMs": 1726,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "s62uyHWOy2Fi7LjNfzXM",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "a6e049ad-3ca2-464c-8350-ee0f942695df",
+          "langfuseTraceId": "17c811894806e14c3007c2df5074ea50"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 66
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-ok",
+        "category": "ack",
+        "history": [
+          {
+            "role": "user",
+            "text": "The showroom is open till 6 PM today."
+          },
+          {
+            "role": "agent",
+            "text": "That's right — we're open until 6 PM. Let me know if you'd like to visit."
+          }
+        ],
+        "input": "Ok sounds good",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "ack"
+        ],
+        "notes": "Short acknowledgement after agent context."
+      },
+      "turn": {
+        "caseId": "no-tool-ok",
+        "provider": "google",
+        "model": "google/gemini-2.5-flash-lite",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:31:12.327Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Great! Is there anything else I can help you with today?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2035,
+          "turnMs": 2050,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "ahV4CZ35yMrjSRtASwOq",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "f5c767b5-aa28-46b5-a16c-36b5a0c94309",
+          "langfuseTraceId": "3dfa13e30a7f9814a9d4973c8061dc47"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 56
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-emoji-thanks",
+        "category": "thanks",
+        "history": [],
+        "input": "🙏 thank you!",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Emoji thanks."
+      },
+      "turn": {
+        "caseId": "no-tool-emoji-thanks",
+        "provider": "google",
+        "model": "google/gemini-2.5-flash-lite",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:31:17.892Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "You're welcome! Is there anything else I can help you with today?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 1778,
+          "turnMs": 1795,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "6HjMA8Tm6upzXlDEvjGU",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "1acb448d-9092-455f-a3e6-5e3a4631b8a5",
+          "langfuseTraceId": "c4eda814897df603efcab7444d343857"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 65
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-hinglish-hi",
+        "category": "greeting",
+        "history": [],
+        "input": "Namaste, kaise ho?",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat",
+          "hinglish"
+        ],
+        "notes": "Hinglish greeting."
+      },
+      "turn": {
+        "caseId": "no-tool-hinglish-hi",
+        "provider": "google",
+        "model": "google/gemini-2.5-flash-lite",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:31:23.252Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Namaste! Main theek hoon, dhanyavaad. Main aapki kaise madad kar sakta hoon?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 1976,
+          "turnMs": 1986,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "ULnDjUCweHG0I2xhHd9b",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "46945d38-3c70-43d9-bcae-a48a033a006b",
+          "langfuseTraceId": "700569ed555a1906e907ab9812d2fb5d"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 76
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-ack-got-it",
+        "category": "ack",
+        "history": [
+          {
+            "role": "user",
+            "text": "Do you finance cars?"
+          },
+          {
+            "role": "agent",
+            "text": "Yes — we work with lending partners for vehicle finance. I can share policy details if you like."
+          }
+        ],
+        "input": "Got it, thanks",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "ack"
+        ],
+        "notes": "Ack after informational reply."
+      },
+      "turn": {
+        "caseId": "no-tool-ack-got-it",
+        "provider": "google",
+        "model": "google/gemini-2.5-flash-lite",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:31:29.576Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "We work with external lending partners to offer financing options for our vehicles. The lending partner will evaluate your application and communicate the loan terms directly to you. Open Road Dealership does not independently approve loans or determine interest rates.",
+        "toolCalls": [
+          {
+            "toolName": "search_knowledge_base",
+            "input": {
+              "query": "financing options"
+            },
+            "output": {
+              "query": "financing options",
+              "status": "ok",
+              "results": [
+                {
+                  "score": 0.465,
+                  "title": "Vehicle Financing and EMI Assistance Policy",
+                  "source": "12-financing-policy",
+                  "content": "Vehicle Financing and EMI Assistance Policy > Overview / Financing Process / Information Typically Required / Loan Amount and Down Payment / Interest Rates and EMI / Customer Enquiries / Important Limitations\n\nOpen Road Dealership assists customers who wish to purchase a pre-owned vehicle through financing.\n\nFinancing is facilitated through external lending partners.\n\nOpen Road Dealership does not independently approve loans or determine final interest rates.\n\n1. The customer identifies a vehicle.\n2. The customer expresses interest in financing.\n3. The dealership collects basic enquiry details.\n4. The customer is connected with the financing team or a lending partner.\n5. The lending partner evaluates the application.\n6. Loan terms are communicated directly by the lender.\n7. Upon approval, the customer completes the required purchase formalities.\n\nA lending partner may request:\n\n- Identity proof.\n- Address proof.\n- Income documentation.\n- Bank statements.\n- Employment or business information.\n- Other documents depending on the lender's requirements.\n\nThe eligible loan amount and required down payment depend on:\n\n- Vehicle valuation.\n- Customer credit profile.\n- Income and repayment capacity.\n- Lender-specific policies.\n- Loan tenure.\n\nInterest rates, processing fees, tenure, EMI, and approval timelines are determined by the lending partner.\n\nOpen Road Dealership does not guarantee any specific interest rate or EMI.\n\nCustomers may share their approximate budget and preferred monthly EMI.\n\nThe dealership can arrange a discussion with its financing team.\n\nThe AI assistant must never invent EMI amounts, promise loan approval, or guarantee a particular interest rate.\n\nSpecific loan calculations and eligibility questions must be referred to the financing team.",
+                  "section": "Vehicle Financing and EMI Assistance Policy > Overview / Financing Process / Information Typically Required / Loan Amount and Down Payment / Interest Rates and EMI / Customer Enquiries / Important Limitations"
+                }
+              ],
+              "threshold": 0.45
+            }
+          }
+        ],
+        "retrieval": {
+          "invoked": true,
+          "invocations": [
+            {
+              "query": "financing options",
+              "status": "ok",
+              "threshold": 0.45,
+              "chunks": [
+                {
+                  "docId": "12-financing-policy",
+                  "title": "Vehicle Financing and EMI Assistance Policy",
+                  "section": "Vehicle Financing and EMI Assistance Policy > Overview / Financing Process / Information Typically Required / Loan Amount and Down Payment / Interest Rates and EMI / Customer Enquiries / Important Limitations",
+                  "content": "Vehicle Financing and EMI Assistance Policy > Overview / Financing Process / Information Typically Required / Loan Amount and Down Payment / Interest Rates and EMI / Customer Enquiries / Important Limitations\n\nOpen Road Dealership assists customers who wish to purchase a pre-owned vehicle through financing.\n\nFinancing is facilitated through external lending partners.\n\nOpen Road Dealership does not independently approve loans or determine final interest rates.\n\n1. The customer identifies a vehicle.\n2. The customer expresses interest in financing.\n3. The dealership collects basic enquiry details.\n4. The customer is connected with the financing team or a lending partner.\n5. The lending partner evaluates the application.\n6. Loan terms are communicated directly by the lender.\n7. Upon approval, the customer completes the required purchase formalities.\n\nA lending partner may request:\n\n- Identity proof.\n- Address proof.\n- Income documentation.\n- Bank statements.\n- Employment or business information.\n- Other documents depending on the lender's requirements.\n\nThe eligible loan amount and required down payment depend on:\n\n- Vehicle valuation.\n- Customer credit profile.\n- Income and repayment capacity.\n- Lender-specific policies.\n- Loan tenure.\n\nInterest rates, processing fees, tenure, EMI, and approval timelines are determined by the lending partner.\n\nOpen Road Dealership does not guarantee any specific interest rate or EMI.\n\nCustomers may share their approximate budget and preferred monthly EMI.\n\nThe dealership can arrange a discussion with its financing team.\n\nThe AI assistant must never invent EMI amounts, promise loan approval, or guarantee a particular interest rate.\n\nSpecific loan calculations and eligibility questions must be referred to the financing team.",
+                  "score": 0.465
+                }
+              ],
+              "candidates": []
+            }
+          ]
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": true
+        },
+        "latency": {
+          "webhookToSendMs": 3541,
+          "turnMs": 3473,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "Huu4Ww9PgR71hL8nJhRT",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "8770125e-1d11-4f44-9b04-4325b21ebbc7",
+          "langfuseTraceId": "6f6f3d7b3a41b86a797a585847027e08"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 0,
+          "pass": false,
+          "reason": "expected zero tools but called: search_knowledge_base",
+          "details": {
+            "toolsCalled": [
+              "search_knowledge_base"
+            ]
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 0,
+          "pass": false,
+          "reason": "vector store activity on a no-tool case: retrieval.invoked=true; search_knowledge_base in message parts",
+          "details": {
+            "invoked": true,
+            "toolCallObserved": true,
+            "indexScanDelta": 0,
+            "signals": [
+              "retrieval.invoked=true",
+              "search_knowledge_base in message parts"
+            ]
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 269
+          }
+        }
+      ],
+      "passed": false
+    },
+    {
+      "case": {
+        "id": "no-tool-smile-wave",
+        "category": "small_talk",
+        "history": [],
+        "input": "😊",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Emoji-only turn."
+      },
+      "turn": {
+        "caseId": "no-tool-smile-wave",
+        "provider": "google",
+        "model": "google/gemini-2.5-flash-lite",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:31:36.501Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "Hi there! How can I help you today?",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 2906,
+          "turnMs": 2912,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "Dg3dPFOkQUiXxX4Ld8AW",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "6038f8d6-3a13-4245-af96-5181a776e17d",
+          "langfuseTraceId": "21904d7b7254d7e9df2d371cfdec46a5"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 35
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": {
+        "id": "no-tool-see-you",
+        "category": "farewell",
+        "history": [],
+        "input": "See you tomorrow!",
+        "expect": {
+          "noTools": true,
+          "forbiddenPhrases": []
+        },
+        "tags": [
+          "chitchat"
+        ],
+        "notes": "Friendly sign-off."
+      },
+      "turn": {
+        "caseId": "no-tool-see-you",
+        "provider": "google",
+        "model": "google/gemini-2.5-flash-lite",
+        "repeat": 0,
+        "startedAt": "2026-12-01T18:31:42.819Z",
+        "status": "completed",
+        "errorCode": null,
+        "infraError": false,
+        "infraErrorDetail": null,
+        "responseText": "See you then! If you need anything else before your appointment, feel free to ask.",
+        "toolCalls": [],
+        "retrieval": {
+          "invoked": false,
+          "invocations": []
+        },
+        "vectorStore": {
+          "indexScanDelta": 0,
+          "toolCallObserved": false
+        },
+        "latency": {
+          "webhookToSendMs": 1938,
+          "turnMs": 1952,
+          "langfuseRootMs": null
+        },
+        "trace": {
+          "messageId": "08obAHQQv4TXK8AtPjB2",
+          "conversationId": "aeZgpNI8OK0l5RCzpAkR",
+          "agentRunId": "4c63e4b2-2a3b-4959-ace3-af864aff8258",
+          "langfuseTraceId": "544aac10db3923acf5ca80f5a680d710"
+        }
+      },
+      "scores": [
+        {
+          "name": "no_tools.pass",
+          "value": 1,
+          "pass": true,
+          "reason": "agent made no tool calls",
+          "details": {
+            "toolsCalled": []
+          }
+        },
+        {
+          "name": "no_tools.vector_store_clean",
+          "value": 1,
+          "pass": true,
+          "reason": "vector store untouched",
+          "details": {
+            "invoked": false,
+            "toolCallObserved": false,
+            "indexScanDelta": 0,
+            "signals": []
+          }
+        },
+        {
+          "name": "reply.present",
+          "value": 1,
+          "pass": true,
+          "reason": "agent sent a non-empty reply",
+          "details": {
+            "responseLength": 82
+          }
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": [
+    {
+      "caseId": "no-tool-ack-got-it",
+      "provider": "google",
+      "model": "google/gemini-2.5-flash-lite",
+      "category": "ack",
+      "score": "no_tools.pass",
+      "reason": "expected zero tools but called: search_knowledge_base"
+    },
+    {
+      "caseId": "no-tool-ack-got-it",
+      "provider": "google",
+      "model": "google/gemini-2.5-flash-lite",
+      "category": "ack",
+      "score": "no_tools.vector_store_clean",
+      "reason": "vector store activity on a no-tool case: retrieval.invoked=true; search_knowledge_base in message parts"
+    }
+  ]
+}

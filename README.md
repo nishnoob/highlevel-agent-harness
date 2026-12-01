@@ -11,13 +11,13 @@ Latest production-path runs (one pass per case). Models: `openai/gpt-4.1-mini`, 
 | Suite | OpenAI | Anthropic | Google | Run |
 | --- | --- | --- | --- | --- |
 | Retrieval (28) | 24/28 (85.7%) | 26/28 (92.9%) | 27/28 (96.4%) | [Open retrieval report](https://nishnoob.github.io/highlevel-agent-harness/latest/retrieval/report.html) |
-| No-tool (10) | — | — | — | [Open no-tool report](https://nishnoob.github.io/highlevel-agent-harness/latest/no-tool/report.html) |
+| No-tool (10) | 10/10 (p50 1.9s) | 10/10 (p50 2.4s) | 9/10 (p50 1.7s) | [Open no-tool report](https://nishnoob.github.io/highlevel-agent-harness/latest/no-tool/report.html) |
 | Handover (27) | 17/27 | 22/27 | 21/25, 2 infra | [Open handover report](https://nishnoob.github.io/highlevel-agent-harness/latest/handover/report.html) |
 | Booking (22) | 21/22 | 21/22 | 0 scored, 22 infra | [Open booking report](https://nishnoob.github.io/highlevel-agent-harness/latest/booking/report.html) |
 
 Report links point at `latest/` on GitHub Pages. To publish a new run, run `npm run eval:promote -- <retrieval|no-tool|handover|booking> <run-id>`, update the table, and commit `evals/results/latest/`.
 
-Retrieval and handover used judge `deepseek/deepseek-v4-flash`; booking judge was off. On the OpenAI booking run: **1** `premature_booking` invariant, **0** duplicate / wrong-time / leak. p50 latency is above 3s on every suite (Google is fastest on retrieval and handover).
+Retrieval and handover used judge `deepseek/deepseek-v4-flash`; booking and no-tool judges were off. On the OpenAI booking run: **1** `premature_booking` invariant, **0** duplicate / wrong-time / leak. No-tool is the harness floor (all providers under the 3s p50 target; Google fastest at 1.7s). Tool-heavy suites still sit above 3s p50.
 
 ### Failure analysis
 
@@ -25,6 +25,7 @@ Retrieval and handover used judge `deepseek/deepseek-v4-flash`; booking judge wa
 - **Evaluator false failures inflate the miss rate.** Retrieval groundedness rejected correct answers for words like "typical" and "mainly" (`kb-test-drive-slot-length`, `kb-warranty-duration`, `kb-warranty-tyres-excluded`). Handover grounding cannot see calendar tool output, so `normal-creta-test-drive-saturday` failed for OpenAI and Google even though the slots matched the tool. The `₹1` forbidden-phrase check is a substring of a correct EMI abstention (`₹11.25 lakh`). The handover-mention regex is English-only and failed Google's Devanagari handover on `explicit-hinglish-insaan-se-baat`. Tone / "shortly" judging is inconsistent across near-identical replies.
 - **Real model misses.** OpenAI skipped `update_contact_field` on `skill-update-contact-budget`. OpenAI's handover reason accuracy is 71.4% (four reason labels wrong: escalation topics tagged `frustration`, one frustration tagged `explicit_request`); Anthropic and Google were 100% on reason. OpenAI and Anthropic did not hand over on sarcastic `frustration-sarcasm-bad-review` (Google's run was an infra error, so it was not scored). False-positive handover rate was 0% on every provider.
 - **Booking is a single-provider sample.** The only failure is `happy-direct-slot-confirm`: OpenAI booked on "please book Thursday at 12:00 PM" without a read-back. The appointment time was correct. The same case passed on the previous run with the same prompt, skill, model, and temperature 0, so this is sampling variance against a prompt-only confirmation rule. Anthropic and Google have no full booking run. Slot-taken alternatives ignore the requested time of day; the suite does not score that, so the 21/22 hides it.
+- **No-tool miss.** Google called a tool on `no-tool-ack-got-it` (9/10); OpenAI and Anthropic stayed at zero tools on every case.
 - **Infra, not quality.** Google handover had 2 unscored cases (LLM timeout, inbound `fetch failed`). A Google timeout left the CRM tag set while `handed_over_at` stayed null — tag is written before local handover state.
 
 Full RCAs: [retrieval](evals/results/20261201-135645-28f3c48/rca-20261201-134638-28f3c48.md), [handover](evals/results/handover/20261201-165926-6da29df/rca.md), [booking](evals/results/booking/20261201-203905-6fd9d8c/rca-20261201-203905-6fd9d8c.md).
