@@ -1,4 +1,13 @@
-export const LLM_PROVIDER_IDS = ["openai", "anthropic", "google"] as const;
+export const LLM_PROVIDER_IDS = [
+  "openai",
+  "anthropic",
+  "google",
+  "deepseek",
+  "meta-llama",
+  "mistralai",
+  "x-ai",
+  "qwen",
+] as const;
 
 export type LLMProviderId = (typeof LLM_PROVIDER_IDS)[number];
 
@@ -29,7 +38,37 @@ export const PROVIDER_CATALOG: Record<LLMProviderId, ProviderCatalogEntry> = {
     id: "google",
     label: "Google Gemini",
     slugPrefix: "google/",
-    defaultModel: "google/gemini-3.6-flash",
+    defaultModel: "google/gemini-2.5-flash-lite",
+  },
+  deepseek: {
+    id: "deepseek",
+    label: "DeepSeek",
+    slugPrefix: "deepseek/",
+    defaultModel: "deepseek/deepseek-v4-flash",
+  },
+  "meta-llama": {
+    id: "meta-llama",
+    label: "Meta Llama",
+    slugPrefix: "meta-llama/",
+    defaultModel: "meta-llama/llama-4-scout",
+  },
+  mistralai: {
+    id: "mistralai",
+    label: "Mistral",
+    slugPrefix: "mistralai/",
+    defaultModel: "mistralai/mistral-small-2603",
+  },
+  "x-ai": {
+    id: "x-ai",
+    label: "xAI Grok",
+    slugPrefix: "x-ai/",
+    defaultModel: "x-ai/grok-4.6",
+  },
+  qwen: {
+    id: "qwen",
+    label: "Qwen",
+    slugPrefix: "qwen/",
+    defaultModel: "qwen/qwen3.8-flash",
   },
 };
 

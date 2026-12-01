@@ -4,7 +4,10 @@ import type { ProviderId } from "../../core/types";
 
 export type ProviderTarget = { provider: ProviderId; model: string };
 
-export const PROVIDER_TARGETS: ProviderTarget[] = LLM_PROVIDER_IDS.map((provider) => ({
+/** Default eval matrix (not every catalog family). */
+const EVAL_DEFAULT_PROVIDER_IDS = ["openai", "anthropic", "google"] as const satisfies readonly ProviderId[];
+
+export const PROVIDER_TARGETS: ProviderTarget[] = EVAL_DEFAULT_PROVIDER_IDS.map((provider) => ({
   provider,
   model: PROVIDER_CATALOG[provider].defaultModel,
 }));

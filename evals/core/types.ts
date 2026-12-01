@@ -2,9 +2,11 @@
  * Shared contract for the eval suite. Evaluators depend ONLY on these types:
  * no Langfuse, no DB, no app imports. Keep it that way.
  */
+import type { LLMProviderId } from "@/lib/llm/catalog";
+
 import type { EvalCase } from "../retrieval/dataset/schema";
 
-export type ProviderId = "openai" | "anthropic" | "google";
+export type ProviderId = LLMProviderId;
 
 export type RetrievedChunk = {
   /** KB document id (file basename), from the tool result `source` field. */

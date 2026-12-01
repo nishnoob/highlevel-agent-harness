@@ -3,7 +3,7 @@
 // The README links point at the latest/ paths, which GitHub Pages serves, so they
 // stay stable across runs. Only promote the run the README cites.
 //
-// Usage: npm run eval:promote -- <retrieval|handover|booking> <run-dir-name>
+// Usage: npm run eval:promote -- <retrieval|no-tool|handover|booking> <run-dir-name>
 
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -12,6 +12,7 @@ const RESULTS = resolve("evals/results");
 // Retrieval runs live directly under evals/results; handover and booking have their own folder.
 const SUITE_DIRS = {
   retrieval: RESULTS,
+  "no-tool": join(RESULTS, "no-tool"),
   handover: join(RESULTS, "handover"),
   booking: join(RESULTS, "booking"),
 };
@@ -19,7 +20,7 @@ const SUITE_DIRS = {
 const [suite, runId] = process.argv.slice(2);
 
 if (!suite || !runId || !Object.hasOwn(SUITE_DIRS, suite) || runId.includes("/")) {
-  console.error("Usage: npm run eval:promote -- <retrieval|handover|booking> <run-dir-name>");
+  console.error("Usage: npm run eval:promote -- <retrieval|no-tool|handover|booking> <run-dir-name>");
   process.exit(1);
 }
 

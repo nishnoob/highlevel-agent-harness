@@ -1,16 +1,17 @@
 # Evaluation suites
 
-## Full run (all three suites)
+## Full run (all suites)
 
 ```bash
 npm run eval:all
 ```
 
-Runs **retrieval**, then **handover**, then **booking** in one go: every case, providers `openai`, `anthropic`, and `google`, **one pass** (no repeats). Stops on the first suite that fails preflight or exits with an infra error. The individual suite commands below are unchanged if you only need one area.
+Runs **retrieval**, then **no-tool**, then **handover**, then **booking** in one go: every case, providers `openai`, `anthropic`, and `google`, **one pass** (no repeats). Stops on the first suite that fails preflight or exits with an infra error. The individual suite commands below are unchanged if you only need one area.
 
 | Suite | Report directory |
 | --- | --- |
 | Retrieval | `evals/results/<timestamp>-<sha>/` |
+| No-tool | `evals/results/no-tool/<timestamp>-<sha>/` |
 | Handover | `evals/results/handover/<timestamp>-<sha>/` |
 | Booking | `evals/results/booking/<timestamp>-<sha>/` |
 
@@ -62,6 +63,22 @@ What each command is for:
   turns. Run after editing anything in `retrieval/evaluators/`.
 
 Output: `evals/results/<timestamp>-<sha>/{results.json,report.md,report.html}`.
+
+## No-tool-call suite
+
+`npm run eval:no-tool` runs single-turn cases that must complete with **zero tool calls** and a non-empty reply. It
+measures the harness **latency floor** (one LLM generation + HighLevel send) on the same production webhook path as
+retrieval. Reports lead with a **quickest turns** table and p50/p95 SLO cards (targets: 3s / 6s). No LLM judge.
+
+```
+npm run eval:no-tool -- --setup              # reuses the retrieval sandbox contact
+npm run eval:no-tool -- --providers openai   # one provider, all cases
+npm run eval:no-tool                         # all cases, all providers
+npm run eval:no-tool:validate                # dataset checks (offline)
+npm run eval:no-tool:selfcheck               # evaluator unit checks (offline)
+```
+
+Results: `evals/results/no-tool/<timestamp>-<sha>/`.
 
 ## Human handover suite
 

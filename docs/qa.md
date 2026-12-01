@@ -16,11 +16,12 @@ How agent behavior is measured against the HighLevel sandbox. Setup commands liv
 npm run eval:all
 ```
 
-Runs **retrieval → handover → booking**, all cases, providers `openai`, `anthropic`, `google`, **one pass** each. Stops on first suite preflight/infra failure.
+Runs **retrieval → no-tool → handover → booking**, all cases, providers `openai`, `anthropic`, `google`, **one pass** each. Stops on first suite preflight/infra failure.
 
 | Suite | Command | Reports |
 | --- | --- | --- |
 | Retrieval | `npm run eval:retrieval` | `evals/results/<timestamp>-<sha>/` |
+| No-tool | `npm run eval:no-tool` | `evals/results/no-tool/<timestamp>-<sha>/` |
 | Handover | `npm run eval:handover` | `evals/results/handover/<timestamp>-<sha>/` |
 | Booking | `npm run eval:booking` | `evals/results/booking/<timestamp>-<sha>/` |
 
@@ -35,6 +36,12 @@ Each run writes `results.json`, `report.md`, `report.html`.
 Categories: `kb_lookup`, `chitchat`, `skill_only`, `ambiguous`, `followup`, `kb_absent`. Scores include retrieval trigger, ranking (precision/recall/MRR), groundedness, abstention, required/forbidden facts, latency (webhook receipt → reply stored). Optional `--langfuse` publish. Optional `--fail-under` for pass-rate gate (retrieval only).
 
 Offline checks: `npm run eval:retrieval:validate`, `npm run eval:retrieval:selfcheck`.
+
+### No-tool (10 cases)
+
+Greetings, thanks, acks, farewells — every turn must use **zero tools** and return a non-empty reply. Scores latency (p50/p95 vs 3s/6s SLO) and publishes a **quickest turns** ranking in `report.html`. Deterministic only (no judge).
+
+Offline: `npm run eval:no-tool:validate`, `npm run eval:no-tool:selfcheck`.
 
 ### Handover (27 cases)
 

@@ -11,10 +11,11 @@ Latest production-path runs (one pass per case). Models: `openai/gpt-4.1-mini`, 
 | Suite | OpenAI | Anthropic | Google | Run |
 | --- | --- | --- | --- | --- |
 | Retrieval (28) | 24/28 (85.7%) | 26/28 (92.9%) | 27/28 (96.4%) | [Open retrieval report](https://nishnoob.github.io/highlevel-agent-harness/latest/retrieval/report.html) |
+| No-tool (10) | — | — | — | [Open no-tool report](https://nishnoob.github.io/highlevel-agent-harness/latest/no-tool/report.html) |
 | Handover (27) | 17/27 | 22/27 | 21/25, 2 infra | [Open handover report](https://nishnoob.github.io/highlevel-agent-harness/latest/handover/report.html) |
 | Booking (22) | 21/22 | 21/22 | 0 scored, 22 infra | [Open booking report](https://nishnoob.github.io/highlevel-agent-harness/latest/booking/report.html) |
 
-Report links point at `latest/` on GitHub Pages. To publish a new run, run `npm run eval:promote -- <retrieval|handover|booking> <run-id>`, update the table, and commit `evals/results/latest/`.
+Report links point at `latest/` on GitHub Pages. To publish a new run, run `npm run eval:promote -- <retrieval|no-tool|handover|booking> <run-id>`, update the table, and commit `evals/results/latest/`.
 
 Retrieval and handover used judge `deepseek/deepseek-v4-flash`; booking judge was off. On the OpenAI booking run: **1** `premature_booking` invariant, **0** duplicate / wrong-time / leak. p50 latency is above 3s on every suite (Google is fastest on retrieval and handover).
 
@@ -179,6 +180,6 @@ I approached this assignment as an end-to-end owner across Product, Design, Engi
 | **Product** | Scoped Open Road Dealership, core jobs (RAG, capture, booking, handover), abstention rules, and v1 boundaries around the real widget harness. |
 | **Design** | Storefront + widget CTAs, operator inbox-first UX, conversation flows, failure/handover behavior; Langfuse for deep inspection instead of a custom trace UI. |
 | **Engineering** | Harness, Postgres message store, OpenRouter tool loop, skills/KB, CRM/calendar integrations, and local Langfuse. |
-| **QA** | Production-path eval suites (retrieval, handover, booking), deterministic gates, traces for RCA, and `npm run eval:all` for regression comparison. |
+| **QA** | Production-path eval suites (retrieval, no-tool, handover, booking), deterministic gates, traces for RCA, and `npm run eval:all` for regression comparison. |
 
 Multi-hat trade-offs, evidence, and honest gaps: [docs/team-of-one.md](docs/team-of-one.md).
