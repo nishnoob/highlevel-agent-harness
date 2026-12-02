@@ -27,14 +27,52 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { agentConfigSchema, type AgentHarnessConfig } from "@/lib/agent/config-schemas";
+import {
+  agentConfigSchema,
+  REASONING_EFFORT_VALUES,
+  type AgentHarnessConfig,
+  type ReasoningEffort,
+} from "@/lib/agent/config-schemas";
 import {
   LLM_PROVIDER_IDS,
   OPENROUTER_ENV_KEY,
   PROVIDER_CATALOG,
   type LLMProviderId,
 } from "@/lib/llm/catalog";
-import type { ProviderModelOptions } from "@/lib/llm/openrouter-models";
+import type { ProviderModelOption, ProviderModelOptions } from "@/lib/llm/openrouter-models";
+
+function isReasoningEffort(value: string): value is ReasoningEffort {
+  return (REASONING_EFFORT_VALUES as readonly string[]).includes(value);
+}
+
+function effortOptionsForModel(
+  modelId: string,
+  choices: ProviderModelOption[],
+): ReasoningEffort[] | null {
+  const entry = choices.find((m) => m.id === modelId);
+  if (!entry?.reasoning) return null;
+  const listed = entry.reasoning.supportedEfforts;
+  if (listed && listed.length > 0) {
+    return listed.filter(isReasoningEffort);
+  }
+  return [...REASONING_EFFORT_VALUES];
+}
+
+function clampReasoningEffort(
+  current: ReasoningEffort,
+  modelId: string,
+  choices: ProviderModelOption[],
+): ReasoningEffort {
+  const options = effortOptionsForModel(modelId, choices);
+  if (!options) return current;
+  if (options.includes(current)) return current;
+  if (options.includes("none")) return "none";
+  const defaultEffort = choices.find((m) => m.id === modelId)?.reasoning?.defaultEffort;
+  if (defaultEffort && isReasoningEffort(defaultEffort) && options.includes(defaultEffort)) {
+    return defaultEffort;
+  }
+  return options[options.length - 1]!;
+}
 
 type ModelsApiResponse = {
   models?: ProviderModelOptions;
@@ -62,6 +100,7 @@ export default function AgentConfigModelPage() {
       model: PROVIDER_CATALOG.openai.defaultModel,
       systemPrompt: "",
       temperature: 0.4,
+      reasoningEffort: "none",
     },
   });
 
@@ -80,6 +119,7 @@ export default function AgentConfigModelPage() {
           model: data.config.model,
           systemPrompt: data.config.systemPrompt,
           temperature: data.config.temperature,
+          reasoningEffort: data.config.reasoningEffort ?? "none",
         });
         setOpenRouterConfigured(Boolean(data.openRouterConfigured));
         if (data.config.updatedAt) setUpdatedAt(data.config.updatedAt);
@@ -129,6 +169,8 @@ export default function AgentConfigModelPage() {
       ? [{ id: currentModel, label: `${currentModel} (not listed by OpenRouter)` }, ...listedModels]
       : listedModels;
 
+  const reasoningEffortChoices = effortOptionsForModel(currentModel, modelChoices);
+
   async function onSubmit(values: AgentHarnessConfig) {
     setLoadError(null);
 
@@ -150,6 +192,7 @@ export default function AgentConfigModelPage() {
       model: data.config.model,
       systemPrompt: data.config.systemPrompt,
       temperature: data.config.temperature,
+      reasoningEffort: data.config.reasoningEffort ?? "none",
     });
     setOpenRouterConfigured(Boolean(data.openRouterConfigured));
     if (data.config.updatedAt) setUpdatedAt(data.config.updatedAt);
@@ -213,6 +256,16 @@ export default function AgentConfigModelPage() {
                               shouldDirty: true,
                               shouldValidate: true,
                             });
+                            const nextChoices = modelOptions?.[nextProvider] ?? [];
+                            const effort = clampReasoningEffort(
+                              form.getValues("reasoningEffort"),
+                              nextModel,
+                              nextChoices,
+                            );
+                            form.setValue("reasoningEffort", effort, {
+                              shouldDirty: true,
+                              shouldValidate: true,
+                            });
                           }}
                         >
                           <FormControl>
@@ -239,7 +292,22 @@ export default function AgentConfigModelPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>OpenRouter model slug</FormLabel>
-                        <Select value={field.value} onValueChange={field.onChange} disabled={!modelOptions}>
+                        <Select
+                          value={field.value}
+                          onValueChange={(val) => {
+                            field.onChange(val);
+                            const effort = clampReasoningEffort(
+                              form.getValues("reasoningEffort"),
+                              val,
+                              modelChoices,
+                            );
+                            form.setValue("reasoningEffort", effort, {
+                              shouldDirty: true,
+                              shouldValidate: true,
+                            });
+                          }}
+                          disabled={!modelOptions}
+                        >
                           <FormControl>
                             <SelectTrigger className="w-full bg-background">
                               <SelectValue placeholder={modelOptions ? "Select a model" : "Loading models…"} />
@@ -279,29 +347,57 @@ export default function AgentConfigModelPage() {
                 />
 
                 <div className="flex shrink-0 flex-wrap items-end justify-between gap-4">
-                  <FormField
-                    control={form.control}
-                    name="temperature"
-                    render={({ field }) => (
-                      <FormItem className="w-40">
-                        <FormLabel>Temperature (0 – 2)</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            step="0.1"
-                            min={0}
-                            max={2}
-                            value={Number.isNaN(field.value) ? "" : field.value}
-                            onChange={(e) => {
-                              const raw = e.target.value;
-                              field.onChange(raw === "" ? 0 : Number(raw));
-                            }}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  <div className="flex flex-wrap gap-4">
+                    <FormField
+                      control={form.control}
+                      name="temperature"
+                      render={({ field }) => (
+                        <FormItem className="w-40">
+                          <FormLabel>Temperature (0 – 2)</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              step="0.1"
+                              min={0}
+                              max={2}
+                              value={Number.isNaN(field.value) ? "" : field.value}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                field.onChange(raw === "" ? 0 : Number(raw));
+                              }}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    {reasoningEffortChoices ? (
+                      <FormField
+                        control={form.control}
+                        name="reasoningEffort"
+                        render={({ field }) => (
+                          <FormItem className="w-48">
+                            <FormLabel>Reasoning effort</FormLabel>
+                            <Select value={field.value} onValueChange={field.onChange}>
+                              <FormControl>
+                                <SelectTrigger className="w-full bg-background">
+                                  <SelectValue placeholder="Select effort" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {reasoningEffortChoices.map((effort) => (
+                                  <SelectItem key={effort} value={effort}>
+                                    {effort}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    ) : null}
+                  </div>
                   <span className="flex-1 pb-2 text-xs text-muted-foreground">
                     {updatedAt ? `Last updated ${new Date(updatedAt).toLocaleTimeString()}` : ""}
                   </span>

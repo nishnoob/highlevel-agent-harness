@@ -36,6 +36,7 @@ export async function PUT(req: Request) {
     provider: saved.provider,
     model: saved.model,
     temp: saved.temperature,
+    reasoningEffort: saved.reasoningEffort,
   });
 
   return Response.json({

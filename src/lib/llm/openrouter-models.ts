@@ -1,11 +1,25 @@
 import { LLM_PROVIDER_IDS, PROVIDER_CATALOG, type LLMProviderId } from "@/lib/llm/catalog";
 
+export type ProviderModelReasoningMeta = {
+  supportedEfforts: string[] | null;
+  mandatory?: boolean;
+  defaultEffort?: string;
+};
+
 export type ProviderModelOption = {
   id: string;
   label: string;
+  reasoning?: ProviderModelReasoningMeta | null;
 };
 
 export type ProviderModelOptions = Record<LLMProviderId, ProviderModelOption[]>;
+
+type OpenRouterModelReasoning = {
+  supported_efforts?: string[] | null;
+  mandatory?: boolean;
+  default_effort?: string;
+  default_enabled?: boolean;
+};
 
 type OpenRouterModel = {
   id: string;
@@ -13,7 +27,18 @@ type OpenRouterModel = {
   created?: number;
   architecture?: { output_modalities?: string[] };
   supported_parameters?: string[];
+  reasoning?: OpenRouterModelReasoning | null;
 };
+
+function mapModelReasoning(model: OpenRouterModel): ProviderModelReasoningMeta | undefined {
+  const reasoning = model.reasoning;
+  if (reasoning == null || typeof reasoning !== "object") return undefined;
+  return {
+    supportedEfforts: reasoning.supported_efforts ?? null,
+    mandatory: reasoning.mandatory,
+    defaultEffort: reasoning.default_effort,
+  };
+}
 
 const OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models";
 
@@ -43,11 +68,15 @@ export async function listProviderModels(): Promise<ProviderModelOptions> {
     grouped[provider] = models
       .filter((model) => isUsableChatModel(provider, model))
       .sort((a, b) => (b.created ?? 0) - (a.created ?? 0))
-      .map((model) => ({
-        id: model.id,
-        // OpenRouter names look like "Google: Gemini 3.6 Flash"; drop the vendor prefix.
-        label: model.name?.replace(/^[^:]+:\s*/, "") || model.id,
-      }));
+      .map((model) => {
+        const reasoning = mapModelReasoning(model);
+        return {
+          id: model.id,
+          // OpenRouter names look like "Google: Gemini 3.6 Flash"; drop the vendor prefix.
+          label: model.name?.replace(/^[^:]+:\s*/, "") || model.id,
+          ...(reasoning !== undefined ? { reasoning } : {}),
+        };
+      });
   }
   return grouped;
 }

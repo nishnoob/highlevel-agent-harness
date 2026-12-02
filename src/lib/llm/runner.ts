@@ -107,11 +107,19 @@ export async function streamAgentTurn(params: StreamAgentTurnParams): Promise<St
   try {
     onStart?.();
 
+    const reasoningEffort = config.reasoningEffort;
     const baseStreamParams = {
       model: resolveLanguageModel(config.model),
       instructions,
       messages,
       temperature: config.temperature,
+      providerOptions: {
+        openrouter: {
+          reasoning: {
+            effort: reasoningEffort,
+          },
+        },
+      },
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       maxRetries: 1,
       abortSignal: combinedSignal,

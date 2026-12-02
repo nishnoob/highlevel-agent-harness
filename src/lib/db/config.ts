@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 
-import type { AgentHarnessConfig } from "@/lib/agent/config-schemas";
+import { REASONING_EFFORT_VALUES, type AgentHarnessConfig, type ReasoningEffort } from "@/lib/agent/config-schemas";
 import { getDb } from "@/lib/db/client";
 import { agentConfig } from "@/lib/db/schema";
 import type { LLMProviderId } from "@/lib/llm/catalog";
@@ -14,6 +14,7 @@ type ConfigRow = {
   model: string;
   systemPrompt: string;
   temperature: number;
+  reasoningEffort: string;
   updatedAt: Date;
 };
 
@@ -23,6 +24,9 @@ function rowToConfig(row: ConfigRow): StoredAgentConfig {
     model: row.model,
     systemPrompt: row.systemPrompt,
     temperature: row.temperature,
+    reasoningEffort: (REASONING_EFFORT_VALUES as readonly string[]).includes(row.reasoningEffort)
+      ? (row.reasoningEffort as ReasoningEffort)
+      : "none",
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -34,6 +38,7 @@ export async function readAgentConfig(): Promise<StoredAgentConfig | null> {
       model: agentConfig.model,
       systemPrompt: agentConfig.systemPrompt,
       temperature: agentConfig.temperature,
+      reasoningEffort: agentConfig.reasoningEffort,
       updatedAt: agentConfig.updatedAt,
     })
     .from(agentConfig)
@@ -51,6 +56,7 @@ export async function upsertAgentConfig(config: AgentHarnessConfig): Promise<Sto
       model: config.model,
       systemPrompt: config.systemPrompt,
       temperature: config.temperature,
+      reasoningEffort: config.reasoningEffort,
       updatedAt: new Date(),
     })
     .onConflictDoUpdate({
@@ -60,6 +66,7 @@ export async function upsertAgentConfig(config: AgentHarnessConfig): Promise<Sto
         model: config.model,
         systemPrompt: config.systemPrompt,
         temperature: config.temperature,
+        reasoningEffort: config.reasoningEffort,
         updatedAt: new Date(),
       },
     })
@@ -68,6 +75,7 @@ export async function upsertAgentConfig(config: AgentHarnessConfig): Promise<Sto
       model: agentConfig.model,
       systemPrompt: agentConfig.systemPrompt,
       temperature: agentConfig.temperature,
+      reasoningEffort: agentConfig.reasoningEffort,
       updatedAt: agentConfig.updatedAt,
     });
   return rowToConfig(row!);

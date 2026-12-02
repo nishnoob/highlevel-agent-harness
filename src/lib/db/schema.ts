@@ -46,6 +46,7 @@ export const agentConfig = pgTable(
     model: text("model").notNull(),
     systemPrompt: text("system_prompt").notNull(),
     temperature: real("temperature").notNull(),
+    reasoningEffort: text("reasoning_effort").notNull().default("none"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [check("agent_config_singleton", sql`${t.id} = 1`)],

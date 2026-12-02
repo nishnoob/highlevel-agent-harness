@@ -47,6 +47,7 @@ export async function withAgentConfig<T>(override: ConfigOverride, fn: () => Pro
     model: stored.model,
     systemPrompt: stored.systemPrompt,
     temperature: stored.temperature,
+    reasoningEffort: stored.reasoningEffort,
   };
   storedSystemPrompt = original.systemPrompt;
 
