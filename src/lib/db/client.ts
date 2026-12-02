@@ -11,13 +11,29 @@ function isSupabaseUrl(url: string): boolean {
   return /supabase\.(co|com)/i.test(url) || /\.pooler\.supabase/i.test(url);
 }
 
+/** Remove ssl* query params so pg-connection-string cannot override Pool `ssl`. */
+function stripSslQueryParams(url: string): string {
+  try {
+    const parsed = new URL(url);
+    for (const key of [...parsed.searchParams.keys()]) {
+      if (key.toLowerCase().startsWith("ssl") || key.toLowerCase() === "uselibpqcompat") {
+        parsed.searchParams.delete(key);
+      }
+    }
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
 function poolConfigFor(url: string): PoolConfig {
-  // Supabase terminates TLS with a chain Node treats as incomplete when sslmode=require
-  // is upgraded to verify-full (pg-connection-string). Skip CA verification for Supabase only;
-  // local Docker Postgres stays plain TCP.
+  // Supabase URLs usually include `sslmode=require`. In pg 8.23 / pg-connection-string 2.14
+  // that mode is treated as verify-full and *overrides* an explicit
+  // `ssl: { rejectUnauthorized: false }`, which yields SELF_SIGNED_CERT_IN_CHAIN on Vercel.
+  // Strip ssl query params, then set ssl ourselves. Local Docker Postgres stays plain TCP.
   if (isSupabaseUrl(url)) {
     return {
-      connectionString: url,
+      connectionString: stripSslQueryParams(url),
       ssl: { rejectUnauthorized: false },
     };
   }
